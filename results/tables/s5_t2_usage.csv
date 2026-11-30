@@ -1,0 +1,5 @@
+Experiment,Encoder trained on,Cubes the model sees,How the cube positions were found,Label from,T2 information reaches the evaluation?
+"Stage 1, val patches","train patches from T0, T1 and T2",one cube per lesion per screening (all years),cancer: hindsight box; benign: blob finder on that year's NLST record,diagnosis during follow-up,"Yes, through localisation: precursor boxes were drawn knowing the cancer at T2 or later"
+"Stage 2, k = 1, 2, 3 (anchor)",as above (frozen),the last k screenings up to the anchor (T2 for T2-anchored tracks),"walk back from the anchor, snap to known lesions ≤ 15 mm",as above,Yes: T2 is shown when it is the anchor (by design)
+"Stage 2, one year early",as above (frozen),"T0, T1 only; the anchor T2 is withheld","walked back from the T2 position, snapped to hindsight precursor boxes at T1",as above,"Yes, through localisation and through which tracks exist (only lesions known at T2 are followed)"
+Sybil comparison,–,the whole scan,none (Sybil),diagnosis within 1 or 2 years,no

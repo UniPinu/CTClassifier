@@ -1,0 +1,33 @@
+Hyperparameter,Value,Source,Reason,Sensitivity test
+Controls per case,3,manual,precision depends mainly on the number of cases; disk budget,– (argue)
+Control cancer-free margin,≥ 365 days after the last screening,manual,at least one screening interval of follow-up,2 / 3 / 4 years (s7_labels)
+Nodule definition,"NLST code 51 (non-calcified, ≥ 4 mm)",trial definition,–,–
+Split / seed,"70/15/15 by participant, seed 42",convention / arbitrary,–,seeds 42–46 for the models
+Series choice,thinnest; the annotated series for cases,following Sybil,boxes are pixel positions in that series,L5 stratification
+Stored / seen cube,72 / 64 mm,manual,46 mm receptive field; ±4 mm shift,"– (the largest cancers, 46–51 mm, barely fit)"
+HU window,−1000 to 400,convention (lung window),–,–
+Lung mask,"< −400 HU, components > 200 ml",manual,–,eye check
+Blob finder,"±15 mm slab, opening radius d/4, size 0.5–2×",manual,"removes vessels, keeps round blobs","hit rate (7.2, needs raters)"
+Random-lung point,"1 per scan, ≥ 30 mm from lesions",manual,easy negatives,–
+Architecture,"4 blocks, 16→128 channels, 3³ kernels, GAP","convention (VGG-style), size manual",few positives,–
+BatchNorm momentum / eps,0.1 / 1e-5,library default,–,–
+Weight initialisation,Kaiming-uniform,library default,–,seeds
+Dropout (Stage 1),0.3,manual (usual range 0.2–0.5),–,–
+Optimiser,"Adam, lr 0.001, betas (0.9, 0.999)",library default,–,cosine schedule (step3_experiments.py)
+Batch size,32,manual,GPU memory,–
+Epochs (Stage 1),120,tuned on val by eye (40 → 80 → 120),– (confounded with more data),step3_experiments.py --only epochs
+Class weight,N−/N+ ≈ 9.7,formula,balance,–
+Augmentation,"±4 mm shift, flips p = 0.5, axial 90° turns",manual,"few positives; stops ""centred = cancer""",–
+Model selection (Stage 1),best val AUC epoch,manual,–,report the last-10 mean next to the best
+Template / search / snap,48 / 20 / 15 mm,manual,validated against the boxes (median error 4.9 mm),"snap 0 / 10 (5.3, s5_aligned_only); 15 = default"
+Augmented embeddings,8,manual,–,–
+GRU hidden size,64,manual,–,16 / 32 / 64 / 128 (s10_hidden)
+Input dropout (Stage 2),0.2,manual,–,–
+Change input,on,"manual, tested on synthetic data",–,--plain (s4_ladder_k2_early_plain_e50)
+Stage 2 optimiser,"Adam lr 0.001, weight decay 1e-4, batch 64","lr library default, weight decay manual",–,–
+Stage 2 epochs (step 4c),300 with best-val selection,manual,–,replaced by fixed 50 (300 as robustness) in step 5
+Stage 2 epochs (step 5),"50, fixed in advance; 300 as a robustness check",manual (declared before running),no selection on the evaluation split,s4_ladder_k2_early_e300
+Seeds (step 5),5 (42–46),manual,mean ± sd; seed-averaged scores,–
+Bootstrap resamples,"2,000","convention (≥ 1,000)",–,–
+Operating point,90% sensitivity (and 95%),clinical convention,–,s9_metrics
+Uniform size measure,"> −400 HU, opening 1 mm, centre component ± 6 mm, watershed split if it touches the edge",manual (TESTING.md 6.2 + deviation),same measurement for every cube,−600 HU variant in checks/sizes.csv

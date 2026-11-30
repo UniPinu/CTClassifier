@@ -1,0 +1,5 @@
+model,comparison,measures,diff,lo,hi,setting,split,epochs,seeds,noise,emb,n_train_windows,n_train_cancer,n_windows,n_cancer,n_participants,n_cancer_participants
+gru,gru_repeat,"HISTORY, same architecture",0.0022222222222223476,-0.017115573681639542,0.024324343749890318,k2_early_e50_h32,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,gru@reversed,time order (same weights),0.09716049382716041,0.03241189625163498,0.1957778020704724,k2_early_e50_h32,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,gru@shuffled,uses the history's content,0.015432098765432056,-0.007350783284993992,0.044680933616037255,k2_early_e50_h32,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,stage1,headline: tracker vs Stage 1,0.015555555555555545,-0.013045249720441462,0.05027136860946574,k2_early_e50_h32,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26

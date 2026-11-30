@@ -1,0 +1,28 @@
+Half A: 3805 patches (362 cancer), 120 epochs, last epoch kept
+  epoch  10  train loss 1.154  val AUC 0.722
+  epoch  20  train loss 1.084  val AUC 0.718
+  epoch  30  train loss 1.040  val AUC 0.770
+  epoch  40  train loss 0.970  val AUC 0.793
+  epoch  50  train loss 0.846  val AUC 0.851
+  epoch  60  train loss 0.732  val AUC 0.861
+  epoch  70  train loss 0.636  val AUC 0.896
+  epoch  80  train loss 0.611  val AUC 0.910
+  epoch  90  train loss 0.570  val AUC 0.877
+  epoch 100  train loss 0.549  val AUC 0.922
+  epoch 110  train loss 0.553  val AUC 0.933
+  epoch 120  train loss 0.539  val AUC 0.895
+Saved embeddings_A.npz
+Half B: 3757 patches (342 cancer), 120 epochs, last epoch kept
+  epoch  10  train loss 1.137  val AUC 0.712
+  epoch  20  train loss 1.058  val AUC 0.747
+  epoch  30  train loss 1.056  val AUC 0.713
+  epoch  40  train loss 0.952  val AUC 0.826
+  epoch  50  train loss 0.841  val AUC 0.839
+  epoch  60  train loss 0.790  val AUC 0.870
+  epoch  70  train loss 0.749  val AUC 0.882
+  epoch  80  train loss 0.668  val AUC 0.900
+  epoch  90  train loss 0.662  val AUC 0.906
+  epoch 100  train loss 0.599  val AUC 0.886
+  epoch 110  train loss 0.570  val AUC 0.912
+  epoch 120  train loss 0.515  val AUC 0.916
+Saved embeddings_B.npz

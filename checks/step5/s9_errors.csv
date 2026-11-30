@@ -1,0 +1,37 @@
+error,file,pid,study_yr,kind,score,threshold,size_mm,diam_equiv_400,border_400,centre_hu,precursor,category,n_false_positives_total
+missed cancer,213442_T0_0_cancer.npy,213442,0,cancer,-3.4859667,-0.67826986,25.1,0.0,False,-877.609375,True,precursor; no visible lesion at the centre,114
+missed cancer,131611_T0_0_cancer.npy,131611,0,cancer,-2.2289813,-0.67826986,26.9,53.98210112234885,True,-353.296875,True,precursor; attached to the chest wall or mediastinum,114
+missed cancer,129155_T0_0_cancer.npy,129155,0,cancer,-2.1975694,-0.67826986,24.3,60.7341740817592,True,-762.15625,True,precursor; attached to the chest wall or mediastinum; subsolid,114
+missed cancer,209119_T2_2_cancer.npy,209119,2,cancer,-2.1427095,-0.67826986,40.9,0.0,False,-621.484375,False,no visible lesion at the centre,114
+missed cancer,200066_T1_0_cancer.npy,200066,1,cancer,-2.1119385,-0.67826986,17.2,50.976026476448304,True,-786.421875,True,precursor; attached to the chest wall or mediastinum; subsolid,114
+missed cancer,209119_T2_1_cancer.npy,209119,2,cancer,-2.091717,-0.67826986,29.9,0.0,False,-850.390625,False,no visible lesion at the centre,114
+missed cancer,200066_T0_0_cancer.npy,200066,0,cancer,-2.0236835,-0.67826986,19.7,0.0,False,-703.0625,True,precursor; no visible lesion at the centre,114
+missed cancer,213442_T1_0_cancer.npy,213442,1,cancer,-1.7314653,-0.67826986,24.1,5.278340074235308,False,-469.609375,True,precursor; tiny (< 6 mm); subsolid,114
+missed cancer,114122_T0_0_cancer.npy,114122,0,cancer,-1.4662418,-0.67826986,74.9,64.03615042356202,True,55.0,False,attached to the chest wall or mediastinum,114
+missed cancer,106046_T0_0_cancer.npy,106046,0,cancer,-1.4560988,-0.67826986,111.5,73.0932026873152,True,38.34375,False,attached to the chest wall or mediastinum,114
+missed cancer,116747_T0_0_cancer.npy,116747,0,cancer,-1.1235743,-0.67826986,19.0,0.0,False,-839.09375,True,precursor; no visible lesion at the centre,114
+missed cancer,209119_T0_3_cancer.npy,209119,0,cancer,-0.96775085,-0.67826986,23.6,0.0,False,-858.234375,True,precursor; no visible lesion at the centre,114
+missed cancer,208735_T0_0_cancer.npy,208735,0,cancer,-0.9112608,-0.67826986,19.5,38.47205607951824,True,-251.15625,True,precursor; attached to the chest wall or mediastinum,114
+missed cancer,218252_T0_0_cancer.npy,218252,0,cancer,-0.85846925,-0.67826986,35.7,8.378842586487032,False,-364.078125,False,none of the automatic categories,114
+missed cancer,214419_T0_0_cancer.npy,214419,0,cancer,-0.8331374,-0.67826986,33.1,45.20842963850286,True,-323.59375,True,precursor; attached to the chest wall or mediastinum,114
+missed cancer,113103_T0_0_cancer.npy,113103,0,cancer,-0.79686683,-0.67826986,21.2,0.0,False,-822.96875,True,precursor; no visible lesion at the centre,114
+missed cancer,131611_T1_0_cancer.npy,131611,1,cancer,-0.7880049,-0.67826986,34.4,52.4214952105365,True,-149.28125,True,precursor; attached to the chest wall or mediastinum,114
+missed cancer,113918_T1_0_cancer.npy,113918,1,cancer,-0.78267914,-0.67826986,46.2,0.0,False,-901.359375,True,precursor; no visible lesion at the centre,114
+false positive,214500_T1_0_benign.npy,214500,1,benign,6.8258934,-0.67826986,10.0,7.557357012536988,False,-69.375,False,none of the automatic categories,114
+false positive,116453_T0_0_benign.npy,116453,0,benign,6.51058,-0.67826986,17.0,17.203646400375955,False,48.109375,False,none of the automatic categories,114
+false positive,132529_T2_0_benign.npy,132529,2,benign,5.7454724,-0.67826986,13.0,12.311150689306299,False,70.453125,False,none of the automatic categories,114
+false positive,214500_T0_0_benign.npy,214500,0,benign,5.2939305,-0.67826986,9.0,8.51271250919745,False,-34.421875,False,none of the automatic categories,114
+false positive,212837_T0_0_benign.npy,212837,0,benign,5.1191907,-0.67826986,10.0,8.231166936456948,False,-143.5625,False,none of the automatic categories,114
+false positive,132529_T0_0_benign.npy,132529,0,benign,4.3993154,-0.67826986,12.0,10.70871721245608,False,-8.703125,False,none of the automatic categories,114
+false positive,201061_T0_1_benign.npy,201061,0,benign,4.343283,-0.67826986,6.0,5.980531746873981,False,-166.40625,False,tiny (< 6 mm),114
+false positive,217421_T1_0_benign.npy,217421,1,benign,4.0787997,-0.67826986,11.0,9.867105859839384,False,-3.390625,False,none of the automatic categories,114
+false positive,132529_T1_0_benign.npy,132529,1,benign,4.0653205,-0.67826986,12.0,10.968817440279357,False,33.421875,False,none of the automatic categories,114
+false positive,130770_T0_0_benign.npy,130770,0,benign,3.7119522,-0.67826986,10.0,5.255390479711558,False,-307.984375,False,tiny (< 6 mm),114
+false positive,132649_T0_0_benign.npy,132649,0,benign,3.6187735,-0.67826986,12.0,13.073616656759878,False,-5.421875,False,none of the automatic categories,114
+false positive,203104_T0_0_benign.npy,203104,0,benign,3.3131428,-0.67826986,9.0,9.14917462433869,False,-67.890625,False,none of the automatic categories,114
+false positive,203104_T1_0_benign.npy,203104,1,benign,3.2824025,-0.67826986,9.0,9.072480533607495,False,-82.8125,False,none of the automatic categories,114
+false positive,207026_T2_1_benign.npy,207026,2,benign,3.009986,-0.67826986,8.0,6.457635040206935,False,-107.234375,False,none of the automatic categories,114
+false positive,115462_T2_0_benign.npy,115462,2,benign,2.8054385,-0.67826986,8.0,9.08020837425491,False,-4.234375,False,none of the automatic categories,114
+false positive,108879_T0_0_benign.npy,108879,0,benign,2.793869,-0.67826986,12.0,13.62717245302887,False,-21.171875,False,none of the automatic categories,114
+false positive,115428_T1_0_benign.npy,115428,1,benign,2.68752,-0.67826986,4.0,58.27154133091916,True,-343.125,False,attached to the chest wall or mediastinum,114
+false positive,108879_T1_0_benign.npy,108879,1,benign,2.68062,-0.67826986,7.0,9.291451323387925,False,11.890625,False,none of the automatic categories,114

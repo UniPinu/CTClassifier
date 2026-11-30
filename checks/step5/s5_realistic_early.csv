@@ -1,0 +1,17 @@
+quantity,value,lo,hi,n,n_cancer,n_participants,p_boot
+AUC stage1,0.9808743169398908,0.9485978254746211,1.0,189.0,6.0,115.0,
+AUC gru,0.9444444444444444,0.8264834414156443,1.0,189.0,6.0,115.0,
+AUC gru_repeat,0.9690346083788708,0.9145403064623584,1.0,189.0,6.0,115.0,
+AUC mlp_concat,0.947176684881603,0.8349340807640403,1.0,189.0,6.0,115.0,
+gru - stage1,-0.03642987249544638,-0.13494209161624893,0.015092560296606355,189.0,6.0,115.0,0.7546412443552434
+gru - gru_repeat,-0.024590163934426368,-0.09383969025455148,0.011688121402407076,189.0,6.0,115.0,0.7566482689412946
+coverage: one_year_early_cancer_windows,36.0,,,,,,
+coverage: cancer_participants,26.0,,,,,,
+coverage: with_a_T1_nodule_record,12.0,,,,,,
+coverage: blob_found_on_a_T1_record,11.0,,,,,,
+coverage: blob_is_the_cancer,6.0,,,,,,
+coverage: realistic_windows,189.0,,,,,,
+coverage: realistic_cancer_windows,6.0,,,,,,
+coverage: case_blobs_left_out,28.0,,,,,,
+coverage: control_records,217.0,,,,,,
+coverage: control_blobs_found,198.0,,,,,,

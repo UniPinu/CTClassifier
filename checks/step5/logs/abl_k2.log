@@ -1,0 +1,30 @@
+Setting k2_e50: train 2532 windows (246 cancer), val 545 (54 cancer), 50 epochs, 5 seeds
+  seed 42 done
+  seed 43 done
+  seed 44 done
+  seed 45 done
+  seed 46 done
+
+model           weights   AUC mean ± sd over seeds  AUC of avg score
+linear_new          129            0.975 ± 0.000             0.975
+mlp_new           61881            0.970 ± 0.001             0.971
+gru_repeat        61889            0.969 ± 0.000             0.969
+gru               61889            0.973 ± 0.001             0.973
+gru@reversed      61889            0.951 ± 0.002             0.951
+gru@shuffled      61889            0.954 ± 0.007             0.963
+gru_reversed      61889            0.972 ± 0.001             0.972
+mlp_concat        61921            0.973 ± 0.001             0.973
+stage1                0            0.976 ± 0.000             0.976
+
+Paired differences on the seed-averaged scores, 95% CI from resampling patients:
+  linear_new   - stage1       -0.001 [-0.003, +0.001]  re-fitted head vs Stage 1's own head
+  mlp_new      - linear_new   -0.004 [-0.013, +0.002]  nonlinear capacity
+  gru_repeat   - mlp_new      -0.001 [-0.004, +0.001]  GRU architecture without history
+  gru          - gru_repeat   +0.004 [-0.006, +0.017]  HISTORY, same architecture
+  gru          - mlp_concat   -0.000 [-0.002, +0.002]  recurrence vs concatenation
+  gru          - gru_reversed +0.001 [-0.000, +0.002]  time order (retrained)
+  gru          - gru@reversed +0.022 [+0.008, +0.038]  time order (same weights)  <- CI excludes 0
+  gru          - gru@shuffled +0.010 [-0.002, +0.026]  uses the history's content
+  gru          - stage1       -0.003 [-0.008, +0.001]  headline: tracker vs Stage 1
+
+Saved ablation_k2_e50_val.csv, _scores.csv, _summary.csv, _pairs.csv and _curves.csv in models/

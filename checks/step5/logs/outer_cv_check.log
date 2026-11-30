@@ -1,0 +1,8 @@
+cached 9185 patches in 39 s
+  epoch 20: val AUC 0.722
+  epoch 40: val AUC 0.802
+  epoch 60: val AUC 0.860
+  epoch 80: val AUC 0.897
+  epoch 100: val AUC 0.882
+  epoch 120: val AUC 0.914
+GPU trainer: val AUC 0.955 after 120 epochs (24.5 min). stage1_final: last epoch 0.945, last-10 mean 0.952

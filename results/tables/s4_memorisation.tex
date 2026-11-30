@@ -1,0 +1,34 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Stage 1 AUC on the newest cube of the training windows (patches Stage 1 was trained on) and of the validation windows; participant-bootstrap 95\% intervals (2,000 resamples).}
+  \label{tab:s4_memorisation}
+  \begin{tabular}{llrrr}
+    \toprule
+    Setting & Windows & Stage 1 AUC [95\% CI] & $n$ & Cancers \\
+    \midrule
+    2, one year early & train & 0.938 [0.911, 0.960] & 1,279 & 103 \\
+    2, one year early & val & 0.924 [0.859, 0.977] & 261 & 36 \\
+    2 screenings & train & 0.979 [0.973, 0.985] & 2,532 & 246 \\
+    2 screenings & val & 0.976 [0.945, 0.996] & 545 & 54 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  Encoder swap (two Stage 1 encoders on halves of the training participants; each tracker trained on the half its encoder never saw; val scores averaged):
+  
+  \begin{tabular}{lr}
+    \toprule
+    Comparison & $\Delta$ AUC [95\% CI] \\
+    \midrule
+    linear\_new $-$ stage1 & +0.056 [+0.011, +0.107] \\
+    mlp\_new $-$ linear\_new & $-0.009$ [$-0.023$, +0.003] \\
+    gru\_repeat $-$ mlp\_new & $-0.014$ [$-0.029$, $-0.002$] \\
+    gru $-$ gru\_repeat & +0.001 [$-0.025$, +0.026] \\
+    gru $-$ mlp\_concat & $-0.009$ [$-0.025$, +0.006] \\
+    gru $-$ gru\_reversed & $-0.001$ [$-0.009$, +0.007] \\
+    gru $-$ gru@reversed & +0.077 [+0.004, +0.189] \\
+    gru $-$ gru@shuffled & +0.048 [$-0.013$, +0.113] \\
+    gru $-$ stage1 & +0.034 [$-0.009$, +0.086] \\
+    \bottomrule
+  \end{tabular}
+\end{table}

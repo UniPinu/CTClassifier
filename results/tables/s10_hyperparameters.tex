@@ -1,0 +1,43 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Every hyperparameter with its value, source (library default, convention, manual choice or tuned on validation) and reason. Values are read from config.py where they live there. No automatic search was used apart from the small grid of step3\_experiments.py.}
+  \label{tab:s10_hyperparameters}
+  \begin{tabular}{p{2.6cm}p{3.2cm}p{2.6cm}p{3.2cm}p{2.6cm}}
+    \toprule
+    Hyperparameter & Value & Source & Reason & Sensitivity test \\
+    \midrule
+    Controls per case & 3 & manual & precision depends mainly on the number of cases; disk budget & – (argue) \\
+    Control cancer-free margin & $\geq$ 365 days after the last screening & manual & at least one screening interval of follow-up & 2 / 3 / 4 years (s7\_labels) \\
+    Nodule definition & NLST code 51 (non-calcified, $\geq$ 4 mm) & trial definition & – & – \\
+    Split / seed & 70/15/15 by participant, seed 42 & convention / arbitrary & – & seeds 42–46 for the models \\
+    Series choice & thinnest; the annotated series for cases & following Sybil & boxes are pixel positions in that series & L5 stratification \\
+    Stored / seen cube & 72 / 64 mm & manual & 46 mm receptive field; $\pm$4 mm shift & – (the largest cancers, 46–51 mm, barely fit) \\
+    HU window & $-$1000 to 400 & convention (lung window) & – & – \\
+    Lung mask & < $-$400 HU, components > 200 ml & manual & – & eye check \\
+    Blob finder & $\pm$15 mm slab, opening radius d/4, size 0.5–2$\times$ & manual & removes vessels, keeps round blobs & hit rate (7.2, needs raters) \\
+    Random-lung point & 1 per scan, $\geq$ 30 mm from lesions & manual & easy negatives & – \\
+    Architecture & 4 blocks, 16$\rightarrow$128 channels, 3³ kernels, GAP & convention (VGG-style), size manual & few positives & – \\
+    BatchNorm momentum / eps & 0.1 / 1e-5 & library default & – & – \\
+    Weight initialisation & Kaiming-uniform & library default & – & seeds \\
+    Dropout (Stage 1) & 0.3 & manual (usual range 0.2–0.5) & – & – \\
+    Optimiser & Adam, lr 0.001, betas (0.9, 0.999) & library default & – & cosine schedule (step3\_experiments.py) \\
+    Batch size & 32 & manual & GPU memory & – \\
+    Epochs (Stage 1) & 120 & tuned on val by eye (40 $\rightarrow$ 80 $\rightarrow$ 120) & – (confounded with more data) & step3\_experiments.py --only epochs \\
+    Class weight & N$-$/N+ ≈ 9.7 & formula & balance & – \\
+    Augmentation & $\pm$4 mm shift, flips p = 0.5, axial 90° turns & manual & few positives; stops "centred = cancer" & – \\
+    Model selection (Stage 1) & best val AUC epoch & manual & – & report the last-10 mean next to the best \\
+    Template / search / snap & 48 / 20 / 15 mm & manual & validated against the boxes (median error 4.9 mm) & snap 0 / 10 (5.3, s5\_aligned\_only); 15 = default \\
+    Augmented embeddings & 8 & manual & – & – \\
+    GRU hidden size & 64 & manual & – & 16 / 32 / 64 / 128 (s10\_hidden) \\
+    Input dropout (Stage 2) & 0.2 & manual & – & – \\
+    Change input & on & manual, tested on synthetic data & – & --plain (s4\_ladder\_k2\_early\_plain\_e50) \\
+    Stage 2 optimiser & Adam lr 0.001, weight decay 1e-4, batch 64 & lr library default, weight decay manual & – & – \\
+    Stage 2 epochs (step 4c) & 300 with best-val selection & manual & – & replaced by fixed 50 (300 as robustness) in step 5 \\
+    Stage 2 epochs (step 5) & 50, fixed in advance; 300 as a robustness check & manual (declared before running) & no selection on the evaluation split & s4\_ladder\_k2\_early\_e300 \\
+    Seeds (step 5) & 5 (42–46) & manual & mean $\pm$ sd; seed-averaged scores & – \\
+    Bootstrap resamples & 2,000 & convention ($\geq$ 1,000) & – & – \\
+    Operating point & 90\% sensitivity (and 95\%) & clinical convention & – & s9\_metrics \\
+    Uniform size measure & > $-$400 HU, opening 1 mm, centre component $\pm$ 6 mm, watershed split if it touches the edge & manual (TESTING.md 6.2 + deviation) & same measurement for every cube & $-$600 HU variant in checks/sizes.csv \\
+    \bottomrule
+  \end{tabular}
+\end{table}

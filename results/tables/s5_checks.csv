@@ -1,0 +1,29 @@
+check,setting,quantity,value,lo,hi,n,n_cancer,n_participants,note
+L3b,k2_early_e50,"metadata-only classifier AUC (source, match, edge, nearest_mm available; fitted on train)",0.8785185185185186,0.7944827568919955,0.9474705714138595,261.0,36.0,166.0,
+L3b,k2_e50,"metadata-only classifier AUC (source, match, edge, nearest_mm available; fitted on train)",0.857603530210455,0.7985457329046484,0.9144940583226813,545.0,54.0,247.0,
+L3b,k3_e50,"metadata-only classifier AUC (source, match, edge, nearest_mm available; fitted on train)",0.8500000000000001,0.7784543097744215,0.9163745136487154,261.0,36.0,166.0,
+L4a,,realistic evaluation (step3_realistic.py),,,,,,,"{""scans"": 109, ""scan_failures"": 1, ""records"": 219, ""blobs"": 159, ""lesions_boxed"": 180, ""lesions_located"": 46, ""box-located, all val cancers"": [0.9451488743645606, 0.9199733088182253, 0.9672782304955166], ""box-located, same lesions"": [0.9848820687695368, 0.9733408702201883, 0.9932728152598773], ""blob"
+L4b,,"Stage 1 AUC, val cancer vs benign, original",0.9451488743645606,0.9199733088182254,0.9672782304955166,945.0,180.0,324.0,
+L4b,,"median logit of cancer patches, original",3.6026775,,,,,,
+L4b,,"median logit of benign patches, original",-2.4340134,,,,,,
+L4b,,"Stage 1 AUC, val cancer vs benign, occluded",0.7706971677559913,0.7223463800032626,0.8188180042182992,945.0,180.0,324.0,
+L4b,,"median logit of cancer patches, occluded",-0.730600665,,,,,,
+L4b,,"median logit of benign patches, occluded",-2.0868943,,,,,,
+L4b,,"Stage 1 AUC, val cancer vs benign, centre_only",0.8078794480755265,0.7290511219255109,0.8732500562634609,945.0,180.0,324.0,
+L4b,,"median logit of cancer patches, centre_only",4.6427925000000005,,,,,,
+L4b,,"median logit of benign patches, centre_only",0.885034,,,,,,
+L4b,,share of cancers whose score drops when the centre is removed,0.8944444444444445,,,180.0,,,
+L4b,,share of cancers still above Stage 1's 90%-sensitivity threshold with the centre removed,0.48333333333333334,,,180.0,,,
+L4b,,AUC original - occluded,0.17445170660856935,0.1290457060000247,0.22081312692183702,,,,
+L4b,,AUC original - centre_only,0.13726942628903416,0.08440880538391972,0.20243729352705414,,,,
+L5a,,"random-lung patches, case scan vs control scan: Stage 1 score",0.5320049168661448,0.48107055855748276,0.586878862436379,678.0,145.0,346.0,
+L5a,,"random-lung patches, case scan vs control scan: linear probe on embeddings (C = 0.1, fitted on train)",0.5341398719026978,0.4753778453764371,0.5945727476996774,678.0,145.0,346.0,
+L5b,,"Stage 1 AUC, all val cancer vs benign patches",0.9451488743645606,0.9199733088182254,0.9672782304955166,945.0,180.0,324.0,
+L5b,,Stage 1 AUC within slice thickness 2.0 mm,0.9599942797897824,0.9255131041928671,0.9854921579203695,420.0,83.0,148.0,
+L5b,,Stage 1 AUC within slice thickness 2.5 mm,0.9235836627140975,0.8790832146038963,0.9620489589407061,377.0,69.0,142.0,
+L5c,,Stage 1 AUC within manufacturer GE MEDICAL SYSTEMS,0.9258405379442842,0.883296655451654,0.9616145380018668,422.0,75.0,154.0,cancer share 0.178
+L5c,,Stage 1 AUC within manufacturer Philips,0.9710144927536232,0.9008972210585114,1.0,79.0,10.0,28.0,cancer share 0.127
+L5c,,Stage 1 AUC within manufacturer SIEMENS,0.9655117861097928,0.9326099278612954,0.9908545264710672,385.0,84.0,126.0,cancer share 0.218
+L5c,,Stage 1 AUC within manufacturer TOSHIBA,0.9299242424242424,0.8270317812269031,0.9832002801120447,59.0,11.0,29.0,cancer share 0.186
+L5c,,case screenings whose annotated series is also the thinnest usable series,0.9875389408099688,,,963.0,,,
+L9,,Stage 1 AUC without the scans of the 5 cubes in stage2_crop_differs.csv,0.9451488743645606,0.9199733088182254,0.9672782304955166,945.0,180.0,324.0,0 val patches removed

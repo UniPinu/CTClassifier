@@ -1,0 +1,57 @@
+check,quantity,value,lo,hi,n,n_cancer,n_participants,note
+P1,"AUC of size_mm alone, val cancer vs benign patches",0.9999927378358751,0.9999522707833798,1.0,945.0,180.0,324.0,
+P1,smallest cancer size_mm,16.8,,,,,,
+P1,largest benign size_mm,17.0,,,,,,
+P1,median benign size_mm,5.0,,,,,,
+P1,median cancer size_mm,31.799999999999997,,,,,,
+P1,median precursor size_mm,28.35,,,,,,
+P2,one-year-early val windows,261.0,,,,36.0,,
+P2,cancers with newest cube snapped (known),30.0,,,,,,
+P2,benign with newest cube snapped (known),30.0,,,,,,
+P2,AUC of the flag source == known,0.8500000000000001,0.7784543097744215,0.9163745136487154,261.0,36.0,166.0,
+P2,"stratum aligned: tracker AUC (best epoch, step 4c)",0.8666666666666666,,,201.0,6.0,132.0,
+P2,stratum aligned: Stage 1 AUC,0.7726495726495726,,,201.0,6.0,132.0,
+P2,"stratum known: tracker AUC (best epoch, step 4c)",0.8911111111111111,,,60.0,30.0,47.0,
+P2,stratum known: Stage 1 AUC,0.8644444444444445,,,60.0,30.0,47.0,
+P3,"k1: tracker val AUC, best epoch (optimistic)",0.9735005509786432,,,,,,epoch 2
+P3,"k1: tracker val AUC, median epoch",0.9660754578370152,,,,,,
+P3,"k1: tracker val AUC, mean of the last 10 epochs",0.9657291284042608,,,,,,
+P3,k1: Stage 1 AUC on the same windows,0.9715065330324815,,,705.0,59.0,249.0,
+P4,"k1: DeLong p, tracker (best epoch) vs Stage 1",0.12191735077529778,,,,,,diff +0.0020
+P3,"k2: tracker val AUC, best epoch (optimistic)",0.9778607528098363,,,,,,epoch 1
+P3,"k2: tracker val AUC, median epoch",0.968016896733801,,,,,,
+P3,"k2: tracker val AUC, mean of the last 10 epochs",0.9656785094666969,,,,,,
+P3,k2: Stage 1 AUC on the same windows,0.9758995247793618,,,545.0,54.0,247.0,
+P4,"k2: DeLong p, tracker (best epoch) vs Stage 1",0.6370532860146718,,,,,,diff +0.0020
+P3,"k3: tracker val AUC, best epoch (optimistic)",0.975925925925926,,,,,,epoch 19
+P3,"k3: tracker val AUC, median epoch",0.9711111111111111,,,,,,
+P3,"k3: tracker val AUC, mean of the last 10 epochs",0.9684074074074074,,,,,,
+P3,k3: Stage 1 AUC on the same windows,0.9709876543209877,,,261.0,36.0,166.0,
+P4,"k3: DeLong p, tracker (best epoch) vs Stage 1",0.4130338886804499,,,,,,diff +0.0049
+P3,"k3_plain: tracker val AUC, best epoch (optimistic)",0.9774074074074074,,,,,,epoch 67
+P3,"k3_plain: tracker val AUC, median epoch",0.9740740740740741,,,,,,
+P3,"k3_plain: tracker val AUC, mean of the last 10 epochs",0.9697160493827159,,,,,,
+P3,k3_plain: Stage 1 AUC on the same windows,0.9709876543209877,,,261.0,36.0,166.0,
+P4,"k3_plain: DeLong p, tracker (best epoch) vs Stage 1",0.16938914168001462,,,,,,diff +0.0064
+P3,"k2_early: tracker val AUC, best epoch (optimistic)",0.9449382716049383,,,,,,epoch 26
+P3,"k2_early: tracker val AUC, median epoch",0.9358024691358025,,,,,,
+P3,"k2_early: tracker val AUC, mean of the last 10 epochs",0.9303456790123457,,,,,,
+P3,k2_early: Stage 1 AUC on the same windows,0.9238271604938272,,,261.0,36.0,166.0,
+P4,"k2_early: DeLong p, tracker (best epoch) vs Stage 1",0.1436535885977654,,,,,,diff +0.0211
+P4,"k2: tracker - Stage 1 (best epoch), bootstrap CI",0.0019612280304744933,-0.005659787883422735,0.010598004383939848,545.0,54.0,,
+P4,"k3: tracker - Stage 1 (best epoch), bootstrap CI",0.004938271604938316,-0.009040773386454787,0.019167240587695082,261.0,36.0,,
+P4,"k1: tracker - Stage 1 (best epoch), bootstrap CI",0.001994017946161719,-0.00031728549637050904,0.004804610473793679,705.0,59.0,,
+P4,"k3_plain: tracker - Stage 1 (best epoch), bootstrap CI",0.006419753086419733,-0.003378829156667501,0.020349801617000455,261.0,36.0,,
+P4,"k2_early: tracker - Stage 1 (best epoch), bootstrap CI",0.02111111111111108,-0.0067636690398838045,0.05512059164724725,261.0,36.0,,
+P5,share of case screenings that use the annotated series,0.9145299145299145,,,1053.0,,,
+P5,share of control screenings that use the annotated series,0.0,,,5088.0,,,
+P5,"AUC of slice thickness, val cancer vs benign patches (direction-free)",0.5678213507625272,,,945.0,180.0,324.0,
+P5,"AUC of slice count, val cancer vs benign patches (direction-free)",0.6384531590413942,,,945.0,180.0,324.0,
+P5,Stage 1 score on random-lung patches: case scan vs control scan,0.5320049168661448,0.48107055855748276,0.586878862436379,678.0,145.0,346.0,
+P6,participants listed twice in patients.csv,0.0,,,,,,
+P6,index.csv rows whose split differs from patients.csv,0.0,,,,,,
+P6,tracks.csv rows whose split differs from patients.csv,0.0,,,,,,
+P6,participants in more than one split (index.csv),0.0,,,,,,
+P6,track cubes after their anchor,0.0,,,,,,
+P6,tracks whose label changes,0.0,,,,,,
+P7,files holding test-split output,14.0,,,,,,"models/old/pre_test/stage2_pred_k1_test.csv; models/old/pre_test/stage2_pred_k2_early_test.csv; models/old/pre_test/stage2_pred_k2_test.csv; models/old/pre_test/stage2_pred_k3_plain_test.csv; models/old/pre_test/stage2_pred_k3_test.csv; models/old/pre_test/stage2_results_before_final_test.csv; models/old/test_predictions.csv; app_data/test/stage1.json; app_data/test/stage1_test_predictions.csv; comparison/sybil_test_pids.csv; models/stage2_results.csv before the final protocol (rows with split == test); runs/index.json (app jobs of type test*: test1, test2); step3_gradcam.py read PatchDataset('test') and models/best.pt until this change; comparison/compare.py + results.json (Sybil vs Stage 1 on the test split, report Table 7.3)"

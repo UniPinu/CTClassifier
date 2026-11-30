@@ -1,0 +1,30 @@
+test,subset,auc,lo,hi,n,n_cancer,n_participants,diff,p_boot,sd,seeds
+follow_up_margin,"Stage 1 patches, controls cancer-free >= 1 y",0.9451488743645606,0.9199733088182254,0.9672782304955166,945,180.0,324.0,,,,
+follow_up_margin,"one year early, gru, controls cancer-free >= 1 y",0.9407407407407409,0.8972981908827656,0.9779599419787967,261,36.0,166.0,,,,
+follow_up_margin,"one year early, stage1, controls cancer-free >= 1 y",0.9238271604938272,0.8593087972623679,0.9770658891071735,261,36.0,166.0,,,,
+follow_up_margin,"one year early, gru - gru_repeat, >= 1 y",,-0.01432615610899523,0.021004762609060038,261,36.0,166.0,0.002345679012345725,0.782,,
+follow_up_margin,"Stage 1 patches, controls cancer-free >= 2 y",0.9452097130242826,0.9199691012922964,0.9668668241601142,935,180.0,321.0,,,,
+follow_up_margin,"one year early, gru, controls cancer-free >= 2 y",0.9396681749622926,0.8941677671746581,0.9782963216128148,257,36.0,164.0,,,,
+follow_up_margin,"one year early, stage1, controls cancer-free >= 2 y",0.9235796882855707,0.862805968282465,0.9751278787114896,257,36.0,164.0,,,,
+follow_up_margin,"one year early, gru - gru_repeat, >= 2 y",,-0.014890458427265552,0.021331976846682716,257,36.0,164.0,0.002388134741075798,0.803,,
+follow_up_margin,"Stage 1 patches, controls cancer-free >= 3 y",0.9451762246117085,0.9205213467705643,0.9673654949578034,924,180.0,317.0,,,,
+follow_up_margin,"one year early, gru, controls cancer-free >= 3 y",0.9388379204892965,0.8941935571170994,0.9773311961979914,254,36.0,163.0,,,,
+follow_up_margin,"one year early, stage1, controls cancer-free >= 3 y",0.922782874617737,0.8619576952498432,0.9738429921815015,254,36.0,163.0,,,,
+follow_up_margin,"one year early, gru - gru_repeat, >= 3 y",,-0.014913207204982792,0.020686304672219345,254,36.0,163.0,0.00242099898063175,0.812,,
+follow_up_margin,"Stage 1 patches, controls cancer-free >= 4 y",0.9458575581395349,0.9198201888105334,0.9687378420280808,868,180.0,294.0,,,,
+follow_up_margin,"one year early, gru, controls cancer-free >= 4 y",0.9377394636015325,0.8918533818429095,0.9773609132467117,239,36.0,150.0,,,,
+follow_up_margin,"one year early, stage1, controls cancer-free >= 4 y",0.9198139025725233,0.8560259166931511,0.9740324481203478,239,36.0,150.0,,,,
+follow_up_margin,"one year early, gru - gru_repeat, >= 4 y",,-0.01595884658454647,0.018945604819718378,239,36.0,150.0,0.0016420361247946325,0.856,,
+time_to_diagnosis,cancer patches < 1 y before diagnosis vs all benign,0.965663625186048,0.9440837986695836,0.9825266570936341,866,101.0,323.0,,,,
+time_to_diagnosis,cancer patches 1-2 y before diagnosis vs all benign,0.9467253568093904,0.9149920428908155,0.9708221326383335,814,49.0,275.0,,,,
+time_to_diagnosis,cancer patches > 2 y before diagnosis vs all benign,0.8735076252723312,0.7728970333201255,0.9385283102420732,795,30.0,259.0,,,,
+time_to_diagnosis,cancer patches without a diagnosis date,,,,0,,,,,,
+label_noise,"0% of training labels flipped, gru",0.9401728395061729,,,261,36.0,166.0,,,0.0030298519845555834,5.0
+label_noise,"0% of training labels flipped, gru_repeat",0.9391111111111112,,,261,36.0,166.0,,,0.0024340094017943755,5.0
+label_noise,"0% flipped, gru - gru_repeat",,-0.01432615610899523,0.021004762609060038,261,36.0,166.0,0.002345679012345725,0.782,,
+label_noise,"5% of training labels flipped, gru",0.9199506172839506,,,261,36.0,166.0,,,0.01917987755680526,5.0
+label_noise,"5% of training labels flipped, gru_repeat",0.9328641975308642,,,261,36.0,166.0,,,0.006535868231583204,5.0
+label_noise,"5% flipped, gru - gru_repeat",,-0.026700757026948747,0.013343375479918205,261,36.0,166.0,-0.004444444444444251,0.712,,
+label_noise,"10% of training labels flipped, gru",0.9155802469135802,,,261,36.0,166.0,,,0.006512506580424103,5.0
+label_noise,"10% of training labels flipped, gru_repeat",0.9233333333333335,,,261,36.0,166.0,,,0.0071865214488638,5.0
+label_noise,"10% flipped, gru - gru_repeat",,-0.01629764416315056,0.015235553489167,261,36.0,166.0,0.0012345679012346622,0.82,,

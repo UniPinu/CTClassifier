@@ -1,0 +1,67 @@
+\begin{table}[htbp]
+  \centering
+  \caption{P1--P7 of TESTING.md section 2, recomputed from the current files. Validation split for every model result; AUC CIs are 95\% participant-bootstrap intervals (2,000 resamples). Best-epoch numbers are labelled optimistic.}
+  \label{tab:s2_prechecks}
+  \begin{tabular}{llrrr}
+    \toprule
+     & Quantity & Value & $n$ & Cancers \\
+    \midrule
+    P1 & AUC of size\_mm alone, val cancer vs benign patches & 1.000 [1.000, 1.000] & 945 & 180 \\
+    P1 & smallest cancer size\_mm & 16.8 & – & – \\
+    P1 & largest benign size\_mm & 17.0 & – & – \\
+    P1 & median benign size\_mm & 5.0 & – & – \\
+    P1 & median cancer size\_mm & 31.8 & – & – \\
+    P1 & median precursor size\_mm & 28.4 & – & – \\
+    P2 & one-year-early val windows & 261.000 & – & 36 \\
+    P2 & cancers with newest cube snapped (known) & 30 & – & – \\
+    P2 & benign with newest cube snapped (known) & 30 & – & – \\
+    P2 & AUC of the flag source == known & 0.850 [0.778, 0.916] & 261 & 36 \\
+    P2 & stratum aligned: tracker AUC (best epoch, step 4c) & 0.867 & 201 & 6 \\
+    P2 & stratum aligned: Stage 1 AUC & 0.773 & 201 & 6 \\
+    P2 & stratum known: tracker AUC (best epoch, step 4c) & 0.891 & 60 & 30 \\
+    P2 & stratum known: Stage 1 AUC & 0.864 & 60 & 30 \\
+    P3 & k1: tracker val AUC, best epoch (optimistic) & 0.974 & – & – \\
+    P3 & k1: tracker val AUC, median epoch & 0.966 & – & – \\
+    P3 & k1: tracker val AUC, mean of the last 10 epochs & 0.966 & – & – \\
+    P3 & k1: Stage 1 AUC on the same windows & 0.972 & 705 & 59 \\
+    P4 & k1: DeLong p, tracker (best epoch) vs Stage 1 & 0.12 & – & – \\
+    P3 & k2: tracker val AUC, best epoch (optimistic) & 0.978 & – & – \\
+    P3 & k2: tracker val AUC, median epoch & 0.968 & – & – \\
+    P3 & k2: tracker val AUC, mean of the last 10 epochs & 0.966 & – & – \\
+    P3 & k2: Stage 1 AUC on the same windows & 0.976 & 545 & 54 \\
+    P4 & k2: DeLong p, tracker (best epoch) vs Stage 1 & 0.64 & – & – \\
+    P3 & k3: tracker val AUC, best epoch (optimistic) & 0.976 & – & – \\
+    P3 & k3: tracker val AUC, median epoch & 0.971 & – & – \\
+    P3 & k3: tracker val AUC, mean of the last 10 epochs & 0.968 & – & – \\
+    P3 & k3: Stage 1 AUC on the same windows & 0.971 & 261 & 36 \\
+    P4 & k3: DeLong p, tracker (best epoch) vs Stage 1 & 0.41 & – & – \\
+    P3 & k3\_plain: tracker val AUC, best epoch (optimistic) & 0.977 & – & – \\
+    P3 & k3\_plain: tracker val AUC, median epoch & 0.974 & – & – \\
+    P3 & k3\_plain: tracker val AUC, mean of the last 10 epochs & 0.970 & – & – \\
+    P3 & k3\_plain: Stage 1 AUC on the same windows & 0.971 & 261 & 36 \\
+    P4 & k3\_plain: DeLong p, tracker (best epoch) vs Stage 1 & 0.17 & – & – \\
+    P3 & k2\_early: tracker val AUC, best epoch (optimistic) & 0.945 & – & – \\
+    P3 & k2\_early: tracker val AUC, median epoch & 0.936 & – & – \\
+    P3 & k2\_early: tracker val AUC, mean of the last 10 epochs & 0.930 & – & – \\
+    P3 & k2\_early: Stage 1 AUC on the same windows & 0.924 & 261 & 36 \\
+    P4 & k2\_early: DeLong p, tracker (best epoch) vs Stage 1 & 0.14 & – & – \\
+    P4 & k2: tracker - Stage 1 (best epoch), bootstrap CI & 0.002 [$-0.006$, 0.011] & 545 & 54 \\
+    P4 & k3: tracker - Stage 1 (best epoch), bootstrap CI & 0.005 [$-0.009$, 0.019] & 261 & 36 \\
+    P4 & k1: tracker - Stage 1 (best epoch), bootstrap CI & 0.002 [0.000, 0.005] & 705 & 59 \\
+    P4 & k3\_plain: tracker - Stage 1 (best epoch), bootstrap CI & 0.006 [$-0.003$, 0.020] & 261 & 36 \\
+    P4 & k2\_early: tracker - Stage 1 (best epoch), bootstrap CI & 0.021 [$-0.007$, 0.055] & 261 & 36 \\
+    P5 & share of case screenings that use the annotated series & 0.915 & 1,053 & – \\
+    P5 & share of control screenings that use the annotated series & 0.000 & 5,088 & – \\
+    P5 & AUC of slice thickness, val cancer vs benign patches (direction-free) & 0.568 & 945 & 180 \\
+    P5 & AUC of slice count, val cancer vs benign patches (direction-free) & 0.638 & 945 & 180 \\
+    P5 & Stage 1 score on random-lung patches: case scan vs control scan & 0.532 [0.481, 0.587] & 678 & 145 \\
+    P6 & participants listed twice in patients.csv & 0 & – & – \\
+    P6 & index.csv rows whose split differs from patients.csv & 0 & – & – \\
+    P6 & tracks.csv rows whose split differs from patients.csv & 0 & – & – \\
+    P6 & participants in more than one split (index.csv) & 0 & – & – \\
+    P6 & track cubes after their anchor & 0 & – & – \\
+    P6 & tracks whose label changes & 0 & – & – \\
+    P7 & files holding test-split output & 14 & – & – \\
+    \bottomrule
+  \end{tabular}
+\end{table}

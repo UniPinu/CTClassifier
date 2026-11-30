@@ -1,0 +1,71 @@
+Setting k2_early_e50_swapB: train 631 windows (46 cancer), val 261 (36 cancer), 50 epochs, 5 seeds
+  seed 42 done
+Setting k2_early_e50_swapA: train 648 windows (57 cancer), val 261 (36 cancer), 50 epochs, 5 seeds
+  seed 42 done
+  seed 43 done
+  seed 43 done
+  seed 44 done
+  seed 44 done
+  seed 45 done
+  seed 45 done
+  seed 46 done
+  seed 46 done
+
+model           weights   AUC mean ± sd over seeds  AUC of avg score
+linear_new          129            0.897 ± 0.001             0.897
+mlp_new           61881            0.885 ± 0.010             0.886
+gru_repeat        61889            0.869 ± 0.004             0.870
+gru               61889            0.869 ± 0.002             0.871
+gru@reversed      61889            0.802 ± 0.007             0.803
+gru@shuffled      61889            0.804 ± 0.023             0.827
+gru_reversed      61889            0.871 ± 0.005             0.871
+mlp_concat        61921            0.874 ± 0.003             0.875
+stage1                0            0.859 ± 0.000             0.859
+
+Paired differences on the seed-averaged scores, 95% CI from resampling patients:
+  linear_new   - stage1       +0.038 [+0.006, +0.077]  re-fitted head vs Stage 1's own head  <- CI excludes 0
+  mlp_new      - linear_new   -0.010 [-0.028, +0.002]  nonlinear capacity
+  gru_repeat   - mlp_new      -0.016 [-0.032, -0.002]  GRU architecture without history  <- CI excludes 0
+  gru          - gru_repeat   +0.000 [-0.030, +0.032]  HISTORY, same architecture
+  gru          - mlp_concat   -0.004 [-0.022, +0.014]  recurrence vs concatenation
+  gru          - gru_reversed +0.000 [-0.009, +0.008]  time order (retrained)
+  gru          - gru@reversed +0.067 [+0.003, +0.165]  time order (same weights)  <- CI excludes 0
+  gru          - gru@shuffled +0.044 [-0.010, +0.100]  uses the history's content
+  gru          - stage1       +0.012 [-0.031, +0.052]  headline: tracker vs Stage 1
+
+Saved ablation_k2_early_e50_swapB_val.csv, _scores.csv, _summary.csv, _pairs.csv and _curves.csv in models/
+
+model           weights   AUC mean ± sd over seeds  AUC of avg score
+linear_new          129            0.882 ± 0.007             0.883
+mlp_new           61881            0.899 ± 0.010             0.899
+gru_repeat        61889            0.901 ± 0.006             0.902
+gru               61889            0.887 ± 0.009             0.888
+gru@reversed      61889            0.811 ± 0.006             0.812
+gru@shuffled      61889            0.819 ± 0.041             0.852
+gru_reversed      61889            0.887 ± 0.006             0.888
+mlp_concat        61921            0.899 ± 0.015             0.905
+stage1                0            0.799 ± 0.000             0.799
+
+Paired differences on the seed-averaged scores, 95% CI from resampling patients:
+  linear_new   - stage1       +0.084 [+0.036, +0.139]  re-fitted head vs Stage 1's own head  <- CI excludes 0
+  mlp_new      - linear_new   +0.016 [-0.018, +0.067]  nonlinear capacity
+  gru_repeat   - mlp_new      +0.003 [-0.009, +0.015]  GRU architecture without history
+  gru          - gru_repeat   -0.014 [-0.054, +0.021]  HISTORY, same architecture
+  gru          - mlp_concat   -0.017 [-0.040, +0.003]  recurrence vs concatenation
+  gru          - gru_reversed +0.000 [-0.010, +0.016]  time order (retrained)
+  gru          - gru@reversed +0.077 [-0.008, +0.201]  time order (same weights)
+  gru          - gru@shuffled +0.036 [-0.051, +0.117]  uses the history's content
+  gru          - stage1       +0.090 [+0.025, +0.173]  headline: tracker vs Stage 1  <- CI excludes 0
+
+Saved ablation_k2_early_e50_swapA_val.csv, _scores.csv, _summary.csv, _pairs.csv and _curves.csv in models/
+prechecks ...
+memorisation ...
+source strata ...
+leakage checks ...
+size ...
+labels ...
+significance ...
+Saved 26 files in D:\Github Projects\CNN\p5\checks\step5
+Wrote 78 table/figure/text files, 26 RESULTS.md entries and 77 claims to D:\Github Projects\CNN\p5\results
+...............                                                          [100%]
+15 passed in 7.44s

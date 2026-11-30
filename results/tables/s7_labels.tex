@@ -1,0 +1,40 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Label assumptions A1--A4 (TESTING.md 7). Follow-up margin: only controls cancer-free for at least the given time after their last screening; time to diagnosis: Stage 1 AUC of cancer patches by time from that screening to the diagnosis, vs all benign; label noise: training labels flipped, 5 seeds. Validation split; paired 95\% participant-bootstrap intervals (2,000 resamples). The blob-finder hit rate needs two raters and is not included.}
+  \label{tab:s7_labels}
+  \begin{tabular}{llrrr}
+    \toprule
+    Test & Subset & AUC or $\Delta$ [95\% CI] & $n$ & Cancers \\
+    \midrule
+    follow up margin & Stage 1 patches, controls cancer-free >= 1 y & 0.945 [0.920, 0.967] & 945 & 180 \\
+    follow up margin & one year early, gru, controls cancer-free >= 1 y & 0.941 [0.897, 0.978] & 261 & 36 \\
+    follow up margin & one year early, stage1, controls cancer-free >= 1 y & 0.924 [0.859, 0.977] & 261 & 36 \\
+    follow up margin & one year early, gru - gru\_repeat, >= 1 y & +0.002 [$-0.014$, +0.021] & 261 & 36 \\
+    follow up margin & Stage 1 patches, controls cancer-free >= 2 y & 0.945 [0.920, 0.967] & 935 & 180 \\
+    follow up margin & one year early, gru, controls cancer-free >= 2 y & 0.940 [0.894, 0.978] & 257 & 36 \\
+    follow up margin & one year early, stage1, controls cancer-free >= 2 y & 0.924 [0.863, 0.975] & 257 & 36 \\
+    follow up margin & one year early, gru - gru\_repeat, >= 2 y & +0.002 [$-0.015$, +0.021] & 257 & 36 \\
+    follow up margin & Stage 1 patches, controls cancer-free >= 3 y & 0.945 [0.921, 0.967] & 924 & 180 \\
+    follow up margin & one year early, gru, controls cancer-free >= 3 y & 0.939 [0.894, 0.977] & 254 & 36 \\
+    follow up margin & one year early, stage1, controls cancer-free >= 3 y & 0.923 [0.862, 0.974] & 254 & 36 \\
+    follow up margin & one year early, gru - gru\_repeat, >= 3 y & +0.002 [$-0.015$, +0.021] & 254 & 36 \\
+    follow up margin & Stage 1 patches, controls cancer-free >= 4 y & 0.946 [0.920, 0.969] & 868 & 180 \\
+    follow up margin & one year early, gru, controls cancer-free >= 4 y & 0.938 [0.892, 0.977] & 239 & 36 \\
+    follow up margin & one year early, stage1, controls cancer-free >= 4 y & 0.920 [0.856, 0.974] & 239 & 36 \\
+    follow up margin & one year early, gru - gru\_repeat, >= 4 y & +0.002 [$-0.016$, +0.019] & 239 & 36 \\
+    time to diagnosis & cancer patches < 1 y before diagnosis vs all benign & 0.966 [0.944, 0.983] & 866 & 101 \\
+    time to diagnosis & cancer patches 1-2 y before diagnosis vs all benign & 0.947 [0.915, 0.971] & 814 & 49 \\
+    time to diagnosis & cancer patches > 2 y before diagnosis vs all benign & 0.874 [0.773, 0.939] & 795 & 30 \\
+    time to diagnosis & cancer patches without a diagnosis date & -- & 0 & – \\
+    label noise & 0\% of training labels flipped, gru & 0.940 $\pm$ 0.003 & 261 & 36 \\
+    label noise & 0\% of training labels flipped, gru\_repeat & 0.939 $\pm$ 0.002 & 261 & 36 \\
+    label noise & 0\% flipped, gru - gru\_repeat & +0.002 [$-0.014$, +0.021] & 261 & 36 \\
+    label noise & 5\% of training labels flipped, gru & 0.920 $\pm$ 0.019 & 261 & 36 \\
+    label noise & 5\% of training labels flipped, gru\_repeat & 0.933 $\pm$ 0.007 & 261 & 36 \\
+    label noise & 5\% flipped, gru - gru\_repeat & $-0.004$ [$-0.027$, +0.013] & 261 & 36 \\
+    label noise & 10\% of training labels flipped, gru & 0.916 $\pm$ 0.007 & 261 & 36 \\
+    label noise & 10\% of training labels flipped, gru\_repeat & 0.923 $\pm$ 0.007 & 261 & 36 \\
+    label noise & 10\% flipped, gru - gru\_repeat & +0.001 [$-0.016$, +0.015] & 261 & 36 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

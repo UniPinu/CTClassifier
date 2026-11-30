@@ -1,0 +1,15 @@
+file,rows
+models/old/pre_test/stage2_pred_k1_test.csv,683.0
+models/old/pre_test/stage2_pred_k2_early_test.csv,292.0
+models/old/pre_test/stage2_pred_k2_test.csv,528.0
+models/old/pre_test/stage2_pred_k3_plain_test.csv,292.0
+models/old/pre_test/stage2_pred_k3_test.csv,292.0
+models/old/pre_test/stage2_results_before_final_test.csv,13.0
+models/old/test_predictions.csv,62.0
+app_data/test/stage1.json,
+app_data/test/stage1_test_predictions.csv,1564.0
+comparison/sybil_test_pids.csv,328.0
+models/stage2_results.csv before the final protocol (rows with split == test),5.0
+"runs/index.json (app jobs of type test*: test1, test2)",6.0
+step3_gradcam.py read PatchDataset('test') and models/best.pt until this change,
+"comparison/compare.py + results.json (Sybil vs Stage 1 on the test split, report Table 7.3)",

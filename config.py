@@ -41,3 +41,11 @@ TRACKER_EPOCHS = 300
 TRACKER_LR = 1e-3
 TRACKER_BATCH = 64
 N_BOOTSTRAP = 2000    # resamples of whole patients for every 95% confidence interval
+
+# ---------- per-run overrides (set by the app's job runner) ----------
+import os
+EPOCHS = int(os.environ.get("P5_EPOCHS", EPOCHS))
+LEARNING_RATE = float(os.environ.get("P5_LEARNING_RATE", LEARNING_RATE))
+BATCH_SIZE = int(os.environ.get("P5_BATCH_SIZE", BATCH_SIZE))
+SEED = int(os.environ.get("P5_SEED", SEED))
+TRACKER_EPOCHS = int(os.environ.get("P5_TRACKER_EPOCHS", TRACKER_EPOCHS))

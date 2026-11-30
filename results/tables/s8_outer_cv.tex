@@ -1,0 +1,37 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Outer cross-validation (supporting analysis): 5 folds over the training and validation participants; in each, two Stage 1 encoders trained on halves of the remaining participants and the ladder trained on the half each encoder never saw; out-of-fold predictions pooled. 1,540 one-year-early windows (139 cancers, 987 participants); 5 seeds, 50 epochs; paired 95\% participant-bootstrap intervals (2,000 resamples). Every Stage 1 here sees 40\% of the data.}
+  \label{tab:s8_outer_cv}
+  \begin{tabular}{lr}
+    \toprule
+    Model & AUC [95\% CI] \\
+    \midrule
+    Stage 1 (newest cube) & 0.868 [0.828, 0.902] \\
+    Linear head, newest cube & 0.881 [0.845, 0.912] \\
+    MLP, newest cube & 0.885 [0.852, 0.915] \\
+    GRU, newest cube repeated & 0.883 [0.848, 0.915] \\
+    Tracker (GRU) & 0.881 [0.845, 0.914] \\
+    Tracker, order reversed at test time & 0.799 [0.746, 0.840] \\
+    Tracker, history from another lesion & 0.867 [0.823, 0.906] \\
+    GRU, reversed order (retrained) & 0.879 [0.843, 0.913] \\
+    MLP, concatenated embeddings & 0.877 [0.840, 0.911] \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \begin{tabular}{llrr}
+    \toprule
+    Comparison & What it isolates & $\Delta$ AUC [95\% CI] & $p$ boot. \\
+    \midrule
+    Linear head, newest cube $-$ Stage 1 (newest cube) & re-fitting the head on track windows & +0.013 [$-0.004$, +0.031] & 0.14 \\
+    MLP, newest cube $-$ Linear head, newest cube & nonlinear capacity & +0.004 [$-0.007$, +0.014] & 0.42 \\
+    GRU, newest cube repeated $-$ MLP, newest cube & GRU architecture without history & $-0.001$ [$-0.006$, +0.003] & 0.51 \\
+    Tracker (GRU) $-$ GRU, newest cube repeated & history, same architecture & $-0.002$ [$-0.012$, +0.007] & 0.61 \\
+    Tracker (GRU) $-$ MLP, concatenated embeddings & recurrence vs concatenation & +0.004 [$-0.002$, +0.010] & 0.21 \\
+    Tracker (GRU) $-$ GRU, reversed order (retrained) & order as a learned bias & +0.002 [$-0.002$, +0.005] & 0.32 \\
+    Tracker (GRU) $-$ Tracker, order reversed at test time & order dependence of the trained model & +0.083 [+0.048, +0.124] & $<0.001$ \\
+    Tracker (GRU) $-$ Tracker, history from another lesion & use of the history's content & +0.014 [$-0.009$, +0.037] & 0.23 \\
+    Tracker (GRU) $-$ Stage 1 (newest cube) & headline comparison at a fixed epoch & +0.014 [$-0.005$, +0.033] & 0.16 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

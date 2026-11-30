@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Calibration of Stage 1 on the validation split: the raw sigmoid of the logit and Platt scaling cross-fitted over 5 participant folds. ECE over 10 equal-width bins.}
+  \label{tab:s9_calibration}
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    Patches & Scores & Brier & Brier (prevalence only) & ECE & Mean predicted & Prevalence & $n$ \\
+    \midrule
+    cancer vs benign & sigmoid(logit) & 0.089 & 0.154 & 0.11 & 0.298 & 0.19 & 945 \\
+    cancer vs benign & Platt, 5-fold cross-fitted & 0.072 & 0.154 & 0.03 & 0.191 & 0.19 & 945 \\
+    all val patches & sigmoid(logit) & 0.059 & 0.099 & 0.10 & 0.213 & 0.11 & 1,623 \\
+    all val patches & Platt, 5-fold cross-fitted & 0.043 & 0.099 & 0.01 & 0.110 & 0.11 & 1,623 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

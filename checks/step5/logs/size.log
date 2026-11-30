@@ -1,0 +1,8 @@
+Measuring 20892 cubes with 6 processes ...
+
+Uniform size (diam_equiv at -400 HU, mm) of the step 2 patches, median [p10, p90]:
+  benign    7.0 [2.8, 52.5]   size 0: 0%   touches the border: 33%
+  cancer   10.4 [2.4, 40.8]   size 0: 10%   touches the border: 15%
+  random    0.0 [0.0, 51.0]   size 0: 58%   touches the border: 26%
+
+Saved D:\Github Projects\CNN\p5\checks\sizes.csv and the eye-check grids in D:\Github Projects\CNN\p5\checks\step5

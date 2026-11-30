@@ -1,0 +1,26 @@
+1699 patients, 4706 tracks, 10143 cubes
+
+Tracks per label (1 = cancer) and number of screenings:
+      1     2     3
+0  1068  1586  1672
+1    33   187   160 
+
+Alignment error before snapping, on earlier screenings with a known lesion:
+  cancer all vs radiologist box: n  418, median   4.9 mm, within 10 mm 78%, within 15 mm 85%
+  cancer 1y  vs radiologist box: n  293, median   4.7 mm, within 10 mm 80%, within 15 mm 87%
+  cancer 2y  vs radiologist box: n  125, median   5.0 mm, within 10 mm 76%, within 15 mm 81%
+  benign all vs blob finder    : n 3546, median  51.9 mm, within 10 mm 14%, within 15 mm 18%
+  benign 1y  vs blob finder    : n 2369, median  51.0 mm, within 10 mm 14%, within 15 mm 18%
+  benign 2y  vs blob finder    : n 1177, median  54.6 mm, within 10 mm 14%, within 15 mm 17%
+
+Match score (1 = identical anatomy): 10% 0.69, median 0.90, 90% 0.97. Best match at the edge of the search: 3%
+
+Earlier cubes snapped to a known lesion vs only aligned (per label):
+   aligned  known
+0     4303    627
+1      151    356
+
+Anchor cube identical to its step 2 patch: 4798 of 4803
+  5 differ: listed in D:\Github Projects\CNN\p5\checks\stage2_crop_differs.csv
+
+Track grids and stage2_check.json saved in D:\Github Projects\CNN\p5\checks/

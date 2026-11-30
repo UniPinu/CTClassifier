@@ -1,0 +1,7 @@
+group,n,median_centre_score,mean_centre_score,p
+false positive,18.0,0.819235825,0.7896805666666666,
+missed cancer,18.0,0.37342641,0.46977443799999996,
+true negative,18.0,0.15604486499999998,0.1988513826111111,
+true positive,18.0,0.766604815,0.7168367772222223,
+p (Mann-Whitney) false positive vs true positive,,,,0.03823483580600874
+p (Mann-Whitney) missed cancer vs true positive,,,,0.00824611159729866

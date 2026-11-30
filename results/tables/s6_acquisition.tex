@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Differences between images. Embedding drift $\lVert e_{new} - e_{prev}\rVert$ of stable benign lesions (uniform size change $<$ 1 mm) when kernel or slice thickness changed between the two screenings vs when they did not (Mann--Whitney); share of windows with such a change per class (Fisher); and $\Delta$ AUC in windows with unchanged acquisition (paired 95\% participant-bootstrap intervals (2,000 resamples)). Validation split.}
+  \label{tab:s6_acquisition}
+  \begin{tabular}{llll}
+    \toprule
+    Test & Subset & Result &  \\
+    \midrule
+    drift & val benign windows (2 screenings), |growth| < 1 mm & same 0.59 vs changed 0.80 & $<0.001$ \\
+    class balance & 2, one year early & cancer 0.19 vs benign 0.36 & $p$ = 0.06 \\
+    unchanged acquisition & 2, one year early: gru - stage1 & +0.004 [$-0.025$, +0.030] & 173 windows \\
+    unchanged acquisition & 2, one year early: gru - gru\_repeat & +0.000 [$-0.023$, +0.023] & 173 windows \\
+    class balance & 2 screenings & cancer 0.20 vs benign 0.40 & $p$ = 0.00 \\
+    unchanged acquisition & 2 screenings: gru - stage1 & $-0.002$ [$-0.008$, +0.003] & 339 windows \\
+    unchanged acquisition & 2 screenings: gru - gru\_repeat & +0.007 [$-0.005$, +0.023] & 339 windows \\
+    class balance & 3 screenings & cancer 0.22 vs benign 0.37 & $p$ = 0.09 \\
+    unchanged acquisition & 3 screenings: gru - stage1 & +0.002 [$-0.028$, +0.024] & 169 windows \\
+    unchanged acquisition & 3 screenings: gru - gru\_repeat & +0.003 [$-0.022$, +0.023] & 169 windows \\
+    class balance & 2, one year early, no change input & cancer 0.19 vs benign 0.36 & $p$ = 0.06 \\
+    unchanged acquisition & 2, one year early, no change input: gru - stage1 & +0.000 [$-0.039$, +0.028] & 173 windows \\
+    unchanged acquisition & 2, one year early, no change input: gru - gru\_repeat & $-0.002$ [$-0.029$, +0.020] & 173 windows \\
+    class balance & 2, one year early, 300 epochs (robustness) & cancer 0.19 vs benign 0.36 & $p$ = 0.06 \\
+    unchanged acquisition & 2, one year early, 300 epochs (robustness): gru - stage1 & $-0.009$ [$-0.059$, +0.026] & 173 windows \\
+    unchanged acquisition & 2, one year early, 300 epochs (robustness): gru - gru\_repeat & $-0.012$ [$-0.059$, +0.020] & 173 windows \\
+    \bottomrule
+  \end{tabular}
+\end{table}

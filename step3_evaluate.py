@@ -40,9 +40,48 @@ def spec_at_sens(labels, scores, sens=0.9):
     return float(1 - fpr[np.searchsorted(tpr, sens)])
 
 
+def sens_at_spec(labels, scores, spec=0.9):
+    """Sensitivity at the last threshold that keeps at least `spec` of the negatives unflagged."""
+    fpr, tpr, _ = roc_curve(labels, scores)
+    return float(tpr[np.searchsorted(fpr, 1 - spec, side="right") - 1])
+
+
+def delong(y, a, b):
+    """Paired DeLong test of AUC(a) - AUC(b) on the same rows. Returns (difference, z, two-sided p).
+    Assumes independent rows: with several windows per participant, check it on one row per
+    participant, and trust the participant bootstrap when the two disagree (TESTING.md 8.2)."""
+    from scipy import stats
+    y = np.asarray(y)
+    pos, neg = y == 1, y == 0
+
+    def parts(s):
+        s = np.asarray(s, dtype=float)
+        X, Y = s[pos], s[neg]
+        psi = (X[:, None] > Y[None, :]) + 0.5 * (X[:, None] == Y[None, :])
+        return psi.mean(), psi.mean(1), psi.mean(0)
+
+    A, Va, Wa = parts(a)
+    B, Vb, Wb = parts(b)
+    S = np.cov(np.vstack([Va, Vb])) / pos.sum() + np.cov(np.vstack([Wa, Wb])) / neg.sum()
+    var = S[0, 0] + S[1, 1] - 2 * S[0, 1]
+    if var <= 0:                                           # identical rankings
+        return A - B, 0.0, 1.0
+    z = (A - B) / np.sqrt(var)
+    return A - B, z, float(2 * stats.norm.sf(abs(z)))
+
+
 def bootstrap(df, stat, n=N_BOOTSTRAP, seed=SEED):
     """95% CI of stat(df) (a number or an array) by resampling whole PATIENTS: all rows of one
     patient go in or out together, because they are not independent."""
+    values = bootstrap_samples(df, stat, n, seed)
+    if not len(values):
+        return np.full(2, np.nan)
+    return np.percentile(values, [2.5, 97.5], axis=0)
+
+
+def bootstrap_samples(df, stat, n=N_BOOTSTRAP, seed=SEED):
+    """The resampled values of stat(df) behind `bootstrap` (same resamples for the same seed);
+    used for bootstrap p-values (TESTING.md 8.2)."""
     rng = np.random.default_rng(seed)
     groups = list(df.groupby("pid").indices.values())     # row positions of each patient
     values = []
@@ -51,9 +90,7 @@ def bootstrap(df, stat, n=N_BOOTSTRAP, seed=SEED):
         sample = df.iloc[pick]
         if sample["label"].nunique() == 2:                 # AUC needs both classes
             values.append(stat(sample))
-    if not values:
-        return np.full(2, np.nan)
-    return np.percentile(np.array(values), [2.5, 97.5], axis=0)
+    return np.array(values)
 
 
 def auc_ci(df, col="score"):

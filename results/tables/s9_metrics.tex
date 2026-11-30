@@ -1,0 +1,49 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Operating points and average precision on the validation split (seed-averaged scores at fixed epochs for Stage 2; uniform-size subset for the size comparison; "all" uses every cancer and benign patch). Average precision should be read against the prevalence.}
+  \label{tab:s9_metrics}
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Setting & Model & AUC & Spec.\ @ 90\% sens. & Spec.\ @ 95\% sens. & Sens.\ @ 90\% spec. & AP & Prevalence & $n$ \\
+    \midrule
+    Stage 1, patches & Stage 1 (newest cube) & 0.947 & 0.85 & 0.81 & 0.82 & 0.86 & 0.23 & 673 \\
+    Stage 1, patches & Size only (uniform measure) & 0.566 & 0.00 & 0.00 & 0.33 & 0.36 & 0.23 & 673 \\
+    Stage 1, patches (all) & Stage 1 (newest cube) & 0.945 & 0.85 & 0.77 & 0.82 & 0.84 & 0.19 & 945 \\
+    2, one year early & Stage 1 (newest cube) & 0.924 & 0.63 & 0.60 & 0.83 & 0.77 & 0.14 & 261 \\
+    2, one year early & Linear head, newest cube & 0.937 & 0.70 & 0.65 & 0.81 & 0.80 & 0.14 & 261 \\
+    2, one year early & GRU, newest cube repeated & 0.938 & 0.69 & 0.68 & 0.81 & 0.80 & 0.14 & 261 \\
+    2, one year early & Tracker (GRU) & 0.941 & 0.71 & 0.71 & 0.78 & 0.80 & 0.14 & 261 \\
+    2, one year early & MLP, concatenated embeddings & 0.941 & 0.72 & 0.71 & 0.78 & 0.80 & 0.14 & 261 \\
+    2, one year early & Score trend & 0.924 & 0.63 & 0.58 & 0.81 & 0.77 & 0.14 & 261 \\
+    2, one year early & Size + growth & 0.699 & 0.35 & 0.24 & 0.42 & 0.36 & 0.14 & 261 \\
+    2 screenings & Stage 1 (newest cube) & 0.976 & 0.95 & 0.89 & 0.94 & 0.88 & 0.10 & 545 \\
+    2 screenings & Linear head, newest cube & 0.975 & 0.94 & 0.90 & 0.96 & 0.88 & 0.10 & 545 \\
+    2 screenings & GRU, newest cube repeated & 0.969 & 0.95 & 0.89 & 0.94 & 0.88 & 0.10 & 545 \\
+    2 screenings & Tracker (GRU) & 0.973 & 0.93 & 0.81 & 0.94 & 0.88 & 0.10 & 545 \\
+    2 screenings & MLP, concatenated embeddings & 0.973 & 0.94 & 0.83 & 0.94 & 0.88 & 0.10 & 545 \\
+    2 screenings & Score trend & 0.976 & 0.95 & 0.89 & 0.94 & 0.88 & 0.10 & 545 \\
+    2 screenings & Size + growth & 0.729 & 0.34 & 0.00 & 0.46 & 0.28 & 0.10 & 545 \\
+    3 screenings & Stage 1 (newest cube) & 0.971 & 0.94 & 0.66 & 0.94 & 0.90 & 0.14 & 261 \\
+    3 screenings & Linear head, newest cube & 0.972 & 0.94 & 0.76 & 0.94 & 0.90 & 0.14 & 261 \\
+    3 screenings & GRU, newest cube repeated & 0.970 & 0.94 & 0.69 & 0.94 & 0.89 & 0.14 & 261 \\
+    3 screenings & Tracker (GRU) & 0.974 & 0.95 & 0.79 & 0.92 & 0.90 & 0.14 & 261 \\
+    3 screenings & MLP, concatenated embeddings & 0.976 & 0.95 & 0.82 & 0.92 & 0.90 & 0.14 & 261 \\
+    3 screenings & Score trend & 0.970 & 0.94 & 0.64 & 0.94 & 0.90 & 0.14 & 261 \\
+    3 screenings & Size + growth & 0.750 & 0.28 & 0.00 & 0.64 & 0.35 & 0.14 & 261 \\
+    2, one year early, no change input & Stage 1 (newest cube) & 0.924 & 0.63 & 0.60 & 0.83 & 0.77 & 0.14 & 261 \\
+    2, one year early, no change input & Linear head, newest cube & 0.937 & 0.70 & 0.65 & 0.81 & 0.80 & 0.14 & 261 \\
+    2, one year early, no change input & GRU, newest cube repeated & 0.937 & 0.69 & 0.67 & 0.81 & 0.80 & 0.14 & 261 \\
+    2, one year early, no change input & Tracker (GRU) & 0.937 & 0.70 & 0.68 & 0.81 & 0.80 & 0.14 & 261 \\
+    2, one year early, no change input & MLP, concatenated embeddings & 0.937 & 0.72 & 0.72 & 0.78 & 0.80 & 0.14 & 261 \\
+    2, one year early, no change input & Score trend & 0.924 & 0.63 & 0.58 & 0.81 & 0.77 & 0.14 & 261 \\
+    2, one year early, no change input & Size + growth & 0.699 & 0.35 & 0.24 & 0.42 & 0.36 & 0.14 & 261 \\
+    2, one year early, 300 epochs (robustness) & Stage 1 (newest cube) & 0.924 & 0.63 & 0.60 & 0.83 & 0.77 & 0.14 & 261 \\
+    2, one year early, 300 epochs (robustness) & Linear head, newest cube & 0.941 & 0.71 & 0.68 & 0.81 & 0.81 & 0.14 & 261 \\
+    2, one year early, 300 epochs (robustness) & GRU, newest cube repeated & 0.938 & 0.70 & 0.64 & 0.81 & 0.82 & 0.14 & 261 \\
+    2, one year early, 300 epochs (robustness) & Tracker (GRU) & 0.930 & 0.74 & 0.70 & 0.78 & 0.79 & 0.14 & 261 \\
+    2, one year early, 300 epochs (robustness) & MLP, concatenated embeddings & 0.943 & 0.75 & 0.63 & 0.83 & 0.83 & 0.14 & 261 \\
+    2, one year early, 300 epochs (robustness) & Score trend & 0.924 & 0.63 & 0.58 & 0.81 & 0.77 & 0.14 & 261 \\
+    2, one year early, 300 epochs (robustness) & Size + growth & 0.699 & 0.35 & 0.24 & 0.42 & 0.36 & 0.14 & 261 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

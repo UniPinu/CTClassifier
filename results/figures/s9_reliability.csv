@@ -1,0 +1,41 @@
+subset,scores,bin,mean_predicted,observed,n
+cancer vs benign,sigmoid(logit),0,0.05040280450539793,0.006756756756756757,444
+cancer vs benign,sigmoid(logit),1,0.14060086280145703,0.041916167664670656,167
+cancer vs benign,sigmoid(logit),2,0.24867688727795823,0.09090909090909091,44
+cancer vs benign,sigmoid(logit),3,0.3438902185058445,0.2647058823529412,34
+cancer vs benign,sigmoid(logit),4,0.45449126531194023,0.34782608695652173,23
+cancer vs benign,sigmoid(logit),5,0.5576853145753184,0.23809523809523808,21
+cancer vs benign,sigmoid(logit),6,0.6427816910744326,0.2857142857142857,21
+cancer vs benign,sigmoid(logit),7,0.7507738500888169,0.41379310344827586,29
+cancer vs benign,sigmoid(logit),8,0.8502064132444462,0.45454545454545453,22
+cancer vs benign,sigmoid(logit),9,0.9796182539481466,0.8285714285714286,140
+cancer vs benign,"Platt, 5-fold cross-fitted",0,0.034372625043272674,0.023006134969325152,652
+cancer vs benign,"Platt, 5-fold cross-fitted",1,0.14280307215499724,0.2676056338028169,71
+cancer vs benign,"Platt, 5-fold cross-fitted",2,0.24571586958216773,0.3333333333333333,36
+cancer vs benign,"Platt, 5-fold cross-fitted",3,0.34553284292783715,0.4,25
+cancer vs benign,"Platt, 5-fold cross-fitted",4,0.4428095880947392,0.5384615384615384,13
+cancer vs benign,"Platt, 5-fold cross-fitted",5,0.5449025163535025,0.5263157894736842,19
+cancer vs benign,"Platt, 5-fold cross-fitted",6,0.6510043232719402,0.5,14
+cancer vs benign,"Platt, 5-fold cross-fitted",7,0.7470435239104967,0.8,20
+cancer vs benign,"Platt, 5-fold cross-fitted",8,0.8443845068579399,0.7619047619047619,21
+cancer vs benign,"Platt, 5-fold cross-fitted",9,0.9762203634291662,0.918918918918919,74
+all val patches,sigmoid(logit),0,0.05125213604582318,0.003278688524590164,915
+all val patches,sigmoid(logit),1,0.14073715531650724,0.021341463414634148,328
+all val patches,sigmoid(logit),2,0.24335082809008193,0.058823529411764705,68
+all val patches,sigmoid(logit),3,0.3424963915818336,0.21951219512195122,41
+all val patches,sigmoid(logit),4,0.45418718776083417,0.26666666666666666,30
+all val patches,sigmoid(logit),5,0.5562452078927699,0.20833333333333334,24
+all val patches,sigmoid(logit),6,0.6421133261145442,0.24,25
+all val patches,sigmoid(logit),7,0.7503928308280546,0.4,30
+all val patches,sigmoid(logit),8,0.8502064132444462,0.45454545454545453,22
+all val patches,sigmoid(logit),9,0.9796182539481466,0.8285714285714286,140
+all val patches,"Platt, 5-fold cross-fitted",0,0.020880783551502215,0.018477457501847747,1353
+all val patches,"Platt, 5-fold cross-fitted",1,0.14395259671674934,0.23076923076923078,65
+all val patches,"Platt, 5-fold cross-fitted",2,0.2512397704223255,0.3548387096774194,31
+all val patches,"Platt, 5-fold cross-fitted",3,0.3438589688556808,0.3888888888888889,18
+all val patches,"Platt, 5-fold cross-fitted",4,0.4614035795404725,0.5,16
+all val patches,"Platt, 5-fold cross-fitted",5,0.5392890177934635,0.45454545454545453,11
+all val patches,"Platt, 5-fold cross-fitted",6,0.6461380123271238,0.7333333333333333,15
+all val patches,"Platt, 5-fold cross-fitted",7,0.7384437212717555,0.6470588235294118,17
+all val patches,"Platt, 5-fold cross-fitted",8,0.8479418348468396,0.782608695652174,23
+all val patches,"Platt, 5-fold cross-fitted",9,0.981887954276531,0.9324324324324325,74

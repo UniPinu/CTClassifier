@@ -1,0 +1,21 @@
+cached 9185 patches and 8640 track cubes in 79 s
+fold 0 half A: 3667 patches, 12.4 min
+fold 0 half B: 3687 patches, 12.2 min
+fold 1 half A: 3613 patches, 12.0 min
+fold 1 half B: 3708 patches, 12.3 min
+fold 2 half A: 3659 patches, 12.4 min
+fold 2 half B: 3779 patches, 12.8 min
+fold 3 half A: 3705 patches, 14.7 min
+fold 3 half B: 3690 patches, 19.8 min
+fold 4 half A: 3592 patches, 12.8 min
+fold 4 half B: 3640 patches, 17.3 min
+fold 0 encoder A: trained on 594 windows (52 cancer), evaluated on 285 (31 cancer)
+fold 0 encoder B: trained on 661 windows (56 cancer), evaluated on 285 (31 cancer)
+fold 1 encoder A: trained on 646 windows (68 cancer), evaluated on 317 (23 cancer)
+fold 1 encoder B: trained on 577 windows (48 cancer), evaluated on 317 (23 cancer)
+fold 2 encoder A: trained on 621 windows (57 cancer), evaluated on 296 (24 cancer)
+fold 2 encoder B: trained on 623 windows (58 cancer), evaluated on 296 (24 cancer)
+fold 3 encoder A: trained on 618 windows (57 cancer), evaluated on 306 (25 cancer)
+fold 3 encoder B: trained on 616 windows (57 cancer), evaluated on 306 (25 cancer)
+fold 4 encoder A: trained on 580 windows (47 cancer), evaluated on 336 (36 cancer)
+fold 4 encoder B: trained on 624 windows (56 cancer), evaluated on 336 (36 cancer)

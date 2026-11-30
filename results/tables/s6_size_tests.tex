@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Size measured the same way for every cube (diameter of the sphere with the lesion's volume above $-400$ HU, central 64$^3$ mm), validation cancer sites vs benign nodules. Patches whose lesion touches the edge of the view are unmeasurable and left out unless stated. Paired 95\% participant-bootstrap intervals (2,000 resamples).}
+  \label{tab:s6_size_tests}
+  \begin{tabular}{llrrr}
+    \toprule
+    Test & Subset & AUC or $\Delta$ [95\% CI] & Patches & Cancers \\
+    \midrule
+    measurable & cancer: share touching the edge (unmeasurable) & 0.15 & 180 & 180 \\
+    measurable & benign: share touching the edge (unmeasurable) & 0.32 & 765 & 0 \\
+    size only & measurable & 0.566 [0.462, 0.697] & 673 & 153 \\
+    stage1 & measurable & 0.947 [0.918, 0.973] & 673 & 153 \\
+    stage1 minus size & measurable & +0.381 [+0.254, +0.482] & 673 & 153 \\
+    size only & all, edge-touching as measured & 0.454 [0.371, 0.553] & 945 & 180 \\
+    stage1 & all, edge-touching as measured & 0.945 [0.920, 0.967] & 945 & 180 \\
+    stage1 minus size & all, edge-touching as measured & +0.491 [+0.390, +0.577] & 945 & 180 \\
+    size plus score minus size & measurable; regression fitted on train & +0.383 [+0.254, +0.485] & 673 & 153 \\
+    size stratified & 0-4 mm & 0.938 [0.870, 0.982] & 221 & 51 \\
+    size stratified & 4-8 mm & 0.960 [0.932, 0.981] & 296 & 32 \\
+    size stratified & 8-12 mm & 0.898 [0.819, 0.962] & 83 & 32 \\
+    size stratified & 12-20 mm & 0.958 [0.902, 0.996] & 53 & 32 \\
+    size stratified & 20-64 mm & 1.000 [1.000, 1.000] & 20 & 6 \\
+    size restricted & 6-20 mm, both classes & 0.960 [0.934, 0.981] & 283 & 82 \\
+    size matched & each cancer with up to 3 benign within $\pm$2 mm & 0.951 [0.924, 0.973] & 357 & 91 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

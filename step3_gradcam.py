@@ -4,7 +4,8 @@ Step 3 check - Grad-CAM: where in the patch does the model look?
 Grad-CAM takes the last conv block's feature maps and weights each one by how much it
 pushed the "cancer" score up. The result is a heat map over the patch.
 
-Reads : models/best.pt, test patches
+Reads : models/stage1_final.pt (the frozen Stage 1 model), val patches
+        (it read models/best.pt and the TEST split until TESTING.md 5.4: disclosed in the report)
 Writes: checks/gradcam.png, and prints a "centre score"
 Run   : python step3_gradcam.py
 """
@@ -14,7 +15,7 @@ import matplotlib.pyplot as plt
 import torch
 import torch.nn.functional as F
 
-from config import CHECK_DIR, MODEL_DIR, PATCH
+from config import CHECK_DIR, PATCH, STAGE1_MODEL
 from step3_model import PatchCNN, PatchDataset
 
 
@@ -40,10 +41,10 @@ def grad_cam(model, x):
 
 def main():
     model = PatchCNN()
-    model.load_state_dict(torch.load(MODEL_DIR / "best.pt", map_location="cpu"))
+    model.load_state_dict(torch.load(STAGE1_MODEL, map_location="cpu"))
     model.eval()
 
-    ds = PatchDataset("test", augment=False)
+    ds = PatchDataset("val", augment=False)
     cancers = ds.df.index[ds.df["kind"] == "cancer"][:64]
     x = torch.stack([ds[i][0] for i in cancers])
     cam = grad_cam(model, x)
@@ -53,7 +54,7 @@ def main():
     # If the heat were spread evenly this would be (24/64)^3 = 0.05.
     lo, hi = PATCH // 2 - 12, PATCH // 2 + 12
     centre = (cam[:, lo:hi, lo:hi, lo:hi].sum(dim=(1, 2, 3)) / cam.sum(dim=(1, 2, 3))).mean()
-    print(f"Centre score on {len(x)} test cancers: {centre:.2f} (0.05 = no focus on the centre)")
+    print(f"Centre score on {len(x)} val cancers: {centre:.2f} (0.05 = no focus on the centre)")
 
     fig, axes = plt.subplots(4, 4, figsize=(12, 12))
     mid = PATCH // 2

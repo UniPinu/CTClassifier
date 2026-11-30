@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Grad-CAM of Stage 1 on validation errors at the 90\%-sensitivity threshold and on as many true positives (highest-scoring cancers) and true negatives (lowest-scoring benign nodules). Centre score: share of the heat inside the central 24$^3$ mm (0.05 if spread evenly).}
+  \label{tab:s5_gradcam}
+  \begin{tabular}{lrrr}
+    \toprule
+    Group & $n$ & Median centre score & Mean \\
+    \midrule
+    false positive & 18 & 0.82 & 0.79 \\
+    missed cancer & 18 & 0.37 & 0.47 \\
+    true negative & 18 & 0.16 & 0.20 \\
+    true positive & 18 & 0.77 & 0.72 \\
+    p (Mann-Whitney) false positive vs true positive &  & 0.04 &  \\
+    p (Mann-Whitney) missed cancer vs true positive &  & 0.01 &  \\
+    \bottomrule
+  \end{tabular}
+\end{table}

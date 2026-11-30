@@ -1,0 +1,41 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Does the tracker use the history? 2 screenings, validation split: 545 windows (54 cancers, 247 participants). AUC as mean $\pm$ sd over 5 seeds at a fixed 50 epochs; AUC and specificity at 90\% sensitivity of the seed-averaged score; $\Delta$ on seed-averaged scores with paired 95\% participant-bootstrap intervals (2,000 resamples). Baselines are logistic regressions fitted on the training windows.}
+  \label{tab:s4_ladder_k2_e50}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Model & Weights & AUC (mean $\pm$ sd) & AUC (avg.\ score) & Spec.\ at 90\% sens. \\
+    \midrule
+    Stage 1 (newest cube) & 129 & 0.976 & 0.976 & 0.95 \\
+    Linear head, newest cube & 129 & 0.975 $\pm$ 0.000 & 0.975 & 0.94 \\
+    MLP, newest cube & 61,881 & 0.970 $\pm$ 0.001 & 0.971 & 0.97 \\
+    GRU, newest cube repeated & 61,889 & 0.969 $\pm$ 0.000 & 0.969 & 0.95 \\
+    Tracker (GRU) & 61,889 & 0.973 $\pm$ 0.001 & 0.973 & 0.93 \\
+    GRU, reversed order (retrained) & 61,889 & 0.972 $\pm$ 0.001 & 0.972 & 0.94 \\
+    MLP, concatenated embeddings & 61,921 & 0.973 $\pm$ 0.001 & 0.973 & 0.94 \\
+    Tracker, order reversed at test time & 61,889 & 0.951 $\pm$ 0.002 & 0.951 & 0.88 \\
+    Tracker, history from another lesion & 61,889 & 0.954 $\pm$ 0.007 & 0.963 & 0.95 \\
+    Score trend (baseline) & 3 & 0.976 & 0.976 & 0.95 \\
+    Size + growth (baseline) & 3 & 0.729 & 0.729 & 0.34 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \begin{tabular}{llr}
+    \toprule
+    Comparison & What it isolates & $\Delta$ AUC [95\% CI] \\
+    \midrule
+    Linear head, newest cube $-$ Stage 1 (newest cube) & re-fitting the head on track windows & $-0.001$ [$-0.003$, +0.001] \\
+    MLP, newest cube $-$ Linear head, newest cube & nonlinear capacity & $-0.004$ [$-0.013$, +0.002] \\
+    GRU, newest cube repeated $-$ MLP, newest cube & GRU architecture without history & $-0.001$ [$-0.004$, +0.001] \\
+    \textbf{Tracker (GRU) $-$ GRU, newest cube repeated} & \textbf{history, same architecture} & \textbf{+0.004 [$-0.006$, +0.017]} \\
+    Tracker (GRU) $-$ MLP, concatenated embeddings & recurrence vs concatenation & +0.000 [$-0.002$, +0.002] \\
+    Tracker (GRU) $-$ GRU, reversed order (retrained) & order as a learned bias & +0.001 [+0.000, +0.002] \\
+    Tracker (GRU) $-$ Tracker, order reversed at test time & order dependence of the trained model & +0.022 [+0.008, +0.038] \\
+    Tracker (GRU) $-$ Tracker, history from another lesion & use of the history's content & +0.010 [$-0.002$, +0.026] \\
+    Tracker (GRU) $-$ Stage 1 (newest cube) & headline comparison at a fixed epoch & $-0.003$ [$-0.008$, +0.001] \\
+    Tracker (GRU) $-$ Size + growth & beyond the clinical size + growth baseline & +0.244 [+0.151, +0.362] \\
+    Tracker (GRU) $-$ Score trend & beyond the Stage 1 score trend & $-0.003$ [$-0.008$, +0.001] \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -8,3 +8,8 @@ scikit-learn
 matplotlib
 torch
 scikit-image
+fastapi
+uvicorn[standard]
+sse-starlette
+pillow
+pytest

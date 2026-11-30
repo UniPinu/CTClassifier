@@ -1,0 +1,38 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Numbers behind L3--L9: metadata-only classifier, occlusion, acquisition probes, slice thickness, scanner manufacturer and missing-slice scans. Validation split; 95\% participant-bootstrap intervals (2,000 resamples).}
+  \label{tab:s5_checks}
+  \begin{tabular}{lp{8.5cm}rrr}
+    \toprule
+     & Check & Value & $n$ & Cancers \\
+    \midrule
+    L3b & metadata-only classifier AUC (source, match, edge, nearest\_mm available; fitted on train) (2, one year early) & 0.879 [0.794, 0.947] & 261 & 36 \\
+    L3b & metadata-only classifier AUC (source, match, edge, nearest\_mm available; fitted on train) (2 screenings) & 0.858 [0.799, 0.914] & 545 & 54 \\
+    L3b & metadata-only classifier AUC (source, match, edge, nearest\_mm available; fitted on train) (3 screenings) & 0.850 [0.778, 0.916] & 261 & 36 \\
+    L4b & Stage 1 AUC, val cancer vs benign, original & 0.945 [0.920, 0.967] & 945 & 180 \\
+    L4b & median logit of cancer patches, original & 3.603 & – & – \\
+    L4b & median logit of benign patches, original & $-2.434$ & – & – \\
+    L4b & Stage 1 AUC, val cancer vs benign, occluded & 0.771 [0.722, 0.819] & 945 & 180 \\
+    L4b & median logit of cancer patches, occluded & $-0.731$ & – & – \\
+    L4b & median logit of benign patches, occluded & $-2.087$ & – & – \\
+    L4b & Stage 1 AUC, val cancer vs benign, centre\_only & 0.808 [0.729, 0.873] & 945 & 180 \\
+    L4b & median logit of cancer patches, centre\_only & 4.643 & – & – \\
+    L4b & median logit of benign patches, centre\_only & 0.885 & – & – \\
+    L4b & share of cancers whose score drops when the centre is removed & 0.894 & 180 & – \\
+    L4b & share of cancers still above Stage 1's 90\%-sensitivity threshold with the centre removed & 0.483 & 180 & – \\
+    L4b & AUC original - occluded & 0.174 [0.129, 0.221] & – & – \\
+    L4b & AUC original - centre\_only & 0.137 [0.084, 0.202] & – & – \\
+    L5a & random-lung patches, case scan vs control scan: Stage 1 score & 0.532 [0.481, 0.587] & 678 & 145 \\
+    L5a & random-lung patches, case scan vs control scan: linear probe on embeddings (C = 0.1, fitted on train) & 0.534 [0.475, 0.595] & 678 & 145 \\
+    L5b & Stage 1 AUC, all val cancer vs benign patches & 0.945 [0.920, 0.967] & 945 & 180 \\
+    L5b & Stage 1 AUC within slice thickness 2.0 mm & 0.960 [0.926, 0.985] & 420 & 83 \\
+    L5b & Stage 1 AUC within slice thickness 2.5 mm & 0.924 [0.879, 0.962] & 377 & 69 \\
+    L5c & Stage 1 AUC within manufacturer GE MEDICAL SYSTEMS & 0.926 [0.883, 0.962] & 422 & 75 \\
+    L5c & Stage 1 AUC within manufacturer Philips & 0.971 [0.901, 1.000] & 79 & 10 \\
+    L5c & Stage 1 AUC within manufacturer SIEMENS & 0.966 [0.933, 0.991] & 385 & 84 \\
+    L5c & Stage 1 AUC within manufacturer TOSHIBA & 0.930 [0.827, 0.983] & 59 & 11 \\
+    L5c & case screenings whose annotated series is also the thinnest usable series & 0.988 & 963 & – \\
+    L9 & Stage 1 AUC without the scans of the 5 cubes in stage2\_crop\_differs.csv & 0.945 [0.920, 0.967] & 945 & 180 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

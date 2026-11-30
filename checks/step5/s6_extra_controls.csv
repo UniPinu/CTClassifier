@@ -1,0 +1,7 @@
+subset,auc_stage1,lo,hi,n,n_cancer,n_participants,auc_size_only,median_size_cancer,median_size_benign,share
+val cancers vs extra benign (recorded >= 8 mm),0.7953703703703704,0.7152474392150415,0.8694760423128799,246,180.0,146,,,,
+val cancers vs val benign (reference),0.9451488743645606,0.9199733088182254,0.9672782304955166,945,180.0,324,,,,
+"measurable, both classes 8-30 mm (uniform)",0.7975689574567555,0.6928672979084228,0.8898329893224308,100,69.0,83,0.5327255726975222,12.634413855411754,11.18669465750403,
+"size-matched ±2 mm (uniform), extra benign",0.8400537634408602,0.7524826804226475,0.9156746031746031,86,24.0,75,0.5181451612903226,8.942977298628882,7.977713281084637,
+extra benign patches touching the edge (unmeasurable),,,,66,,60,,,,0.06060606060606061
+extra benign patches found (all records) / with a recorded nodule >= 8 mm,,,,152,,60,,,,0.4342105263157895

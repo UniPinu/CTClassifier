@@ -1,0 +1,11 @@
+id,path,number,status
+L1,Same participant in two splits,0 violations,PASS
+L2,Cubes after the anchor or after diagnosis,0 cubes,PASS
+L3,Future-informed localisation (snapping to hindsight boxes),"(b) metadata-only AUC 0.879 [0.794, 0.947] one year early; (a) aligned: gru − stage1 +0.070 [-0.099, +0.250]; known: gru − stage1 +0.034 [-0.007, +0.083]; (c) aligned-only windows (261, 36 cancers): tracker 0.944, Stage 1 0.930, Δ +0.014 [-0.012, +0.048]",PASS
+L4,Hindsight centring in Stage 1,"(b) AUC original 0.945, centre removed 0.771 [0.722, 0.819], centre only 0.808 [0.729, 0.873]; cancer score drops for 89%; (c) Grad-CAM centre score (median): false positive 0.82, missed cancer 0.37, true negative 0.16, true positive 0.77, p (Mann-Whitney) false positive vs true positive nan, p (Mann-Whitney) missed cancer vs true positive nan",FAIL
+L5,Acquisition carries the label,"(a) Stage 1 score AUC 0.532 [0.481, 0.587], embedding probe 0.534 [0.475, 0.595]",PASS
+L6,Test split reused,14 exposures listed in s5_test_exposure (incl. test predictions for every step 4c setting and the app's sealed Stage 1 test run); disclosed. Nothing in step 5 reads test; whether earlier decisions followed a look at test cannot be checked from the files,INCONCLUSIVE
+L7,Selection on the evaluation split,best epoch 0.945 vs last-10 mean 0.930 (one year early); step 5 uses fixed epochs,PASS
+L8,Memorised training embeddings,"Stage 1 AUC newest cube: train 0.938, val 0.924; swap ladder gru − gru_repeat +0.001 [-0.025, +0.026]",PASS
+L9,Missing-slice scans in step 2 patches,"AUC 0.945 [0.920, 0.967] without them vs 0.945",PASS
+L10,Normalisation fitted on more than train,HU window fixed; BatchNorm statistics from train; eval(),PASS

@@ -1,0 +1,79 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Clinical baseline for history: logistic regression on the uniform size of the newest cube and its growth since the previous screening, fitted on the training windows; then the tracker's gain within growth strata (grew $>$ 1.5 mm, shrank $<-1.5$ mm, otherwise stable). Validation split, fixed epochs, seed-averaged scores; paired 95\% participant-bootstrap intervals (2,000 resamples).}
+  \label{tab:s6_growth}
+  \begin{tabular}{llrr}
+    \toprule
+    Setting & Model & AUC or $\Delta$ [95\% CI] & Spec.\ at 90\% sens. \\
+    \midrule
+    2, one year early & Score trend & 0.924 [0.859, 0.978] & 0.63 \\
+    2, one year early & Tracker $-$ Score trend & +0.017 [$-0.011$, +0.052] &  \\
+    2, one year early & Size only (uniform measure) & 0.657 [0.502, 0.771] & 0.28 \\
+    2, one year early & Tracker $-$ Size only (uniform measure) & +0.284 [+0.147, +0.445] &  \\
+    2, one year early & Size + growth & 0.699 [0.559, 0.795] & 0.35 \\
+    2, one year early & Tracker $-$ Size + growth & +0.242 [+0.118, +0.385] &  \\
+    2 screenings & Score trend & 0.976 [0.945, 0.996] & 0.95 \\
+    2 screenings & Tracker $-$ Score trend & $-0.003$ [$-0.008$, +0.001] &  \\
+    2 screenings & Size only (uniform measure) & 0.545 [0.422, 0.648] & 0.34 \\
+    2 screenings & Tracker $-$ Size only (uniform measure) & +0.428 [+0.303, +0.567] &  \\
+    2 screenings & Size + growth & 0.729 [0.623, 0.808] & 0.34 \\
+    2 screenings & Tracker $-$ Size + growth & +0.244 [+0.151, +0.362] &  \\
+    3 screenings & Score trend & 0.970 [0.928, 0.998] & 0.94 \\
+    3 screenings & Tracker $-$ Score trend & +0.004 [$-0.016$, +0.022] &  \\
+    3 screenings & Size only (uniform measure) & 0.536 [0.354, 0.668] & 0.33 \\
+    3 screenings & Tracker $-$ Size only (uniform measure) & +0.438 [+0.289, +0.634] &  \\
+    3 screenings & Size + growth & 0.750 [0.631, 0.856] & 0.28 \\
+    3 screenings & Tracker $-$ Size + growth & +0.224 [+0.107, +0.355] &  \\
+    2, one year early, no change input & Score trend & 0.924 [0.859, 0.978] & 0.63 \\
+    2, one year early, no change input & Tracker $-$ Score trend & +0.013 [$-0.017$, +0.046] &  \\
+    2, one year early, no change input & Size only (uniform measure) & 0.657 [0.502, 0.771] & 0.28 \\
+    2, one year early, no change input & Tracker $-$ Size only (uniform measure) & +0.280 [+0.141, +0.444] &  \\
+    2, one year early, no change input & Size + growth & 0.699 [0.559, 0.795] & 0.35 \\
+    2, one year early, no change input & Tracker $-$ Size + growth & +0.238 [+0.113, +0.384] &  \\
+    2, one year early, 300 epochs (robustness) & Score trend & 0.924 [0.859, 0.978] & 0.63 \\
+    2, one year early, 300 epochs (robustness) & Tracker $-$ Score trend & +0.006 [$-0.030$, +0.046] &  \\
+    2, one year early, 300 epochs (robustness) & Size only (uniform measure) & 0.657 [0.502, 0.771] & 0.28 \\
+    2, one year early, 300 epochs (robustness) & Tracker $-$ Size only (uniform measure) & +0.273 [+0.135, +0.436] &  \\
+    2, one year early, 300 epochs (robustness) & Size + growth & 0.699 [0.559, 0.795] & 0.35 \\
+    2, one year early, 300 epochs (robustness) & Tracker $-$ Size + growth & +0.231 [+0.110, +0.374] &  \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.6em}
+  \begin{tabular}{lllrrr}
+    \toprule
+    Setting & Growth stratum & Comparison & Windows & Cancers & $\Delta$ AUC [95\% CI] \\
+    \midrule
+    2, one year early & grew & gru - stage1 & 64 & 18 & +0.012 [$-0.002$, +0.040] \\
+    2, one year early & grew & gru - gru\_repeat & 64 & 18 & +0.008 [$-0.004$, +0.032] \\
+    2, one year early & shrank & gru - stage1 & 58 & 7 & +0.062 [$-0.020$, +0.202] \\
+    2, one year early & shrank & gru - gru\_repeat & 58 & 7 & +0.008 [$-0.022$, +0.057] \\
+    2, one year early & stable & gru - stage1 & 139 & 11 & $-0.001$ [$-0.145$, +0.052] \\
+    2, one year early & stable & gru - gru\_repeat & 139 & 11 & $-0.009$ [$-0.102$, +0.022] \\
+    2 screenings & grew & gru - stage1 & 143 & 30 & +0.001 [$-0.004$, +0.007] \\
+    2 screenings & grew & gru - gru\_repeat & 143 & 30 & +0.001 [$-0.004$, +0.006] \\
+    2 screenings & shrank & gru - stage1 & 115 & 7 & $-0.005$ [$-0.022$, +0.000] \\
+    2 screenings & shrank & gru - gru\_repeat & 115 & 7 & $-0.007$ [$-0.028$, +0.000] \\
+    2 screenings & stable & gru - stage1 & 287 & 17 & $-0.005$ [$-0.027$, +0.010] \\
+    2 screenings & stable & gru - gru\_repeat & 287 & 17 & +0.012 [$-0.023$, +0.040] \\
+    3 screenings & grew & gru - stage1 & 70 & 22 & $-0.006$ [$-0.020$, +0.000] \\
+    3 screenings & grew & gru - gru\_repeat & 70 & 22 & $-0.005$ [$-0.018$, +0.000] \\
+    3 screenings & shrank & gru - stage1 & 48 & 4 & +0.000 [+0.000, +0.000] \\
+    3 screenings & shrank & gru - gru\_repeat & 48 & 4 & +0.000 [+0.000, +0.000] \\
+    3 screenings & stable & gru - stage1 & 143 & 10 & +0.014 [$-0.160$, +0.066] \\
+    3 screenings & stable & gru - gru\_repeat & 143 & 10 & +0.011 [$-0.150$, +0.056] \\
+    2, one year early, no change input & grew & gru - stage1 & 64 & 18 & +0.008 [$-0.006$, +0.034] \\
+    2, one year early, no change input & grew & gru - gru\_repeat & 64 & 18 & +0.005 [$-0.008$, +0.025] \\
+    2, one year early, no change input & shrank & gru - stage1 & 58 & 7 & +0.028 [$-0.058$, +0.133] \\
+    2, one year early, no change input & shrank & gru - gru\_repeat & 58 & 7 & $-0.020$ [$-0.075$, +0.008] \\
+    2, one year early, no change input & stable & gru - stage1 & 139 & 11 & +0.003 [$-0.106$, +0.047] \\
+    2, one year early, no change input & stable & gru - gru\_repeat & 139 & 11 & $-0.005$ [$-0.064$, +0.016] \\
+    2, one year early, 300 epochs (robustness) & grew & gru - stage1 & 64 & 18 & +0.022 [+0.000, +0.064] \\
+    2, one year early, 300 epochs (robustness) & grew & gru - gru\_repeat & 64 & 18 & +0.010 [$-0.003$, +0.036] \\
+    2, one year early, 300 epochs (robustness) & shrank & gru - stage1 & 58 & 7 & $-0.008$ [$-0.145$, +0.154] \\
+    2, one year early, 300 epochs (robustness) & shrank & gru - gru\_repeat & 58 & 7 & $-0.042$ [$-0.156$, +0.069] \\
+    2, one year early, 300 epochs (robustness) & stable & gru - stage1 & 139 & 11 & $-0.022$ [$-0.238$, +0.047] \\
+    2, one year early, 300 epochs (robustness) & stable & gru - gru\_repeat & 139 & 11 & $-0.031$ [$-0.236$, +0.024] \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Sensitivity to the GRU hidden size, 2, one year early, validation split, 5 seeds, fixed 50 epochs; $\Delta$ on seed-averaged scores with paired 95\% participant-bootstrap intervals (2,000 resamples).}
+  \label{tab:s10_hidden}
+  \begin{tabular}{rrrrr}
+    \toprule
+    GRU hidden size & Weights & Tracker AUC (mean $\pm$ sd) & GRU repeat AUC & Tracker $-$ GRU repeat [95\% CI] \\
+    \midrule
+    16 & 13,169 & 0.936 $\pm$ 0.004 & 0.941 & $-0.005$ [$-0.030$, +0.016] \\
+    32 & 27,873 & 0.938 $\pm$ 0.003 & 0.938 & +0.002 [$-0.017$, +0.024] \\
+    64 & 61,889 & 0.940 $\pm$ 0.003 & 0.939 & +0.002 [$-0.014$, +0.021] \\
+    128 & 148,353 & 0.937 $\pm$ 0.007 & 0.938 & +0.002 [$-0.018$, +0.023] \\
+    \bottomrule
+  \end{tabular}
+\end{table}

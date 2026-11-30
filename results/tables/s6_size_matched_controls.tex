@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Size-matched controls (evaluation only): NEW NLST controls outside the cohort with a recorded nodule $\geq$ 8 mm, sampled by size (8--12, 12--20, $\geq$ 20 mm) and cut like step 2, against the validation cancer sites. Stage 1 is not retrained. Uniform size as in Table \ref{tab:s6_size_tests}; paired 95\% participant-bootstrap intervals (2,000 resamples).}
+  \label{tab:s6_size_matched_controls}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Subset & Stage 1 AUC [95\% CI] & Size-only AUC & Patches & Cancers & Participants \\
+    \midrule
+    val cancers vs extra benign (recorded >= 8 mm) & 0.795 [0.715, 0.869] & -- & 246 & 180 & 146 \\
+    val cancers vs val benign (reference) & 0.945 [0.920, 0.967] & -- & 945 & 180 & 324 \\
+    measurable, both classes 8-30 mm (uniform) & 0.798 [0.693, 0.890] & 0.533 & 100 & 69 & 83 \\
+    size-matched $\pm$2 mm (uniform), extra benign & 0.840 [0.752, 0.916] & 0.518 & 86 & 24 & 75 \\
+    extra benign patches touching the edge (unmeasurable) & 0.06 & -- & 66 & – & 60 \\
+    extra benign patches found (all records) / with a recorded nodule >= 8 mm & 0.43 & -- & 152 & – & 60 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

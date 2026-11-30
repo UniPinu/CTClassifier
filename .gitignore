@@ -17,3 +17,12 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# P5 Studio (app/): generated data, job folders, web build
+app_data/
+runs/
+app/web/node_modules/
+app/web/dist/
+
+# outer CV track embeddings (380 MB, rebuilt from models/outer_cv/*.pt by step5_outer_cv.py)
+models/outer_cv/emb_*.npz

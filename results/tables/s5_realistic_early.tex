@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Realistic one-year-early localisation: at T1 the step 2 blob finder runs on the NLST nodule records of every validation participant with a T2-anchored track (cases and controls alike), and each blob is walked back to T0 by registration only. Boxes are used only afterwards, to tell which blob is the cancer. Frozen primary-ladder models; paired 95\% participant-bootstrap intervals (2,000 resamples).}
+  \label{tab:s5_realistic_early}
+  \begin{tabular}{lr}
+    \toprule
+    Quantity & Value \\
+    \midrule
+    AUC stage1 & 0.981 [0.949, 1.000] \\
+    AUC gru & 0.944 [0.826, 1.000] \\
+    AUC gru repeat & 0.969 [0.915, 1.000] \\
+    AUC mlp concat & 0.947 [0.835, 1.000] \\
+    gru - stage1 & $-0.036$ [$-0.135$, +0.015] \\
+    gru - gru repeat & $-0.025$ [$-0.094$, +0.012] \\
+    one year early cancer windows & 36 \\
+    cancer participants & 26 \\
+    with a T1 nodule record & 12 \\
+    blob found on a T1 record & 11 \\
+    blob is the cancer & 6 \\
+    realistic windows & 189 \\
+    realistic cancer windows & 6 \\
+    case blobs left out & 28 \\
+    control records & 217 \\
+    control blobs found & 198 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
