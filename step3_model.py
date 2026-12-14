@@ -63,17 +63,19 @@ def block(c_in, c_out):
 
 
 class PatchCNN(nn.Module):
-    def __init__(self):
+    def __init__(self, widths=(16, 32, 64, 128), dropout=0.3):
+        """widths / dropout: sensitivity tests only (step5_width.py); the defaults are stage1_final.pt."""
         super().__init__()
+        c = (1, *widths)
         self.encoder = nn.Sequential(
-            block(1, 16),     # 64^3 -> 32^3
-            block(16, 32),    # 32^3 -> 16^3
-            block(32, 64),    # 16^3 ->  8^3
-            block(64, 128),   #  8^3 ->  4^3
+            block(c[0], c[1]),     # 64^3 -> 32^3
+            block(c[1], c[2]),     # 32^3 -> 16^3
+            block(c[2], c[3]),     # 16^3 ->  8^3
+            block(c[3], c[4]),     #  8^3 ->  4^3
             nn.AdaptiveAvgPool3d(1),
-            nn.Flatten(),     # -> 128 numbers per patch (the embedding)
+            nn.Flatten(),          # -> widths[-1] (128) numbers per patch (the embedding)
         )
-        self.head = nn.Sequential(nn.Dropout(0.3), nn.Linear(128, 1))
+        self.head = nn.Sequential(nn.Dropout(dropout), nn.Linear(widths[-1], 1))
 
     def forward(self, x):                 # x: (batch, 1, 64, 64, 64)
         return self.head(self.encoder(x))  # (batch, 1) logits: > 0 means "cancer"

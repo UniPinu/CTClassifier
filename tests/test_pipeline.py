@@ -206,3 +206,13 @@ def test_claims_traceable():
         for v in (c.value, c.ci_lo, c.ci_hi):
             if pd.notna(v):
                 assert np.isclose(values, v, rtol=0, atol=1e-12).any(), f"{c.claim_id}: {v} not in {c.source_file}"
+
+
+def test_width_options():
+    """step5_width.py: a narrower CNN gives a 64-number embedding; the tracker and MLPs follow it."""
+    narrow = PatchCNN((8, 16, 32, 64))
+    assert n_weights(narrow) < n_weights(PatchCNN()) / 3
+    assert narrow.encoder(torch.zeros(2, 1, 64, 64, 64)).shape == (2, 64)
+    assert n_weights(Tracker(d=64)) == 3 * (128 * 64 + 64 * 64 + 2 * 64) + 65
+    assert Tracker(d=64)(torch.zeros(3, 2, 64)).shape == (3, 1)
+    assert MLPDiff(4, d=64)(torch.zeros(3, 2, 64)).shape == (3, 1)

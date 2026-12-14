@@ -43,7 +43,7 @@ class TrackPatches(PatchDataset):
 @torch.no_grad()
 def embed(model, ds):
     """Embeddings (n, 128) and Stage 1 logits (n,) of every cube in ds, in order."""
-    emb, logits = [torch.zeros(0, 128)], [torch.zeros(0, 1)]
+    emb, logits = [torch.zeros(0, model.head[-1].in_features)], [torch.zeros(0, 1)]   # 128, or 64 (step5_width.py)
     for x, _ in DataLoader(ds, batch_size=64, num_workers=4):
         e = model.encoder(x.to(DEVICE))
         emb.append(e.cpu())

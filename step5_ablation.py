@@ -73,8 +73,8 @@ class MLP(nn.Module):
 
 class MLPDiff(MLP):
     """MLP on [e_new, e_new - e_prev]: the GRU's input at its last step, without the recurrence."""
-    def __init__(self, h):
-        super().__init__(256, h)
+    def __init__(self, h, d=128):
+        super().__init__(2 * d, h)
 
     def forward(self, e):                          # e: (batch, k, 128), oldest first
         return self.net(torch.cat([e[:, -1], e[:, -1] - e[:, -2]], dim=1))
@@ -174,15 +174,16 @@ def main():
     out =win.iloc[ev][["track_id", "pid", "label", "anchor_yr"]].reset_index(drop=True)
     out["stage1"] = emb["logit"][rows[ev, -1]]                        # newest cube in the window
 
-    target = n_weights(Tracker(args.plain, args.hidden))
+    d = x_ev.shape[-1]                                                # embedding size: 128 (64 in step5_width.py)
+    target = n_weights(Tracker(args.plain, args.hidden, d))
     k = args.scans
-    models = {"linear_new": ("new", lambda: MLP(128, 0)),
-              "mlp_new": ("new", lambda: MLP(128, matched_width(128, target))),
-              "gru_repeat": ("repeat", lambda: Tracker(args.plain, args.hidden)),
-              "gru": ("full", lambda: Tracker(args.plain, args.hidden)),
-              "gru_reversed": ("reversed", lambda: Tracker(args.plain, args.hidden)),
-              "mlp_concat": ("full", lambda: MLP(128 * k, matched_width(128 * k, target))),
-              "mlp_diff": ("full", lambda: MLPDiff(matched_width(256, target)))}
+    models = {"linear_new": ("new", lambda: MLP(d, 0)),
+              "mlp_new": ("new", lambda: MLP(d, matched_width(d, target))),
+              "gru_repeat": ("repeat", lambda: Tracker(args.plain, args.hidden, d)),
+              "gru": ("full", lambda: Tracker(args.plain, args.hidden, d)),
+              "gru_reversed": ("reversed", lambda: Tracker(args.plain, args.hidden, d)),
+              "mlp_concat": ("full", lambda: MLP(d * k, matched_width(d * k, target))),
+              "mlp_diff": ("full", lambda: MLPDiff(matched_width(2 * d, target), d))}
     if args.models:
         models = {m: models[m] for m in args.models.split(",")}
     print(f"Setting {name}: train {len(tr)} windows ({int(y_tr.sum())} cancer), "

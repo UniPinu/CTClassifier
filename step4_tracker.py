@@ -48,11 +48,11 @@ from step3_evaluate import bootstrap, spec_at_sens
 
 
 class Tracker(nn.Module):
-    def __init__(self, plain=False, hidden=64):          # hidden: sensitivity test only (TESTING.md 10)
-        super().__init__()
+    def __init__(self, plain=False, hidden=64, d=128):   # hidden, d: sensitivity tests only
+        super().__init__()                                # (TESTING.md 10; d = embedding size, step5_width.py)
         self.plain = plain
         self.drop = nn.Dropout(0.2)
-        self.gru = nn.GRU(128 if plain else 256, hidden, batch_first=True)
+        self.gru = nn.GRU(d if plain else 2 * d, hidden, batch_first=True)
         self.head = nn.Linear(hidden, 1)
 
     def forward(self, e):                            # e: (batch, k, 128), oldest screening first
