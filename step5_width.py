@@ -42,6 +42,7 @@ from step3_train import DEVICE, predict, train_one_epoch
 from step4_embed import TrackPatches, embed
 
 EPOCHS = 120
+WORKERS = 10
 SEEDS = (42, 43, 44)
 WIDTHS = {"w16": (16, 32, 64, 128), "w8": (8, 16, 32, 64)}          # w16 = the current design
 SETTINGS = {"k2_early_e50": ["--scans", "2", "--early"], "k2_e50": ["--scans", "2"], "k3_e50": ["--scans", "3"]}
@@ -69,8 +70,11 @@ def train(width, seed):
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor([(len(train_ds) - n_pos) / n_pos], device=DEVICE))
     model = PatchCNN(WIDTHS[width]).to(DEVICE)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
-    train_dl = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True, num_workers=4)
-    val_dl = DataLoader(val_ds, batch_size=64, num_workers=4)
+    # Workers stay alive between epochs: on Windows, starting them anew every epoch (step3_train.py)
+    # costs more than the training itself. Loading speed only; the recipe is unchanged.
+    train_dl = DataLoader(train_ds, batch_size=BATCH_SIZE, shuffle=True, num_workers=WORKERS,
+                          persistent_workers=True, pin_memory=True)
+    val_dl = DataLoader(val_ds, batch_size=64, num_workers=WORKERS // 2, persistent_workers=True)
     n_w = sum(p.numel() for p in model.parameters())
     print(f"\n=== {name}: channels {WIDTHS[width]}, {n_w:,} weights, {len(train_ds)} patches "
           f"({n_pos} cancer), {EPOCHS} epochs, last epoch kept", flush=True)

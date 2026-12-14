@@ -1,0 +1,12 @@
+model,comparison,measures,diff,lo,hi,setting,split,epochs,seeds,noise,emb,n_train_windows,n_train_cancer,n_windows,n_cancer,n_participants,n_cancer_participants
+linear_new,stage1,re-fitted head vs Stage 1's own head,0.00592592592592589,-0.03928722854360741,0.043729458709663424,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+mlp_new,linear_new,nonlinear capacity,0.012716049382715977,-0.010637369005415048,0.04982204757746563,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru_repeat,mlp_new,GRU architecture without history,-0.0019753086419752597,-0.008820346320346265,0.0032371845410141846,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru,gru_repeat,"HISTORY, same architecture",-0.006419753086419733,-0.04579105527870065,0.018172105494724387,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru,mlp_concat,recurrence vs concatenation,-0.0033333333333332993,-0.02000094517958403,0.007372705661211826,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru,mlp_diff,"recurrence vs [e_new, e_new - e_prev]",0.002716049382716079,-0.003409199832093307,0.007938189400053879,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+mlp_diff,mlp_new,"the change input, no recurrence",-0.011111111111111072,-0.05131654552164571,0.012720138597566967,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru,gru_reversed,time order (retrained),-0.0003703703703704653,-0.006297742017459926,0.00445613971571155,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru,gru@reversed,time order (same weights),0.050000000000000044,-0.007652756317363914,0.11827216932179631,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru,gru@shuffled,uses the history's content,0.02567901234567893,-0.05160342173810088,0.09211210879284641,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
+gru,stage1,headline: tracker vs Stage 1,0.010246913580246875,-0.044265009741087186,0.053954619800962535,k2_early_e50_width_w8_s44,val,50,5,0.0,embeddings_w8_s44.npz,1279,103,261,36,166,26
