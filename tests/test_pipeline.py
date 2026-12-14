@@ -11,7 +11,7 @@ from conftest import ROOT, need
 from step3_evaluate import bootstrap_samples, delong, sens_at_spec, spec_at_sens
 from step3_model import PatchCNN, PatchDataset
 from step4_tracker import Tracker, make_windows
-from step5_ablation import MLP, matched_width, n_weights, view
+from step5_ablation import MLP, MLPDiff, matched_width, n_weights, view
 
 
 # ---------- windows ---------------------------------------------------------------------------
@@ -45,6 +45,16 @@ def test_weight_counts():
             mlp = MLP(d_in, matched_width(d_in, target))
             assert abs(n_weights(mlp) - target) / target < 0.01
     assert n_weights(MLP(128, 0)) == 129                     # linear_new = Stage 1's head size
+    diff = MLPDiff(matched_width(256, 61_889))
+    assert abs(n_weights(diff) - 61_889) / 61_889 < 0.01
+
+
+def test_mlp_diff_input():
+    torch.manual_seed(0)
+    m = MLPDiff(4).eval()
+    e = torch.randn(3, 3, 128)
+    manual = m.net(torch.cat([e[:, -1], e[:, -1] - e[:, -2]], dim=1))
+    assert torch.equal(m(e), manual) and m(e).shape == (3, 1)
 
 
 def test_views():

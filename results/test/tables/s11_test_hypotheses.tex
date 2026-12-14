@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Final test split (test), declared before the run (TESTING.md 9.2, tag pre-test). H1 on 609 cancer and benign patches with a measurable size (119 cancers); H2 and the ladder on 292 one-year-early windows (21 cancers, 178 participants), 50 epochs, 5 seeds averaged; paired 95\% participant-bootstrap intervals (2,000 resamples). Holm over the secondary pairs of the primary setting.}
+  \label{tab:s11_test_hypotheses}
+  \begin{tabular}{llrrrrr}
+    \toprule
+     & Comparison & AUC & AUC ref. & $\Delta$ AUC [95\% CI] & $p$ boot. & $p$ Holm \\
+    \midrule
+    H1 & Stage 1 (newest cube) $-$ Size only (uniform measure) & 0.952 & 0.779 & +0.173 [+0.116, +0.234] & $<0.001$ & -- \\
+    H1 (sensitivity) & Stage 1 (newest cube) $-$ Size only (uniform measure) & 0.964 & 0.554 & +0.410 [+0.362, +0.458] & $<0.001$ & -- \\
+    secondary & Linear head, newest cube $-$ Stage 1 (newest cube) & 0.888 & 0.878 & +0.010 [$-0.063$, +0.089] & 0.76 & 1.00 \\
+    secondary & MLP, newest cube $-$ Linear head, newest cube & 0.886 & 0.888 & $-0.002$ [$-0.021$, +0.015] & 0.81 & 1.00 \\
+    secondary & GRU, newest cube repeated $-$ MLP, newest cube & 0.879 & 0.886 & $-0.006$ [$-0.016$, +0.001] & 0.10 & 0.82 \\
+    H2 (primary) & Tracker (GRU) $-$ GRU, newest cube repeated & 0.888 & 0.879 & +0.009 [$-0.041$, +0.056] & 0.72 & -- \\
+    secondary & Tracker (GRU) $-$ MLP, concatenated embeddings & 0.888 & 0.891 & $-0.002$ [$-0.012$, +0.005] & 0.64 & 1.00 \\
+    secondary & Tracker (GRU) $-$ GRU, reversed order (retrained) & 0.888 & 0.882 & +0.006 [+0.000, +0.015] & 0.08 & 0.75 \\
+    secondary & Tracker (GRU) $-$ Tracker, order reversed at test time & 0.888 & 0.844 & +0.044 [$-0.036$, +0.114] & 0.25 & 1.00 \\
+    secondary & Tracker (GRU) $-$ Tracker, history from another lesion & 0.888 & 0.920 & $-0.031$ [$-0.085$, +0.008] & 0.15 & 1.00 \\
+    secondary & Tracker (GRU) $-$ Stage 1 (newest cube) & 0.888 & 0.878 & +0.011 [$-0.081$, +0.113] & 0.83 & 1.00 \\
+    secondary & Tracker (GRU) $-$ Size + growth & 0.888 & 0.591 & +0.298 [+0.160, +0.428] & $<0.001$ & $<0.001$ \\
+    secondary & Tracker (GRU) $-$ Score trend & 0.888 & 0.870 & +0.018 [$-0.074$, +0.122] & 0.71 & 1.00 \\
+    secondary & Stage 1 (newest cube) $-$ Size only (uniform measure) & 0.878 & 0.532 & +0.346 [+0.178, +0.493] & $<0.001$ & $<0.001$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

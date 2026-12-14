@@ -15,6 +15,8 @@ about as many weights as the GRU it is compared with.
   gru            [e_old, ..., e_new]          the proposed model
   gru_reversed   [e_new, ..., e_old]          trained and tested in reversed order
   mlp_concat     concat(e_old, ..., e_new)    is recurrence necessary?
+  mlp_diff       [e_new, e_new - e_prev]      CNN + difference, no GRU (added after the test run;
+                                              validation only, own files via --tag diff)
 Probes of the trained `gru` (same weights, only the evaluation input changes):
   gru@reversed   the sequence reversed        does the trained model depend on the order?
   gru@shuffled   history from another window  does it use the history's content at all?
@@ -50,6 +52,8 @@ PAIRS = [("linear_new", "stage1", "re-fitted head vs Stage 1's own head"),
          ("gru_repeat", "mlp_new", "GRU architecture without history"),
          ("gru", "gru_repeat", "HISTORY, same architecture"),
          ("gru", "mlp_concat", "recurrence vs concatenation"),
+         ("gru", "mlp_diff", "recurrence vs [e_new, e_new - e_prev]"),
+         ("mlp_diff", "mlp_new", "the change input, no recurrence"),
          ("gru", "gru_reversed", "time order (retrained)"),
          ("gru", "gru@reversed", "time order (same weights)"),
          ("gru", "gru@shuffled", "uses the history's content"),
@@ -65,6 +69,15 @@ class MLP(nn.Module):
 
     def forward(self, e):                          # e: (batch, k, 128): the screenings side by side
         return self.net(e.flatten(1))
+
+
+class MLPDiff(MLP):
+    """MLP on [e_new, e_new - e_prev]: the GRU's input at its last step, without the recurrence."""
+    def __init__(self, h):
+        super().__init__(256, h)
+
+    def forward(self, e):                          # e: (batch, k, 128), oldest first
+        return self.net(torch.cat([e[:, -1], e[:, -1] - e[:, -2]], dim=1))
 
 
 def n_weights(model):
@@ -168,7 +181,8 @@ def main():
               "gru_repeat": ("repeat", lambda: Tracker(args.plain, args.hidden)),
               "gru": ("full", lambda: Tracker(args.plain, args.hidden)),
               "gru_reversed": ("reversed", lambda: Tracker(args.plain, args.hidden)),
-              "mlp_concat": ("full", lambda: MLP(128 * k, matched_width(128 * k, target)))}
+              "mlp_concat": ("full", lambda: MLP(128 * k, matched_width(128 * k, target))),
+              "mlp_diff": ("full", lambda: MLPDiff(matched_width(256, target)))}
     if args.models:
         models = {m: models[m] for m in args.models.split(",")}
     print(f"Setting {name}: train {len(tr)} windows ({int(y_tr.sum())} cancer), "

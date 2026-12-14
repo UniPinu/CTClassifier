@@ -1,0 +1,259 @@
+== Mon Nov 30 15:36:22 RST 2026 at 89f3140 (pre-test)
+Stage 1 on the test split (1564 patches, 141 cancer), 95% CI from 2000 resamples of patients
+
+                            cancers           AUC [95% CI]  spec @ 90% sens
+all patches                     141    0.978 [0.967, 0.987]             0.95
+cancer vs benign                141    0.964 [0.948, 0.977]             0.91
+cancer vs random                141    0.994 [0.988, 0.999]             0.99
+newest cancer vs benign          90    0.983 [0.972, 0.990]             0.94
+precursor vs benign              51    0.930 [0.899, 0.959]             0.84
+solid cancer vs benign           95    0.970 [0.954, 0.983]             0.92
+subsolid cancer vs benign        46    0.951 [0.919, 0.973]             0.89
+
+Solid share (> -400 HU at the centre): cancer 67%, benign 72%
+Training curve: best epoch val AUC 0.962, mean of the last 10 epochs 0.952 (quote this one)
+Blob finder found 5196 of 6074 benign nodule records (86%). Misses: {'no blob of N mm near slice N': 798, 'slice N not in this series': 80}
+The hit rate (is the + on the right blob?) still needs the eye check of step2_check.py.
+Setting k2: the last 2 screening(s) up to the anchor. Windows: train 2532 (246 cancer), test 528 (47 cancer)
+Tracker with 61,889 weights, 300 epochs
+epoch   50  train loss 0.315  val AUC 0.971
+epoch  100  train loss 0.315  val AUC 0.969
+epoch  150  train loss 0.291  val AUC 0.968
+epoch  200  train loss 0.270  val AUC 0.962
+epoch  250  train loss 0.249  val AUC 0.962
+epoch  300  train loss 0.248  val AUC 0.966
+
+Best val AUC 0.978 at epoch 1 (34 s). On the test split, 95% CI from resampling patients:
+
+                               AUC [95% CI]  spec @ 90% sens
+Tracker                 0.977 [0.961, 0.990]             0.95
+Stage 1 (newest)        0.978 [0.964, 0.989]             0.95
+Score trend             0.979 [0.965, 0.989]             0.95
+Tracker - Stage 1      -0.001 [-0.009, +0.006]
+
+AUC per anchor year (does the year carry the label?):
+  anchor T1: tracker 0.970, Stage 1 0.979 (212 windows, 24 cancer)
+  anchor T2: tracker 0.981, Stage 1 0.980 (316 windows, 23 cancer)
+
+Saved models/tracker_k2.pt and a row in stage2_results.csv
+Setting k3: the last 3 screening(s) up to the anchor. Windows: train 1279 (103 cancer), test 292 (21 cancer)
+Tracker with 61,889 weights, 300 epochs
+epoch   50  train loss 0.185  val AUC 0.971
+epoch  100  train loss 0.177  val AUC 0.970
+epoch  150  train loss 0.166  val AUC 0.974
+epoch  200  train loss 0.140  val AUC 0.971
+epoch  250  train loss 0.114  val AUC 0.968
+epoch  300  train loss 0.087  val AUC 0.968
+
+Best val AUC 0.976 at epoch 19 (26 s). On the test split, 95% CI from resampling patients:
+
+                               AUC [95% CI]  spec @ 90% sens
+Tracker                 0.980 [0.960, 0.994]             0.94
+Stage 1 (newest)        0.982 [0.963, 0.994]             0.96
+Score trend             0.981 [0.963, 0.994]             0.96
+Tracker - Stage 1      -0.002 [-0.007, +0.002]
+
+AUC per anchor year (does the year carry the label?):
+  anchor T2: tracker 0.980, Stage 1 0.982 (292 windows, 21 cancer)
+
+Saved models/tracker_k3.pt and a row in stage2_results.csv
+Setting k2_early: the last 2 screening(s) up to one screening before the anchor. Windows: train 1279 (103 cancer), test 292 (21 cancer)
+Tracker with 61,889 weights, 300 epochs
+epoch   50  train loss 0.567  val AUC 0.938
+epoch  100  train loss 0.484  val AUC 0.934
+epoch  150  train loss 0.534  val AUC 0.939
+epoch  200  train loss 0.480  val AUC 0.928
+epoch  250  train loss 0.415  val AUC 0.932
+epoch  300  train loss 0.377  val AUC 0.927
+
+Best val AUC 0.945 at epoch 26 (24 s). On the test split, 95% CI from resampling patients:
+
+                               AUC [95% CI]  spec @ 90% sens
+Tracker                 0.898 [0.816, 0.962]             0.67
+Stage 1 (newest)        0.878 [0.761, 0.970]             0.40
+Score trend             0.870 [0.748, 0.967]             0.37
+Tracker - Stage 1      +0.021 [-0.064, +0.113]
+
+AUC per anchor year (does the year carry the label?):
+  anchor T2: tracker 0.898, Stage 1 0.878 (292 windows, 21 cancer)
+
+Saved models/tracker_k2_early.pt and a row in stage2_results.csv
+Setting k1: the last 1 screening(s) up to the anchor. Windows: train 3318 (270 cancer), test 683 (51 cancer)
+Tracker with 61,889 weights, 300 epochs
+epoch   50  train loss 0.413  val AUC 0.968
+epoch  100  train loss 0.409  val AUC 0.967
+epoch  150  train loss 0.400  val AUC 0.966
+epoch  200  train loss 0.405  val AUC 0.966
+epoch  250  train loss 0.434  val AUC 0.964
+epoch  300  train loss 0.412  val AUC 0.965
+
+Best val AUC 0.974 at epoch 2 (106 s). On the test split, 95% CI from resampling patients:
+
+                               AUC [95% CI]  spec @ 90% sens
+Tracker                 0.976 [0.961, 0.986]             0.93
+Stage 1 (newest)        0.975 [0.961, 0.986]             0.93
+Score trend             0.975 [0.961, 0.986]             0.93
+Tracker - Stage 1      +0.001 [-0.002, +0.004]
+
+AUC per anchor year (does the year carry the label?):
+  anchor T0: tracker 0.939, Stage 1 0.923 (146 windows, 3 cancer)
+  anchor T1: tracker 0.977, Stage 1 0.977 (218 windows, 25 cancer)
+  anchor T2: tracker 0.978, Stage 1 0.981 (319 windows, 23 cancer)
+
+Saved models/tracker_k1.pt and a row in stage2_results.csv
+Setting k3_plain: the last 3 screening(s) up to the anchor. Windows: train 1279 (103 cancer), test 292 (21 cancer)
+Tracker with 37,313 weights, 300 epochs
+epoch   50  train loss 0.294  val AUC 0.975
+epoch  100  train loss 0.189  val AUC 0.977
+epoch  150  train loss 0.226  val AUC 0.976
+epoch  200  train loss 0.166  val AUC 0.975
+epoch  250  train loss 0.137  val AUC 0.972
+epoch  300  train loss 0.123  val AUC 0.967
+
+Best val AUC 0.977 at epoch 67 (24 s). On the test split, 95% CI from resampling patients:
+
+                               AUC [95% CI]  spec @ 90% sens
+Tracker                 0.980 [0.960, 0.994]             0.94
+Stage 1 (newest)        0.982 [0.963, 0.994]             0.96
+Score trend             0.981 [0.963, 0.994]             0.96
+Tracker - Stage 1      -0.002 [-0.007, +0.003]
+
+AUC per anchor year (does the year carry the label?):
+  anchor T2: tracker 0.980, Stage 1 0.982 (292 windows, 21 cancer)
+
+Saved models/tracker_k3_plain.pt and a row in stage2_results.csv
+Setting k2_early_e50: train 1279 windows (103 cancer), test 292 (21 cancer), 50 epochs, 5 seeds
+  seed 42 done
+  seed 43 done
+  seed 44 done
+  seed 45 done
+  seed 46 done
+
+model           weights   AUC mean ± sd over seeds  AUC of avg score
+linear_new          129            0.889 ± 0.002             0.888
+mlp_new           61881            0.885 ± 0.007             0.886
+gru_repeat        61889            0.880 ± 0.004             0.879
+gru               61889            0.887 ± 0.006             0.888
+gru@reversed      61889            0.840 ± 0.018             0.844
+gru@shuffled      61889            0.888 ± 0.042             0.920
+gru_reversed      61889            0.882 ± 0.008             0.882
+mlp_concat        61921            0.890 ± 0.007             0.891
+stage1                0            0.878 ± 0.000             0.878
+
+Paired differences on the seed-averaged scores, 95% CI from resampling patients:
+  linear_new   - stage1       +0.010 [-0.063, +0.089]  re-fitted head vs Stage 1's own head
+  mlp_new      - linear_new   -0.002 [-0.021, +0.015]  nonlinear capacity
+  gru_repeat   - mlp_new      -0.006 [-0.016, +0.001]  GRU architecture without history
+  gru          - gru_repeat   +0.009 [-0.041, +0.056]  HISTORY, same architecture
+  gru          - mlp_concat   -0.002 [-0.012, +0.005]  recurrence vs concatenation
+  gru          - gru_reversed +0.006 [-0.000, +0.015]  time order (retrained)
+  gru          - gru@reversed +0.044 [-0.036, +0.114]  time order (same weights)
+  gru          - gru@shuffled -0.031 [-0.085, +0.008]  uses the history's content
+  gru          - stage1       +0.011 [-0.081, +0.113]  headline: tracker vs Stage 1
+
+Saved ablation_k2_early_e50_test.csv, _scores.csv, _summary.csv, _pairs.csv and _curves.csv in models/
+Setting k2_e50: train 2532 windows (246 cancer), test 528 (47 cancer), 50 epochs, 5 seeds
+  seed 42 done
+  seed 43 done
+  seed 44 done
+  seed 45 done
+  seed 46 done
+
+model           weights   AUC mean ± sd over seeds  AUC of avg score
+linear_new          129            0.978 ± 0.000             0.977
+mlp_new           61881            0.978 ± 0.001             0.977
+gru_repeat        61889            0.978 ± 0.001             0.978
+gru               61889            0.978 ± 0.002             0.978
+gru@reversed      61889            0.931 ± 0.011             0.932
+gru@shuffled      61889            0.969 ± 0.007             0.978
+gru_reversed      61889            0.974 ± 0.003             0.975
+mlp_concat        61921            0.975 ± 0.003             0.976
+stage1                0            0.978 ± 0.000             0.978
+
+Paired differences on the seed-averaged scores, 95% CI from resampling patients:
+  linear_new   - stage1       -0.001 [-0.004, +0.002]  re-fitted head vs Stage 1's own head
+  mlp_new      - linear_new   -0.000 [-0.004, +0.003]  nonlinear capacity
+  gru_repeat   - mlp_new      +0.001 [-0.001, +0.003]  GRU architecture without history
+  gru          - gru_repeat   +0.000 [-0.004, +0.004]  HISTORY, same architecture
+  gru          - mlp_concat   +0.002 [-0.001, +0.006]  recurrence vs concatenation
+  gru          - gru_reversed +0.003 [+0.001, +0.007]  time order (retrained)  <- CI excludes 0
+  gru          - gru@reversed +0.046 [+0.018, +0.077]  time order (same weights)  <- CI excludes 0
+  gru          - gru@shuffled -0.000 [-0.009, +0.008]  uses the history's content
+  gru          - stage1       -0.000 [-0.008, +0.007]  headline: tracker vs Stage 1
+
+Saved ablation_k2_e50_test.csv, _scores.csv, _summary.csv, _pairs.csv and _curves.csv in models/
+Setting k3_e50: train 1279 windows (103 cancer), test 292 (21 cancer), 50 epochs, 5 seeds
+  seed 42 done
+  seed 43 done
+  seed 44 done
+  seed 45 done
+  seed 46 done
+
+model           weights   AUC mean ± sd over seeds  AUC of avg score
+linear_new          129            0.980 ± 0.001             0.979
+mlp_new           61881            0.983 ± 0.001             0.983
+gru_repeat        61889            0.984 ± 0.001             0.983
+gru               61889            0.979 ± 0.001             0.979
+gru@reversed      61889            0.821 ± 0.013             0.822
+gru@shuffled      61889            0.974 ± 0.004             0.982
+gru_reversed      61889            0.983 ± 0.001             0.983
+mlp_concat        61761            0.980 ± 0.002             0.981
+stage1                0            0.982 ± 0.000             0.982
+
+Paired differences on the seed-averaged scores, 95% CI from resampling patients:
+  linear_new   - stage1       -0.002 [-0.010, +0.003]  re-fitted head vs Stage 1's own head
+  mlp_new      - linear_new   +0.004 [-0.002, +0.013]  nonlinear capacity
+  gru_repeat   - mlp_new      +0.000 [-0.003, +0.003]  GRU architecture without history
+  gru          - gru_repeat   -0.005 [-0.013, +0.001]  HISTORY, same architecture
+  gru          - mlp_concat   -0.002 [-0.008, +0.003]  recurrence vs concatenation
+  gru          - gru_reversed -0.004 [-0.011, +0.001]  time order (retrained)
+  gru          - gru@reversed +0.157 [+0.063, +0.260]  time order (same weights)  <- CI excludes 0
+  gru          - gru@shuffled -0.004 [-0.012, +0.004]  uses the history's content
+  gru          - stage1       -0.003 [-0.012, +0.004]  headline: tracker vs Stage 1
+
+Saved ablation_k3_e50_test.csv, _scores.csv, _summary.csv, _pairs.csv and _curves.csv in models/
+Setting k2_early_plain_e50: train 1279 windows (103 cancer), test 292 (21 cancer), 50 epochs, 5 seeds
+  seed 42 done
+  seed 43 done
+  seed 44 done
+  seed 45 done
+  seed 46 done
+
+model           weights   AUC mean ± sd over seeds  AUC of avg score
+linear_new          129            0.889 ± 0.002             0.888
+mlp_new           37311            0.886 ± 0.005             0.885
+gru_repeat        37313            0.880 ± 0.006             0.879
+gru               37313            0.888 ± 0.008             0.887
+gru@reversed      37313            0.874 ± 0.008             0.873
+gru@shuffled      37313            0.883 ± 0.032             0.912
+gru_reversed      37313            0.886 ± 0.007             0.886
+mlp_concat        37411            0.879 ± 0.004             0.878
+stage1                0            0.878 ± 0.000             0.878
+
+Paired differences on the seed-averaged scores, 95% CI from resampling patients:
+  linear_new   - stage1       +0.010 [-0.063, +0.089]  re-fitted head vs Stage 1's own head
+  mlp_new      - linear_new   -0.003 [-0.022, +0.015]  nonlinear capacity
+  gru_repeat   - mlp_new      -0.006 [-0.018, +0.003]  GRU architecture without history
+  gru          - gru_repeat   +0.008 [-0.023, +0.044]  HISTORY, same architecture
+  gru          - mlp_concat   +0.008 [-0.010, +0.035]  recurrence vs concatenation
+  gru          - gru_reversed +0.000 [-0.009, +0.011]  time order (retrained)
+  gru          - gru@reversed +0.013 [-0.035, +0.055]  time order (same weights)
+  gru          - gru@shuffled -0.025 [-0.072, +0.018]  uses the history's content
+  gru          - stage1       +0.009 [-0.070, +0.102]  headline: tracker vs Stage 1
+
+Saved ablation_k2_early_plain_e50_test.csv, _scores.csv, _summary.csv, _pairs.csv and _curves.csv in models/
+      hypothesis        setting                         subset  model comparison     diff        lo       hi  p_boot       status
+              H1 stage1_patches                measurable (H1) stage1  size_only 0.172766  0.116005 0.233709   0.000         PASS
+H1 (sensitivity) stage1_patches all, edge-touching as measured stage1  size_only 0.409558  0.361882 0.457652   0.000         PASS
+    H2 (primary)   k2_early_e50                            NaN    gru gru_repeat 0.008962 -0.041298 0.056252   0.724 INCONCLUSIVE
+prechecks ...
+memorisation ...
+source strata ...
+leakage checks ...
+size ...
+labels ...
+significance ...
+round 2 ...
+Saved 34 files in D:\Github Projects\CNN\p5\checks\step5
+Wrote 110 table/figure/text files, 27 RESULTS.md entries and 98 claims to D:\Github Projects\CNN\p5\results
+== done Mon Nov 30 15:49:28 RST 2026

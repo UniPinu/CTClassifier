@@ -1,0 +1,9 @@
+model,comparison,measures,diff,lo,hi,setting,split,epochs,seeds,noise,emb,n_train_windows,n_train_cancer,n_windows,n_cancer,n_participants,n_cancer_participants
+gru_repeat,mlp_new,GRU architecture without history,-0.0007407407407405975,-0.0041670441873432745,0.0026602977305814637,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,gru_repeat,"HISTORY, same architecture",0.003580246913580165,-0.01631416462969435,0.020827552203551487,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,mlp_concat,recurrence vs concatenation,-0.0018518518518518823,-0.00837255179558771,0.0022624861265261834,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,mlp_diff,"recurrence vs [e_new, e_new - e_prev]",-0.0013580246913578176,-0.014212445374775595,0.007109207548781023,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+mlp_diff,mlp_new,"the change input, no recurrence",0.004197530864197385,-0.005505337997554144,0.015601161333882169,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,gru@reversed,time order (same weights),0.14209876543209876,0.06500569751711462,0.25990265264454215,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,gru@shuffled,uses the history's content,0.013580246913580174,-0.018203660198980984,0.04769430143710694,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26
+gru,stage1,headline: tracker vs Stage 1,0.0030864197530864335,-0.018914506387269,0.02092417634152289,k3_e50_diff,val,50,5,0.0,embeddings.npz,1279,103,261,36,166,26

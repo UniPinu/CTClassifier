@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Final test split (test): calibration of Stage 1 on cancer vs benign patches; Platt scaling fitted on validation and applied unchanged.}
+  \label{tab:s11_test_calibration}
+  \begin{tabular}{lrrr}
+    \toprule
+    Scores & Brier & Brier (prevalence) & ECE \\
+    \midrule
+    sigmoid(logit) & 0.085 & 0.132 & 0.139 \\
+    Platt fitted on val & 0.057 & 0.132 & 0.044 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Final test split (test): operating points and average precision.}
+  \label{tab:s11_test_metrics}
+  \begin{tabular}{llrrrrr}
+    \toprule
+    Data & Model & AUC [95\% CI] & Spec@90 & Spec@95 & Sens@spec90 & AP \\
+    \midrule
+    stage1\_patches: cancer vs benign, measurable & Stage 1 (newest cube) & 0.952 [0.931, 0.970] & 0.88 & 0.80 & 0.87 & 0.83 \\
+    stage1\_patches: cancer vs benign, measurable & Size only (uniform measure) & 0.779 [0.715, 0.837] & 0.37 & 0.04 & 0.50 & 0.52 \\
+    stage1\_patches: cancer vs benign, all & Stage 1 (newest cube) & 0.964 [0.948, 0.977] & 0.91 & 0.85 & 0.91 & 0.84 \\
+    stage1\_patches: cancer vs benign, all & Size only (uniform measure) & 0.554 [0.509, 0.600] & 0.24 & 0.14 & 0.04 & 0.16 \\
+    stage1\_patches: all patches & Stage 1 (newest cube) & 0.978 [0.967, 0.987] & 0.95 & 0.91 & 0.95 & 0.83 \\
+    k2\_early\_e50: windows & Stage 1 (newest cube) & 0.878 [0.761, 0.970] & 0.40 & 0.38 & 0.71 & 0.65 \\
+    k2\_early\_e50: windows & GRU, newest cube repeated & 0.879 [0.786, 0.957] & 0.62 & 0.44 & 0.71 & 0.63 \\
+    k2\_early\_e50: windows & Tracker (GRU) & 0.888 [0.802, 0.960] & 0.58 & 0.56 & 0.71 & 0.63 \\
+    k2\_early\_e50: windows & Size + growth & 0.591 [0.484, 0.701] & 0.41 & 0.31 & 0.14 & 0.09 \\
+    k2\_early\_e50: windows & Size only (uniform measure) & 0.532 [0.431, 0.642] & 0.28 & 0.16 & 0.05 & 0.07 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
