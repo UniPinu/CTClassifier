@@ -1,0 +1,28 @@
+  E0 k2 fold 0: trained on 268 windows (67 cancer), scored 58
+  E0 k2 fold 1: trained on 256 windows (68 cancer), scored 70
+  E0 k2 fold 2: trained on 268 windows (69 cancer), scored 58
+  E0 k2 fold 3: trained on 254 windows (67 cancer), scored 72
+  E0 k2 fold 4: trained on 258 windows (65 cancer), scored 68
+E1: embeddings missing, skipped
+E2: embeddings missing, skipped
+  E0 k3 fold 0: trained on 193 windows (45 cancer), scored 46
+  E0 k3 fold 1: trained on 196 windows (48 cancer), scored 43
+  E0 k3 fold 2: trained on 193 windows (50 cancer), scored 46
+  E0 k3 fold 3: trained on 187 windows (49 cancer), scored 52
+  E0 k3 fold 4: trained on 187 windows (44 cancer), scored 52
+E1: embeddings missing, skipped
+E2: embeddings missing, skipped
+Traceback (most recent call last):
+  File "D:\Github Projects\CNN\p5\step6_evaluate.py", line 349, in <module>
+    main()
+    ~~~~^^
+  File "D:\Github Projects\CNN\p5\step6_evaluate.py", line 296, in main
+    summary(pd.DataFrame(hyp), pd.DataFrame(aucs), pairs_df, pd.DataFrame(subs), pd.DataFrame(specs), chk)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Github Projects\CNN\p5\step6_evaluate.py", line 345, in summary
+    print("\n".join(L))
+    ~~~~~^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.752.0_x64__qbz5n2kfra8p0\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2212' in position 1811: character maps to <undefined>

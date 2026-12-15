@@ -26,3 +26,9 @@ app/web/dist/
 
 # outer CV track embeddings (380 MB, rebuilt from models/outer_cv/*.pt by step5_outer_cv.py)
 models/outer_cv/emb_*.npz
+
+# step 6 image cubes and embeddings (rebuilt by step6_tracks.py and step6_encoders.py)
+future/cubes/
+future/emb_*.npz
+# stopped full-strength outer CV: embeddings
+models/outer_cv_full/emb_*.npz

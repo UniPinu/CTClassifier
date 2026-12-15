@@ -1,0 +1,61 @@
+,file,pid,kind,label,size_mm,rating
+0,209865_T0_0_cancer.npy,209865,cancer,1,31.4,uncertain
+1,101859_T1_2_benign.npy,101859,benign,0,5.0,no nodule at centre
+2,107791_T0_0_cancer.npy,107791,cancer,1,38.8,clear
+3,112985_T2_2_benign.npy,112985,benign,0,6.0,uncertain
+4,201794_T2_0_benign.npy,201794,benign,0,4.0,no nodule at centre
+5,206586_T2_0_benign.npy,206586,benign,0,5.0,uncertain
+6,114987_T1_3_benign.npy,114987,benign,0,6.0,no nodule at centre
+7,125169_T2_5_benign.npy,125169,benign,0,7.0,uncertain
+8,108095_T2_0_benign.npy,108095,benign,0,5.0,no nodule at centre
+9,103688_T2_0_benign.npy,103688,benign,0,6.0,clear
+10,109572_T0_0_benign.npy,109572,benign,0,9.0,no nodule at centre
+11,130228_T0_1_benign.npy,130228,benign,0,4.0,no nodule at centre
+12,215028_T0_0_benign.npy,215028,benign,0,4.0,no nodule at centre
+13,127957_T1_0_benign.npy,127957,benign,0,6.0,uncertain
+14,102315_T0_0_benign.npy,102315,benign,0,5.0,no nodule at centre
+15,210679_T1_2_benign.npy,210679,benign,0,5.0,no nodule at centre
+16,104960_T2_0_cancer.npy,104960,cancer,1,31.7,clear
+17,123891_T2_0_cancer.npy,123891,cancer,1,32.9,clear
+18,126790_T1_2_benign.npy,126790,benign,0,4.0,no nodule at centre
+19,201465_T0_0_cancer.npy,201465,cancer,1,30.2,clear
+20,209512_T1_0_cancer.npy,209512,cancer,1,35.1,clear
+21,101839_T0_0_benign.npy,101839,benign,0,4.0,uncertain
+22,106287_T2_1_benign.npy,106287,benign,0,4.0,no nodule at centre
+23,118560_T2_0_cancer.npy,118560,cancer,1,45.9,clear
+24,117402_T2_2_benign.npy,117402,benign,0,4.0,uncertain
+25,106342_T1_0_benign.npy,106342,benign,0,10.0,clear
+26,117608_T2_0_benign.npy,117608,benign,0,6.0,no nodule at centre
+27,101066_T0_0_cancer.npy,101066,cancer,1,21.1,uncertain
+28,109573_T0_0_cancer.npy,109573,cancer,1,40.7,clear
+29,210766_T2_0_benign.npy,210766,benign,0,5.0,clear
+30,217121_T0_0_cancer.npy,217121,cancer,1,27.3,no nodule at centre
+31,109203_T0_0_cancer.npy,109203,cancer,1,24.7,no nodule at centre
+32,120085_T1_0_benign.npy,120085,benign,0,9.0,uncertain
+33,203288_T0_0_cancer.npy,203288,cancer,1,45.3,uncertain
+34,114414_T2_0_benign.npy,114414,benign,0,6.0,no nodule at centre
+35,114987_T1_2_benign.npy,114987,benign,0,6.0,no nodule at centre
+36,118279_T1_0_benign.npy,118279,benign,0,5.0,no nodule at centre
+37,125337_T1_4_benign.npy,125337,benign,0,8.0,uncertain
+38,217498_T0_1_benign.npy,217498,benign,0,7.0,no nodule at centre
+39,113185_T2_0_benign.npy,113185,benign,0,4.0,no nodule at centre
+40,130547_T2_0_benign.npy,130547,benign,0,4.0,no nodule at centre
+41,216326_T2_0_benign.npy,216326,benign,0,4.0,no nodule at centre
+42,201437_T2_0_benign.npy,201437,benign,0,4.0,no nodule at centre
+43,212849_T2_1_benign.npy,212849,benign,0,10.0,clear
+44,202419_T1_4_benign.npy,202419,benign,0,5.0,clear
+45,102315_T1_0_benign.npy,102315,benign,0,5.0,uncertain
+46,130380_T1_0_benign.npy,130380,benign,0,5.0,no nodule at centre
+47,213753_T0_0_cancer.npy,213753,cancer,1,28.7,clear
+48,114122_T0_0_cancer.npy,114122,cancer,1,74.9,no nodule at centre
+49,101859_T1_1_benign.npy,101859,benign,0,4.0,no nodule at centre
+50,202320_T0_1_benign.npy,202320,benign,0,5.0,no nodule at centre
+51,201269_T2_1_benign.npy,201269,benign,0,5.0,no nodule at centre
+52,115449_T0_1_benign.npy,115449,benign,0,5.0,no nodule at centre
+53,115462_T0_4_benign.npy,115462,benign,0,4.0,no nodule at centre
+54,212340_T1_1_benign.npy,212340,benign,0,4.0,uncertain
+55,108691_T2_0_benign.npy,108691,benign,0,4.0,no nodule at centre
+56,102617_T0_0_benign.npy,102617,benign,0,6.0,no nodule at centre
+57,108766_T0_0_cancer.npy,108766,cancer,1,39.3,no nodule at centre
+58,105929_T0_0_benign.npy,105929,benign,0,5.0,clear
+59,127539_T0_1_benign.npy,127539,benign,0,5.0,uncertain

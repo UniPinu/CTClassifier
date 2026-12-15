@@ -1,0 +1,21 @@
+cached 7562 main train, 1623 main val and 891 step 6 cubes in 47 s
+  E0: main val AUC 0.962, step 6 anchor AUC 0.620 on 326 (0.0 min)
+  saved emb_E0.npz
+E1: training on 7562 cubes (704 positive)
+  E1: main val AUC 0.956, step 6 anchor AUC 0.654 on 326 (24.9 min)
+  saved emb_E1.npz
+E2_f0: training on 8902 cubes (1039 positive)
+  E2_f0: main val AUC 0.924, step 6 anchor AUC 0.560 on 58 (29.2 min)
+  saved emb_E2_f0.npz
+E2_f1: training on 8842 cubes (1044 positive)
+  E2_f1: main val AUC 0.931, step 6 anchor AUC 0.725 on 70 (29.0 min)
+  saved emb_E2_f1.npz
+E2_f2: training on 8902 cubes (1049 positive)
+  E2_f2: main val AUC 0.941, step 6 anchor AUC 0.733 on 58 (29.2 min)
+  saved emb_E2_f2.npz
+E2_f3: training on 8832 cubes (1039 positive)
+  E2_f3: main val AUC 0.935, step 6 anchor AUC 0.629 on 72 (29.0 min)
+  saved emb_E2_f3.npz
+E2_f4: training on 8852 cubes (1029 positive)
+  E2_f4: main val AUC 0.934, step 6 anchor AUC 0.568 on 68 (29.0 min)
+  saved emb_E2_f4.npz

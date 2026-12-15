@@ -1,0 +1,9 @@
+check,value,n
+"located at the anchor, label 1",0.7304347826086957,115
+"located at the anchor, label 0",0.7014492753623188,345
+"located rate difference (cases - controls), points",2.898550724637683,460
+"participants with a k=2 window, label 1 / label 0",84 / 242,326
+AUC of the snapping flag (previous cube) for the label,0.48391381345926804,326
+AUC of -distance to the nearest record (previous cube),0.4664748130657222,326
+AUC of an acquisition change (kernel or manufacturer) for the label,0.527990948445494,326
+"acquisition changed, cases / controls",0.35 / 0.29,326

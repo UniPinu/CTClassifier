@@ -394,7 +394,9 @@ def forest(sig, settings):
     fig, axes = plt.subplots(2, 3, figsize=(FULL, 4.6), sharex=True)
     data = []
     for i, (ax, setting) in enumerate(zip(axes.ravel(), settings)):
-        s = sig[sig.setting == setting].set_index(["model", "comparison"]).loc[order].reset_index()
+        here = sig[sig.setting == setting]
+        have = set(zip(here.model, here.comparison))                 # PAIRS gained rows after the ladder was frozen
+        s = here.set_index(["model", "comparison"]).loc[[o for o in order if o in have]].reset_index()
         y = np.arange(len(s))[::-1]
         for yy, r in zip(y, s.itertuples()):
             bold = (r.model, r.comparison) == ("gru", "gru_repeat")
@@ -1528,12 +1530,175 @@ CODE_CHANGES = [
 ]
 
 
+# ---------- follow-ups after the test run (validation / out-of-fold only; nothing reads test) ----
+
+def followups():
+    """Experiments run after the final test protocol: each entry appears only when its files exist."""
+    # Experiment 4: CNN + difference without the GRU (step5_ablation.py --tag diff)
+    rows = []
+    for s in ("k2_early_e50", "k2_e50", "k3_e50"):
+        p = MODEL_DIR / f"ablation_{s}_diff_val_pairs.csv"
+        if p.exists():
+            d = pd.read_csv(p)
+            row = lambda a, b: d[(d.model == a) & (d.comparison == b)].iloc[0]  # noqa: E731
+            rows.append((s, row("gru", "mlp_diff"), row("mlp_diff", "mlp_new"), p))
+    if rows:
+        key = "; ".join(f"{SETTING_NAME[s]}: gru − mlp_diff {md_ci(a['diff'], a.lo, a.hi, sign=True)}, "
+                        f"mlp_diff − mlp_new {md_ci(b['diff'], b.lo, b.hi, sign=True)}" for s, a, b, _ in rows)
+        for s, a, b, p in rows:
+            cnt = dict(n=a.n_windows, n_cancer=a.n_cancer, n_participants=a.n_participants)
+            claim(f"f_mlp_diff_{s}", "7.4 (follow-up)", f"{SETTING_NAME[s]}: gru − mlp_diff "
+                  f"{md_ci(a['diff'], a.lo, a.hi, sign=True)}.", a["diff"], p, a.lo, a.hi, script="step5_ablation.py", **cnt)
+        any_sig = any(a.lo > 0 for _, a, _, _ in rows)
+        entry("f_mlp_diff", "experiment 4: CNN + difference without the GRU", "supervisor follow-up",
+              "PASS" if any_sig else "INCONCLUSIVE",
+              "val; same windows as the ladder; 50 fixed epochs, seeds 42–46; files tagged _diff",
+              "gru − mlp_diff > 0 with the CI excluding 0 in a setting → " + ("met" if any_sig else "not met"),
+              key, "an MLP on [e_new, e_new − e_prev] with the GRU's weight count does as well as the GRU: the "
+              "recurrence adds nothing measurable; the change input does not help an MLP either",
+              "models/ablation_*_diff_val_*.csv", "7.4 (adds a ladder row)",
+              "re-running the frozen ladder models in the same run moved single-seed AUCs by up to 0.012 (CPU "
+              "non-determinism), seed means by ≤ 0.005", f"gru − mlp_diff {md_num(rows[0][1]['diff'], sign=True)} (one year early)")
+
+    # Experiment 1: narrower CNN (step5_width.py)
+    p1, p2 = RES / "width" / "stage1.csv", RES / "width" / "tracker.csv"
+    if p1.exists() and p2.exists():
+        s1, tr = pd.read_csv(p1), pd.read_csv(p2)
+        m = s1.groupby("width").val_auc_last10.agg(["mean", "std", "min", "max"])
+        pm = RES / "width" / "stage1_means.csv"                        # the claims' source: one mean per width
+        m.reset_index().to_csv(pm, index=False)
+        excl = int(((tr["gru-gru_repeat_lo"] > 0) | (tr["gru-gru_repeat_hi"] < 0)).sum())
+        claim("f_width_w8", "appendix (follow-up)", f"8-16-32-64: val AUC {md_num(m.loc['w8', 'mean'])} (last 10 epochs, "
+              "3 seeds).", m.loc["w8", "mean"], pm, script="step5_width.py")
+        claim("f_width_w16", "appendix (follow-up)", f"16-32-64-128 retrained: val AUC {md_num(m.loc['w16', 'mean'])} "
+              "(last 10 epochs, 3 seeds).", m.loc["w16", "mean"], pm, script="step5_width.py")
+        entry("f_width", "experiment 1: narrower Stage 1 CNN (8-16-32-64 vs 16-32-64-128)", "supervisor follow-up",
+              "PASS", "val; both widths retrained from scratch with one recipe (120 epochs, last epoch), seeds 42–44; "
+              "ladder per encoder in 3 settings", "sensitivity test → run",
+              f"Stage 1 val AUC (mean of last 10 epochs): 8→64 {md_num(m.loc['w8', 'mean'])} "
+              f"(runs {md_num(m.loc['w8', 'min'])}–{md_num(m.loc['w8', 'max'])}) vs 16→128 {md_num(m.loc['w16', 'mean'])} "
+              f"(runs {md_num(m.loc['w16', 'min'])}–{md_num(m.loc['w16', 'max'])}); gru − gru_repeat CI excludes 0 in "
+              f"{excl} of {len(tr)} encoder × setting runs",
+              "the narrow CNN is consistently worse (capacity matters); the history result does not depend on the encoder width",
+              "results/width/SUMMARY.md, stage1.csv, tracker.csv", "appendix",
+              "3 seeds per width; one recipe (last epoch) differs from stage1_final.pt's best-epoch selection",
+              f"8→64 {md_num(m.loc['w8', 'mean'])} vs 16→128 {md_num(m.loc['w16', 'mean'])}")
+
+    # Specificity at 95% sensitivity (step5_movers.py), each available data version
+    versions = [("movers", "out of fold, half-data encoders (40%)"), ("movers_val_final", "val, stage1_final.pt"),
+                ("movers_full", "out of fold, full-strength encoders")]
+    keys, best = [], None
+    for folder, what in versions:
+        p = RES / folder / "spec95.csv"
+        if not p.exists():
+            continue
+        t = pd.read_csv(p).set_index("model")
+        c, g = t.loc["cnn"], t.loc["gru"]
+        keys.append(f"{what}: CNN rejects {int(c.benign_rejected)} / {int(c.n_benign)} benign, GRU "
+                    f"{int(g.benign_rejected)} (spec {md_ci(g.spec_minus_cnn, g.spec_minus_cnn_lo, g.spec_minus_cnn_hi, sign=True)}); "
+                    f"hybrid = GRU {int(t.loc['hybrid'].benign_rejected) == int(g.benign_rejected)}")
+        claim(f"f_spec95_{folder}", "7.4 (follow-up)", f"{what}: GRU − CNN specificity at 95% sensitivity "
+              f"{md_ci(g.spec_minus_cnn, g.spec_minus_cnn_lo, g.spec_minus_cnn_hi, sign=True)}.", g.spec_minus_cnn, p,
+              g.spec_minus_cnn_lo, g.spec_minus_cnn_hi, n=c.n_benign + c.n_cancer, n_cancer=c.n_cancer,
+              script="step5_movers.py")
+        best = g
+    if keys:
+        entry("f_spec95", "specificity at 95% sensitivity: CNN vs GRU vs hybrid (GRU only if CNN < 0.92)",
+              "supervisor follow-up", status_ci(best.spec_minus_cnn_lo, best.spec_minus_cnn_hi),
+              "one year early, 2 screenings; thresholds chosen separately per model (≥ 95% of cancers kept)",
+              "GRU − CNN specificity > 0 with the CI excluding 0 → " +
+              ("met" if best.spec_minus_cnn_lo > 0 else "not met"), "; ".join(keys),
+              "at 95% sensitivity both thresholds lie near 0.1, far below 0.92, so the hybrid equals the GRU; "
+              "specificity at a fixed sensitivity is set by the few lowest cancers and is much noisier than AUC",
+              "results/movers*/SUMMARY.md, spec95.csv, movers.png", "7.4 (adds)",
+              "thresholds chosen on the evaluated windows (per model); scores of different folds pooled into one ranking",
+              f"GRU − CNN spec {md_num(best.spec_minus_cnn, sign=True)}")
+
+    # Outer CV with full-strength encoders (step5_outer_cv_full.py)
+    p = MODEL_DIR / "ablation_k2_early_e50_outercv_full_pairs.csv"
+    if p.exists():
+        d = pd.read_csv(p)
+        h = d[(d.model == "gru") & (d.comparison == "gru_repeat")].iloc[0]
+        g = d[(d.model == "gru") & (d.comparison == "stage1")].iloc[0]
+        cnt = dict(n=h.n, n_cancer=h.n_cancer, n_participants=h.n_participants)
+        claim("f_cv_full_history", "7.4 (supporting)", f"Full-strength outer CV: gru − gru_repeat "
+              f"{md_ci(h['diff'], h.lo, h.hi, sign=True)}.", h["diff"], p, h.lo, h.hi, script="step5_outer_cv_full.py",
+              split="train+val (out of fold)", **cnt)
+        entry("f_cv_full", "outer CV with a full-strength CNN per fold", "R13 follow-up", status_ci(h.lo, h.hi),
+              f"train + val out of fold, {n_fmt(h.n)} windows ({n_fmt(h.n_cancer)} cancers, {n_fmt(h.n_participants)} "
+              "participants); each fold's CNN trained on all other train + val participants (~68% of the cohort)",
+              "gru − gru_repeat CI excludes 0 → " + ("met" if h.lo > 0 else "not met"),
+              f"gru − gru_repeat {md_ci(h['diff'], h.lo, h.hi, sign=True)} (detectable {md_num(h.detectable)}); "
+              f"gru − Stage 1 {md_ci(g['diff'], g.lo, g.hi, sign=True)}; AUC Stage 1 {md_num(g.auc_comparison)}, "
+              f"GRU {md_num(g.auc_model)}",
+              "the same estimand as s8_outer_cv but with encoders as strong as stage1_final.pt",
+              str(p.relative_to(ROOT)), "7.4 (supporting analysis)",
+              "the GRU's training windows are embedded by an encoder that trained on their patches (as in the main pipeline)",
+              f"history {md_num(h['diff'], sign=True)} (OOF, full CNN)")
+
+    elif (MODEL_DIR / "outer_cv_full" / "stage1_oof.csv").exists() or (MODEL_DIR / "outer_cv_full" / "enc_f0.pt").exists():
+        entry("f_cv_full", "outer CV with a full-strength CNN per fold", "R13 follow-up", "NOT RUN",
+              "train + val out of fold", "gru − gru_repeat CI excludes 0 → not evaluated",
+              "stopped on request after 1 of 5 fold encoders; no tracker was trained, so there is no result",
+              "s8_outer_cv (half-data encoders) remains the cross-validated estimate",
+              "step5_outer_cv_full.py (resumable)", "–", "stopped early", "stopped early")
+
+    # Localisation check: one blinded, non-expert rating of centre slices (preliminary to s7_hit_rate)
+    p1, p2 = RES / "localisation_check" / "main_val.csv", RES / "localisation_check" / "future.csv"
+    if p1.exists() and p2.exists():
+        a, b = pd.read_csv(p1), pd.read_csv(p2)
+        a["group"], b["group"] = "main val " + a.kind, b.label.map({1: "step 6 cases", 0: "step 6 controls"})
+        r = pd.concat([a, b])
+        key = "; ".join(f"{g}: {int((d.rating == 'clear').sum())} clear, {int((d.rating == 'uncertain').sum())} uncertain, "
+                        f"{int((d.rating == 'no nodule at centre').sum())} no nodule at the centre (of {len(d)})"
+                        for g, d in r.groupby("group"))
+        ps = RES / "localisation_check" / "rates.csv"
+        r.groupby("group").rating.value_counts(normalize=True).unstack(fill_value=0).reset_index().to_csv(ps, index=False)
+        ben = a[a.kind == "benign"]
+        claim("f_loc_benign_miss", "7.2 / 7.6 (limitation)", "Share of sampled main val benign patches with no nodule visible "
+              "at the centre (one AI rater, centre slice).", (ben.rating == "no nodule at centre").mean(), ps, n=len(ben),
+              script="manual rating")
+        entry("f_localisation", "do the blob-finder cubes contain a nodule? (preliminary)", "A3 follow-up", "FAIL",
+              "random patches, rated blind to the label by one AI rater (Claude) on the centre slice only",
+              "no threshold was set in advance; most benign cubes should be centred on a nodule → not met", key,
+              "the blob finder often centres on vessels, hilum or chest wall. In the main study this affects the benign "
+              "class only (cancers are centred on radiologist boxes), so the AUCs there may partly measure 'nodule vs "
+              "vessel' instead of 'cancer vs benign nodule'. In step 6 both classes are affected alike, which adds noise "
+              "and lowers every AUC", "results/localisation_check/*.csv, *.png", "7.2 and 7.6 (limitation)",
+              "one non-expert rater, one slice, small sample: an indication, not the hit rate. The rater also marked 4 of 15 box-centred cancers as no nodule, so the miss rates are probably overstated. s7_hit_rate (two human "
+              "raters) is still needed", "many benign cubes miss the nodule")
+
+    # Step 6: future cancer (FUTURE.md)
+    p = RES / "future" / "hypotheses.csv"
+    if p.exists():
+        hyp = pd.read_csv(p)
+        ran = hyp[hyp.status != "NOT RUN"]
+        for r in ran.itertuples():
+            claim(f"f_future_{r.hypothesis.split()[0]}", "new chapter (step 6)", f"{r.comparison}: "
+                  f"{md_ci(r.diff, r.lo, r.hi, sign=True)}.", r.diff, p, r.lo, r.hi, n=r.n, n_cancer=r.n_cancer,
+                  script="step6_evaluate.py", split="future (5-fold CV)")
+        prim = hyp[hyp.hypothesis.str.startswith("H3")].iloc[0]
+        entry("f_future", "step 6: does a nodule's history predict a LATER cancer? (FUTURE.md)", "FUTURE.md 6",
+              prim.status, "fresh NLST participants; cases = unboxed cancers with a pre-diagnosis same-lobe nodule, "
+              "controls size- and year-matched 3:1; both located from NLST records; 5-fold CV",
+              "H3 (primary): E0 gru − gru_repeat CI above 0 → " + ("met" if prim.status == "PASS" else "not met"),
+              "; ".join(f"{r.hypothesis} {r.comparison} " + (md_ci(r.diff, r.lo, r.hi, sign=True) + f" ({r.status})"
+                                                          if r.status != "NOT RUN" else "NOT RUN") for r in hyp.itertuples()),
+              "no hypothesis is confirmed. The history gain with E0 is positive but smaller than the study can detect, and it shrinks "
+              "with the retrained encoder E1 and disappears with E2, so the nominally positive E0 secondary results (3 screenings, "
+              "diagnosis > 2 years away) are not robust. Hard negatives did not improve the CNN. All models are weak on "
+              "size-matched nodules (AUC 0.58–0.67). Details: results/future/SUMMARY.md",
+              "results/future/SUMMARY.md, hypotheses.csv, pairs.csv, checks.csv", "new chapter",
+              "same-lobe nodule assumed to be the tumour (label sensitivity reported); about half of the sampled cubes are not centred on a nodule (f_localisation); secondary comparisons are not corrected for multiple testing",
+              f"H3 {md_num(prim['diff'], sign=True) if prim.status != 'NOT RUN' else 'NOT RUN'}")
+
+
 def write_results(done=()):
     for tid, title, req, need in NOT_RUN:
         if tid in done:
             continue
         entry(tid, title, req, "NOT RUN", "–", "→ not run", "–", "–", "–", "–", f"needs {need}", "NOT RUN")
-    lines = ["# RESULTS: TESTING.md tests on the validation split", "",
+    lines = ["# RESULTS: TESTING.md tests on the validation split, and follow-ups", "",
              f"Generated by `python report_outputs.py` from the raw files (commit {COMMIT}). Every number below is in "
              "`results/claims.csv` or in the table file named in its entry. "
              + ("Only the `test` entry (TESTING.md 11, run once after `git tag pre-test`) uses the test split; its "
@@ -1569,6 +1734,7 @@ def main():
     done = round2()
     if test_section():
         done.add("test")
+    followups()
     write_results(done)
     print(f"Wrote {len(WRITTEN)} table/figure/text files, {len(ENTRIES)} RESULTS.md entries and "
           f"{len(CLAIMS)} claims to {RES}")

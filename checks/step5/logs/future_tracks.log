@@ -1,0 +1,459 @@
+458 participants to go, 1265 downloads
+[1/458] pid 100681: 3 cubes, 0 problems
+[2/458] pid 101837: 2 cubes, 0 problems
+[3/458] pid 101957: 0 cubes, 1 problems (lesion not located at the anchor)
+[4/458] pid 102796: 0 cubes, 1 problems (lesion not located at the anchor)
+[5/458] pid 103566: 3 cubes, 0 problems
+[6/458] pid 103787: 3 cubes, 0 problems
+[7/458] pid 104136: 2 cubes, 0 problems
+[8/458] pid 104839: 3 cubes, 0 problems
+[9/458] pid 105165: 3 cubes, 0 problems
+[10/458] pid 105514: 0 cubes, 1 problems (lesion not located at the anchor)
+[11/458] pid 105742: 0 cubes, 1 problems (lesion not located at the anchor)
+[12/458] pid 105796: 3 cubes, 0 problems
+[13/458] pid 106592: 0 cubes, 1 problems (lesion not located at the anchor)
+[14/458] pid 106642: 2 cubes, 0 problems
+[15/458] pid 106943: 2 cubes, 0 problems
+[16/458] pid 107343: 0 cubes, 1 problems (lesion not located at the anchor)
+[17/458] pid 107573: 2 cubes, 0 problems
+[18/458] pid 108248: 0 cubes, 1 problems (lesion not located at the anchor)
+[19/458] pid 108590: 3 cubes, 0 problems
+[20/458] pid 109341: 2 cubes, 0 problems
+[21/458] pid 109462: 3 cubes, 0 problems
+[22/458] pid 109777: 2 cubes, 1 problems (T0 1.2.840.113654.2.55.41019984579118115540217595604559485783: no lungs found)
+[23/458] pid 110217: 3 cubes, 0 problems
+[24/458] pid 111193: 3 cubes, 0 problems
+[25/458] pid 111781: 3 cubes, 0 problems
+[26/458] pid 112565: 3 cubes, 0 problems
+[27/458] pid 112725: 2 cubes, 0 problems
+[28/458] pid 112802: 0 cubes, 1 problems (lesion not located at the anchor)
+[29/458] pid 113041: 3 cubes, 0 problems
+[30/458] pid 114103: 3 cubes, 0 problems
+[31/458] pid 114192: 2 cubes, 0 problems
+[32/458] pid 114826: 2 cubes, 0 problems
+[33/458] pid 115020: 0 cubes, 1 problems (lesion not located at the anchor)
+[34/458] pid 115221: 3 cubes, 0 problems
+[35/458] pid 115641: 0 cubes, 1 problems (lesion not located at the anchor)
+[36/458] pid 115831: 0 cubes, 1 problems (lesion not located at the anchor)
+[37/458] pid 116349: 3 cubes, 0 problems
+[38/458] pid 116602: 2 cubes, 0 problems
+[39/458] pid 116837: 2 cubes, 0 problems
+[40/458] pid 117777: 3 cubes, 0 problems
+[41/458] pid 117950: 3 cubes, 0 problems
+[42/458] pid 118158: 3 cubes, 0 problems
+[43/458] pid 118553: 0 cubes, 1 problems (lesion not located at the anchor)
+[44/458] pid 119129: 0 cubes, 1 problems (lesion not located at the anchor)
+[45/458] pid 119911: 3 cubes, 0 problems
+[46/458] pid 120653: 3 cubes, 0 problems
+[47/458] pid 120790: 0 cubes, 1 problems (lesion not located at the anchor)
+[48/458] pid 121003: 3 cubes, 0 problems
+[49/458] pid 122215: 3 cubes, 0 problems
+[50/458] pid 122376: 0 cubes, 1 problems (lesion not located at the anchor)
+[51/458] pid 122401: 3 cubes, 0 problems
+[52/458] pid 123810: 3 cubes, 0 problems
+[53/458] pid 123843: 3 cubes, 0 problems
+[54/458] pid 124323: 0 cubes, 1 problems (lesion not located at the anchor)
+[55/458] pid 124505: 3 cubes, 0 problems
+[56/458] pid 124524: 0 cubes, 1 problems (lesion not located at the anchor)
+[57/458] pid 125384: 3 cubes, 0 problems
+[58/458] pid 125586: 0 cubes, 1 problems (lesion not located at the anchor)
+[59/458] pid 125680: 2 cubes, 0 problems
+[60/458] pid 125818: 3 cubes, 0 problems
+[61/458] pid 126514: 2 cubes, 0 problems
+[62/458] pid 126625: 2 cubes, 0 problems
+[63/458] pid 126787: 3 cubes, 0 problems
+[64/458] pid 128236: 0 cubes, 1 problems (lesion not located at the anchor)
+[65/458] pid 128377: 3 cubes, 0 problems
+[66/458] pid 128443: 3 cubes, 0 problems
+[67/458] pid 128899: 3 cubes, 0 problems
+[68/458] pid 129189: 3 cubes, 0 problems
+[69/458] pid 129534: 3 cubes, 0 problems
+[70/458] pid 129685: 3 cubes, 0 problems
+[71/458] pid 131232: 2 cubes, 1 problems (T0 1.2.840.113654.2.55.308066321490444636621623098013794707192: no lungs found)
+[72/458] pid 131855: 3 cubes, 0 problems
+[73/458] pid 131975: 3 cubes, 0 problems
+[74/458] pid 132063: 3 cubes, 0 problems
+[75/458] pid 132422: 3 cubes, 0 problems
+[76/458] pid 132606: 0 cubes, 1 problems (lesion not located at the anchor)
+[77/458] pid 132628: 0 cubes, 1 problems (lesion not located at the anchor)
+[78/458] pid 133301: 2 cubes, 1 problems (T1 1.2.840.113654.2.55.14941542719087303250004058448773220987: unusual orientation [-1, 0, 0, 0, -1, 0])
+[79/458] pid 133545: 3 cubes, 0 problems
+[80/458] pid 200925: 3 cubes, 0 problems
+[81/458] pid 201828: 3 cubes, 0 problems
+[82/458] pid 202255: 2 cubes, 0 problems
+[83/458] pid 202479: 3 cubes, 0 problems
+[84/458] pid 202715: 2 cubes, 0 problems
+[85/458] pid 202748: 3 cubes, 0 problems
+[86/458] pid 202814: 0 cubes, 1 problems (lesion not located at the anchor)
+[87/458] pid 203459: 3 cubes, 0 problems
+[88/458] pid 203749: 3 cubes, 0 problems
+[89/458] pid 204571: 0 cubes, 1 problems (lesion not located at the anchor)
+[90/458] pid 204594: 0 cubes, 1 problems (lesion not located at the anchor)
+[91/458] pid 206215: 0 cubes, 1 problems (lesion not located at the anchor)
+[92/458] pid 206232: 3 cubes, 0 problems
+[93/458] pid 209297: 3 cubes, 0 problems
+[94/458] pid 209643: 3 cubes, 0 problems
+[95/458] pid 210612: 2 cubes, 0 problems
+[96/458] pid 210831: 3 cubes, 0 problems
+[97/458] pid 210950: 3 cubes, 0 problems
+[98/458] pid 211814: 3 cubes, 0 problems
+[99/458] pid 212330: 2 cubes, 0 problems
+[100/458] pid 212522: 2 cubes, 1 problems (T1 1.3.6.1.4.1.14519.5.2.1.7009.9004.283461692328473078037700796337: no lungs found)
+[101/458] pid 213144: 3 cubes, 0 problems
+[102/458] pid 213268: 2 cubes, 0 problems
+[103/458] pid 213510: 0 cubes, 1 problems (lesion not located at the anchor)
+[104/458] pid 213918: 3 cubes, 0 problems
+[105/458] pid 214551: 3 cubes, 0 problems
+[106/458] pid 214672: 2 cubes, 0 problems
+[107/458] pid 214700: 3 cubes, 0 problems
+[108/458] pid 215325: 0 cubes, 1 problems (lesion not located at the anchor)
+[109/458] pid 215832: 3 cubes, 0 problems
+[110/458] pid 216791: 0 cubes, 1 problems (lesion not located at the anchor)
+[111/458] pid 217044: 0 cubes, 1 problems (lesion not located at the anchor)
+[112/458] pid 217465: 0 cubes, 2 problems (anchor scan unreadable)
+[113/458] pid 217756: 2 cubes, 0 problems
+[114/458] pid 124116: 0 cubes, 1 problems (lesion not located at the anchor)
+[115/458] pid 214244: 2 cubes, 0 problems
+[116/458] pid 203597: 2 cubes, 0 problems
+[117/458] pid 129606: 2 cubes, 0 problems
+[118/458] pid 133834: 0 cubes, 1 problems (lesion not located at the anchor)
+[119/458] pid 208903: 0 cubes, 1 problems (lesion not located at the anchor)
+[120/458] pid 103600: 0 cubes, 1 problems (lesion not located at the anchor)
+[121/458] pid 213897: 2 cubes, 0 problems
+[122/458] pid 104599: 2 cubes, 0 problems
+[123/458] pid 203270: 0 cubes, 1 problems (lesion not located at the anchor)
+[124/458] pid 215984: 0 cubes, 1 problems (lesion not located at the anchor)
+[125/458] pid 112082: 0 cubes, 1 problems (lesion not located at the anchor)
+[126/458] pid 215698: 0 cubes, 1 problems (lesion not located at the anchor)
+[127/458] pid 206902: 0 cubes, 1 problems (lesion not located at the anchor)
+[128/458] pid 123194: 0 cubes, 2 problems (anchor scan unreadable)
+[129/458] pid 211153: 0 cubes, 1 problems (lesion not located at the anchor)
+[130/458] pid 131112: 0 cubes, 1 problems (lesion not located at the anchor)
+[131/458] pid 202433: 0 cubes, 1 problems (lesion not located at the anchor)
+[132/458] pid 129107: 2 cubes, 0 problems
+[133/458] pid 132641: 2 cubes, 0 problems
+[134/458] pid 113331: 2 cubes, 0 problems
+[135/458] pid 205288: 2 cubes, 0 problems
+[136/458] pid 103440: 2 cubes, 0 problems
+[137/458] pid 103859: 2 cubes, 0 problems
+[138/458] pid 216480: 2 cubes, 0 problems
+[139/458] pid 120431: 2 cubes, 0 problems
+[140/458] pid 110378: 2 cubes, 0 problems
+[141/458] pid 117677: 2 cubes, 0 problems
+[142/458] pid 210992: 2 cubes, 0 problems
+[143/458] pid 133292: 2 cubes, 0 problems
+[144/458] pid 208283: 2 cubes, 0 problems
+[145/458] pid 203481: 2 cubes, 0 problems
+[146/458] pid 209428: 2 cubes, 0 problems
+[147/458] pid 202152: 2 cubes, 0 problems
+[148/458] pid 201084: 2 cubes, 0 problems
+[149/458] pid 108952: 2 cubes, 0 problems
+[150/458] pid 206975: 0 cubes, 1 problems (lesion not located at the anchor)
+[151/458] pid 216826: 0 cubes, 1 problems (lesion not located at the anchor)
+[152/458] pid 113124: 2 cubes, 0 problems
+[153/458] pid 118169: 2 cubes, 0 problems
+[154/458] pid 210264: 2 cubes, 0 problems
+[155/458] pid 125497: 2 cubes, 0 problems
+[156/458] pid 200866: 0 cubes, 1 problems (lesion not located at the anchor)
+[157/458] pid 107004: 2 cubes, 0 problems
+[158/458] pid 125135: 2 cubes, 0 problems
+[159/458] pid 110667: 0 cubes, 1 problems (lesion not located at the anchor)
+[160/458] pid 131560: 2 cubes, 0 problems
+[161/458] pid 108090: 2 cubes, 0 problems
+[162/458] pid 202463: 2 cubes, 0 problems
+[163/458] pid 214061: 2 cubes, 0 problems
+[164/458] pid 126975: 2 cubes, 0 problems
+[165/458] pid 204851: 2 cubes, 0 problems
+[166/458] pid 109671: 2 cubes, 0 problems
+[167/458] pid 202798: 2 cubes, 0 problems
+[168/458] pid 101142: 2 cubes, 0 problems
+[169/458] pid 126319: 0 cubes, 1 problems (lesion not located at the anchor)
+[170/458] pid 206063: 0 cubes, 1 problems (lesion not located at the anchor)
+[171/458] pid 215116: 0 cubes, 1 problems (lesion not located at the anchor)
+[172/458] pid 105401: 2 cubes, 0 problems
+[173/458] pid 111880: 0 cubes, 1 problems (lesion not located at the anchor)
+[174/458] pid 134533: 2 cubes, 0 problems
+[175/458] pid 205921: 0 cubes, 1 problems (lesion not located at the anchor)
+[176/458] pid 124608: 2 cubes, 0 problems
+[177/458] pid 201735: 2 cubes, 0 problems
+[178/458] pid 201746: 2 cubes, 0 problems
+[179/458] pid 114176: 0 cubes, 1 problems (lesion not located at the anchor)
+[180/458] pid 124344: 2 cubes, 0 problems
+[181/458] pid 205235: 2 cubes, 0 problems
+[182/458] pid 218698: 2 cubes, 0 problems
+[183/458] pid 106420: 2 cubes, 0 problems
+[184/458] pid 129831: 2 cubes, 0 problems
+[185/458] pid 130489: 2 cubes, 0 problems
+[186/458] pid 120390: 0 cubes, 1 problems (lesion not located at the anchor)
+[187/458] pid 214058: 0 cubes, 2 problems (anchor scan unreadable)
+[188/458] pid 103882: 0 cubes, 1 problems (lesion not located at the anchor)
+[189/458] pid 131316: 3 cubes, 0 problems
+[190/458] pid 123155: 0 cubes, 1 problems (lesion not located at the anchor)
+[191/458] pid 123459: 0 cubes, 1 problems (lesion not located at the anchor)
+[192/458] pid 120269: 0 cubes, 1 problems (lesion not located at the anchor)
+[193/458] pid 107232: 2 cubes, 1 problems (T1 1.2.840.113654.2.55.71600802550897070523180130287987686472: missing slices)
+[194/458] pid 211161: 0 cubes, 1 problems (lesion not located at the anchor)
+[195/458] pid 134400: 0 cubes, 1 problems (lesion not located at the anchor)
+[196/458] pid 211700: 3 cubes, 0 problems
+[197/458] pid 101444: 0 cubes, 1 problems (lesion not located at the anchor)
+[198/458] pid 210711: 3 cubes, 0 problems
+[199/458] pid 117947: 3 cubes, 0 problems
+[200/458] pid 120378: 3 cubes, 0 problems
+[201/458] pid 118424: 3 cubes, 0 problems
+[202/458] pid 107040: 3 cubes, 0 problems
+[203/458] pid 132768: 3 cubes, 0 problems
+[204/458] pid 203473: 3 cubes, 0 problems
+[205/458] pid 117948: 3 cubes, 0 problems
+[206/458] pid 120166: 3 cubes, 0 problems
+[207/458] pid 120160: 0 cubes, 1 problems (lesion not located at the anchor)
+[208/458] pid 215360: 0 cubes, 1 problems (lesion not located at the anchor)
+[209/458] pid 125427: 0 cubes, 1 problems (lesion not located at the anchor)
+[210/458] pid 209649: 0 cubes, 2 problems (anchor scan unreadable)
+[211/458] pid 215971: 0 cubes, 1 problems (lesion not located at the anchor)
+[212/458] pid 204353: 3 cubes, 0 problems
+[213/458] pid 110745: 0 cubes, 1 problems (lesion not located at the anchor)
+[214/458] pid 203322: 0 cubes, 1 problems (lesion not located at the anchor)
+[215/458] pid 215965: 0 cubes, 1 problems (lesion not located at the anchor)
+[216/458] pid 212985: 3 cubes, 0 problems
+[217/458] pid 115053: 0 cubes, 1 problems (lesion not located at the anchor)
+[218/458] pid 119771: 0 cubes, 1 problems (lesion not located at the anchor)
+[219/458] pid 213169: 3 cubes, 0 problems
+[220/458] pid 120619: 0 cubes, 1 problems (lesion not located at the anchor)
+[221/458] pid 112992: 0 cubes, 1 problems (lesion not located at the anchor)
+[222/458] pid 109349: 2 cubes, 0 problems
+[223/458] pid 102223: 0 cubes, 1 problems (lesion not located at the anchor)
+[224/458] pid 107256: 0 cubes, 1 problems (lesion not located at the anchor)
+[225/458] pid 104652: 0 cubes, 1 problems (lesion not located at the anchor)
+[226/458] pid 103022: 3 cubes, 0 problems
+[227/458] pid 101143: 3 cubes, 0 problems
+[228/458] pid 125734: 3 cubes, 0 problems
+[229/458] pid 113014: 0 cubes, 2 problems (anchor scan unreadable)
+[230/458] pid 205433: 3 cubes, 0 problems
+[231/458] pid 202399: 3 cubes, 0 problems
+[232/458] pid 201632: 0 cubes, 1 problems (lesion not located at the anchor)
+[233/458] pid 114495: 0 cubes, 1 problems (lesion not located at the anchor)
+[234/458] pid 132308: 0 cubes, 1 problems (lesion not located at the anchor)
+[235/458] pid 202489: 3 cubes, 0 problems
+[236/458] pid 120588: 3 cubes, 0 problems
+[237/458] pid 108679: 0 cubes, 1 problems (lesion not located at the anchor)
+[238/458] pid 103574: 3 cubes, 0 problems
+[239/458] pid 218148: 0 cubes, 1 problems (lesion not located at the anchor)
+[240/458] pid 125997: 0 cubes, 1 problems (lesion not located at the anchor)
+[241/458] pid 204449: 0 cubes, 1 problems (lesion not located at the anchor)
+[242/458] pid 124108: 3 cubes, 0 problems
+[243/458] pid 128018: 0 cubes, 1 problems (lesion not located at the anchor)
+[244/458] pid 108615: 0 cubes, 1 problems (lesion not located at the anchor)
+[245/458] pid 216084: 0 cubes, 1 problems (lesion not located at the anchor)
+[246/458] pid 210039: 0 cubes, 1 problems (lesion not located at the anchor)
+[247/458] pid 123434: 0 cubes, 1 problems (lesion not located at the anchor)
+[248/458] pid 107862: 0 cubes, 1 problems (lesion not located at the anchor)
+[249/458] pid 119783: 0 cubes, 1 problems (lesion not located at the anchor)
+[250/458] pid 128143: 0 cubes, 1 problems (lesion not located at the anchor)
+[251/458] pid 126980: 0 cubes, 2 problems (anchor scan unreadable)
+[252/458] pid 128252: 0 cubes, 1 problems (lesion not located at the anchor)
+[253/458] pid 101467: 0 cubes, 1 problems (lesion not located at the anchor)
+[254/458] pid 208034: 0 cubes, 1 problems (lesion not located at the anchor)
+[255/458] pid 114249: 0 cubes, 1 problems (lesion not located at the anchor)
+[256/458] pid 125948: 3 cubes, 0 problems
+[257/458] pid 119620: 0 cubes, 1 problems (lesion not located at the anchor)
+[258/458] pid 123870: 0 cubes, 1 problems (lesion not located at the anchor)
+[259/458] pid 134309: 0 cubes, 1 problems (lesion not located at the anchor)
+[260/458] pid 211615: 0 cubes, 1 problems (lesion not located at the anchor)
+[261/458] pid 210024: 0 cubes, 1 problems (lesion not located at the anchor)
+[262/458] pid 106587: 0 cubes, 1 problems (lesion not located at the anchor)
+[263/458] pid 215835: 0 cubes, 1 problems (lesion not located at the anchor)
+[264/458] pid 112757: 0 cubes, 1 problems (lesion not located at the anchor)
+[265/458] pid 113659: 0 cubes, 1 problems (lesion not located at the anchor)
+[266/458] pid 207924: 0 cubes, 1 problems (lesion not located at the anchor)
+[267/458] pid 218279: 3 cubes, 0 problems
+[268/458] pid 129499: 3 cubes, 0 problems
+[269/458] pid 104569: 3 cubes, 0 problems
+[270/458] pid 113378: 3 cubes, 0 problems
+[271/458] pid 215514: 3 cubes, 0 problems
+[272/458] pid 113408: 3 cubes, 0 problems
+[273/458] pid 116007: 3 cubes, 0 problems
+[274/458] pid 129199: 3 cubes, 0 problems
+[275/458] pid 104574: 3 cubes, 0 problems
+[276/458] pid 213267: 3 cubes, 0 problems
+[277/458] pid 111775: 3 cubes, 0 problems
+[278/458] pid 204029: 2 cubes, 1 problems (T1 1.3.6.1.4.1.14519.5.2.1.7009.9004.247058065748205813913999996973: missing slices)
+[279/458] pid 112309: 3 cubes, 0 problems
+[280/458] pid 132535: 3 cubes, 0 problems
+[281/458] pid 119827: 3 cubes, 0 problems
+[282/458] pid 209229: 3 cubes, 0 problems
+[283/458] pid 105925: 3 cubes, 0 problems
+[284/458] pid 216026: 3 cubes, 0 problems
+[285/458] pid 123603: 3 cubes, 0 problems
+[286/458] pid 127444: 3 cubes, 0 problems
+[287/458] pid 128147: 3 cubes, 0 problems
+[288/458] pid 211638: 3 cubes, 0 problems
+[289/458] pid 113127: 3 cubes, 0 problems
+[290/458] pid 205329: 3 cubes, 0 problems
+[291/458] pid 109896: 3 cubes, 0 problems
+[292/458] pid 134113: 3 cubes, 0 problems
+[293/458] pid 101087: 3 cubes, 0 problems
+[294/458] pid 110735: 3 cubes, 0 problems
+[295/458] pid 105034: 3 cubes, 0 problems
+[296/458] pid 110037: 3 cubes, 0 problems
+[297/458] pid 203647: 3 cubes, 0 problems
+[298/458] pid 101883: 3 cubes, 0 problems
+[299/458] pid 211501: 3 cubes, 0 problems
+[300/458] pid 123803: 3 cubes, 0 problems
+[301/458] pid 105996: 3 cubes, 0 problems
+[302/458] pid 109626: 3 cubes, 0 problems
+[303/458] pid 100586: 3 cubes, 0 problems
+[304/458] pid 113038: 3 cubes, 0 problems
+[305/458] pid 123117: 3 cubes, 0 problems
+[306/458] pid 214614: 3 cubes, 0 problems
+[307/458] pid 108333: 3 cubes, 0 problems
+[308/458] pid 132436: 3 cubes, 0 problems
+[309/458] pid 129867: 3 cubes, 0 problems
+[310/458] pid 115341: 3 cubes, 0 problems
+[311/458] pid 126767: 3 cubes, 0 problems
+[312/458] pid 112517: 3 cubes, 0 problems
+[313/458] pid 123633: 3 cubes, 0 problems
+[314/458] pid 122157: 3 cubes, 0 problems
+[315/458] pid 208568: 3 cubes, 0 problems
+[316/458] pid 127460: 3 cubes, 0 problems
+[317/458] pid 100597: 3 cubes, 0 problems
+[318/458] pid 205958: 3 cubes, 0 problems
+[319/458] pid 127828: 3 cubes, 0 problems
+[320/458] pid 106970: 3 cubes, 0 problems
+[321/458] pid 114658: 3 cubes, 0 problems
+[322/458] pid 124592: 2 cubes, 1 problems (T1 1.2.840.113654.2.55.332519222615638736869812942424352323513: missing slices)
+[323/458] pid 213038: 3 cubes, 0 problems
+[324/458] pid 214415: 3 cubes, 0 problems
+[325/458] pid 106304: 3 cubes, 0 problems
+[326/458] pid 120516: 0 cubes, 1 problems (lesion not located at the anchor)
+[327/458] pid 109615: 3 cubes, 0 problems
+[328/458] pid 217301: 0 cubes, 1 problems (lesion not located at the anchor)
+[329/458] pid 129630: 0 cubes, 1 problems (lesion not located at the anchor)
+[330/458] pid 121455: 3 cubes, 0 problems
+[331/458] pid 213002: 3 cubes, 0 problems
+[332/458] pid 207020: 3 cubes, 0 problems
+[333/458] pid 120977: 3 cubes, 0 problems
+[334/458] pid 216405: 3 cubes, 0 problems
+[335/458] pid 215573: 3 cubes, 0 problems
+[336/458] pid 125501: 3 cubes, 0 problems
+[337/458] pid 101053: 0 cubes, 1 problems (lesion not located at the anchor)
+[338/458] pid 102233: 0 cubes, 1 problems (lesion not located at the anchor)
+[339/458] pid 124410: 3 cubes, 0 problems
+[340/458] pid 203930: 3 cubes, 0 problems
+[341/458] pid 104072: 3 cubes, 0 problems
+[342/458] pid 216545: 3 cubes, 0 problems
+[343/458] pid 125190: 3 cubes, 0 problems
+[344/458] pid 105968: 3 cubes, 0 problems
+[345/458] pid 113097: 3 cubes, 0 problems
+[346/458] pid 114159: 3 cubes, 0 problems
+[347/458] pid 111137: 0 cubes, 1 problems (lesion not located at the anchor)
+[348/458] pid 106426: 3 cubes, 0 problems
+[349/458] pid 126127: 3 cubes, 0 problems
+[350/458] pid 108646: 3 cubes, 0 problems
+[351/458] pid 119913: 0 cubes, 1 problems (lesion not located at the anchor)
+[352/458] pid 133421: 3 cubes, 0 problems
+[353/458] pid 209011: 2 cubes, 1 problems (T0 1.3.6.1.4.1.14519.5.2.1.7009.9004.187563652969392019415718702238: missing slices)
+[354/458] pid 124465: 3 cubes, 0 problems
+[355/458] pid 113054: 3 cubes, 0 problems
+[356/458] pid 134422: 3 cubes, 0 problems
+[357/458] pid 113868: 3 cubes, 0 problems
+[358/458] pid 202494: 2 cubes, 0 problems
+[359/458] pid 201055: 3 cubes, 0 problems
+[360/458] pid 128149: 0 cubes, 1 problems (lesion not located at the anchor)
+[361/458] pid 133466: 3 cubes, 0 problems
+[362/458] pid 100756: 2 cubes, 0 problems
+[363/458] pid 107500: 3 cubes, 0 problems
+[364/458] pid 104255: 3 cubes, 0 problems
+[365/458] pid 218296: 3 cubes, 0 problems
+[366/458] pid 215216: 3 cubes, 0 problems
+[367/458] pid 109973: 3 cubes, 0 problems
+[368/458] pid 125307: 3 cubes, 0 problems
+[369/458] pid 216058: 3 cubes, 0 problems
+[370/458] pid 200356: 3 cubes, 0 problems
+[371/458] pid 105801: 0 cubes, 1 problems (lesion not located at the anchor)
+[372/458] pid 101085: 3 cubes, 0 problems
+[373/458] pid 115440: 3 cubes, 0 problems
+[374/458] pid 213933: 3 cubes, 0 problems
+[375/458] pid 216501: 3 cubes, 0 problems
+[376/458] pid 115605: 0 cubes, 1 problems (lesion not located at the anchor)
+[377/458] pid 106316: 3 cubes, 0 problems
+[378/458] pid 206325: 3 cubes, 0 problems
+[379/458] pid 112435: 3 cubes, 0 problems
+[380/458] pid 205435: 3 cubes, 0 problems
+[381/458] pid 212200: 3 cubes, 0 problems
+[382/458] pid 106677: 3 cubes, 0 problems
+[383/458] pid 205438: 0 cubes, 1 problems (lesion not located at the anchor)
+[384/458] pid 204078: 3 cubes, 0 problems
+[385/458] pid 112870: 3 cubes, 0 problems
+[386/458] pid 125505: 3 cubes, 0 problems
+[387/458] pid 112990: 2 cubes, 0 problems
+[388/458] pid 119728: 0 cubes, 1 problems (lesion not located at the anchor)
+[389/458] pid 207992: 0 cubes, 1 problems (lesion not located at the anchor)
+[390/458] pid 109878: 0 cubes, 1 problems (lesion not located at the anchor)
+[391/458] pid 107695: 3 cubes, 0 problems
+[392/458] pid 208551: 0 cubes, 2 problems (anchor scan unreadable)
+[393/458] pid 214317: 2 cubes, 1 problems (T0 1.3.6.1.4.1.14519.5.2.1.7009.9004.221900534972060570428457641299: no lungs found)
+[394/458] pid 109131: 3 cubes, 0 problems
+[395/458] pid 100885: 3 cubes, 0 problems
+[396/458] pid 127026: 3 cubes, 0 problems
+[397/458] pid 119917: 3 cubes, 0 problems
+[398/458] pid 131702: 3 cubes, 0 problems
+[399/458] pid 115103: 3 cubes, 0 problems
+[400/458] pid 116207: 3 cubes, 0 problems
+[401/458] pid 132590: 0 cubes, 1 problems (lesion not located at the anchor)
+[402/458] pid 123978: 3 cubes, 0 problems
+[403/458] pid 123248: 3 cubes, 0 problems
+[404/458] pid 114038: 3 cubes, 0 problems
+[405/458] pid 102606: 3 cubes, 0 problems
+[406/458] pid 115205: 3 cubes, 0 problems
+[407/458] pid 213218: 3 cubes, 0 problems
+[408/458] pid 126676: 3 cubes, 0 problems
+[409/458] pid 115958: 0 cubes, 1 problems (lesion not located at the anchor)
+[410/458] pid 212831: 3 cubes, 0 problems
+[411/458] pid 127659: 0 cubes, 1 problems (lesion not located at the anchor)
+[412/458] pid 132684: 0 cubes, 1 problems (lesion not located at the anchor)
+[413/458] pid 127620: 3 cubes, 0 problems
+[414/458] pid 211881: 3 cubes, 0 problems
+[415/458] pid 112046: 3 cubes, 0 problems
+[416/458] pid 205595: 3 cubes, 0 problems
+[417/458] pid 123792: 3 cubes, 0 problems
+[418/458] pid 119894: 3 cubes, 0 problems
+[419/458] pid 204274: 3 cubes, 0 problems
+[420/458] pid 118302: 3 cubes, 0 problems
+[421/458] pid 100414: 2 cubes, 1 problems (T1 1.2.840.113654.2.55.275420714675176738364461236057896935355: no lungs found)
+[422/458] pid 128991: 3 cubes, 0 problems
+[423/458] pid 204351: 3 cubes, 0 problems
+[424/458] pid 205964: 3 cubes, 0 problems
+[425/458] pid 104769: 3 cubes, 0 problems
+[426/458] pid 133426: 3 cubes, 0 problems
+[427/458] pid 102587: 3 cubes, 0 problems
+[428/458] pid 200954: 3 cubes, 0 problems
+[429/458] pid 114405: 3 cubes, 0 problems
+[430/458] pid 104811: 3 cubes, 0 problems
+[431/458] pid 125002: 2 cubes, 0 problems
+[432/458] pid 105125: 3 cubes, 0 problems
+[433/458] pid 107298: 3 cubes, 0 problems
+[434/458] pid 115536: 0 cubes, 2 problems (anchor scan unreadable)
+[435/458] pid 217296: 3 cubes, 0 problems
+[436/458] pid 208380: 3 cubes, 0 problems
+[437/458] pid 127886: 3 cubes, 0 problems
+[438/458] pid 134423: 0 cubes, 1 problems (lesion not located at the anchor)
+[439/458] pid 106669: 3 cubes, 0 problems
+[440/458] pid 109182: 3 cubes, 0 problems
+[441/458] pid 120837: 0 cubes, 1 problems (lesion not located at the anchor)
+[442/458] pid 107190: 3 cubes, 0 problems
+[443/458] pid 102396: 3 cubes, 0 problems
+[444/458] pid 209120: 2 cubes, 1 problems (T0 1.3.6.1.4.1.14519.5.2.1.7009.9004.196790862739191634208077741656: missing slices)
+[445/458] pid 102586: 3 cubes, 0 problems
+[446/458] pid 102549: 3 cubes, 0 problems
+[447/458] pid 118515: 0 cubes, 1 problems (lesion not located at the anchor)
+[448/458] pid 210407: 3 cubes, 0 problems
+[449/458] pid 104465: 3 cubes, 0 problems
+[450/458] pid 208230: 3 cubes, 0 problems
+[451/458] pid 208159: 0 cubes, 1 problems (lesion not located at the anchor)
+[452/458] pid 108256: 3 cubes, 0 problems
+[453/458] pid 207151: 2 cubes, 0 problems
+[454/458] pid 104946: 0 cubes, 1 problems (lesion not located at the anchor)
+[455/458] pid 208574: 3 cubes, 0 problems
+[456/458] pid 125369: 3 cubes, 0 problems
+[457/458] pid 207269: 3 cubes, 0 problems
+[458/458] pid 131122: 3 cubes, 0 problems

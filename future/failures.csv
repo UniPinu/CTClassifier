@@ -1,0 +1,154 @@
+pid,problem
+100353,lesion not located at the anchor
+101957,lesion not located at the anchor
+102796,lesion not located at the anchor
+105514,lesion not located at the anchor
+105742,lesion not located at the anchor
+106592,lesion not located at the anchor
+107343,lesion not located at the anchor
+108248,lesion not located at the anchor
+109777,T0 1.2.840.113654.2.55.41019984579118115540217595604559485783: no lungs found
+112802,lesion not located at the anchor
+115020,lesion not located at the anchor
+115641,lesion not located at the anchor
+115831,lesion not located at the anchor
+118553,lesion not located at the anchor
+119129,lesion not located at the anchor
+120790,lesion not located at the anchor
+122376,lesion not located at the anchor
+124323,lesion not located at the anchor
+124524,lesion not located at the anchor
+125586,lesion not located at the anchor
+128236,lesion not located at the anchor
+131232,T0 1.2.840.113654.2.55.308066321490444636621623098013794707192: no lungs found
+132606,lesion not located at the anchor
+132628,lesion not located at the anchor
+133301,"T1 1.2.840.113654.2.55.14941542719087303250004058448773220987: unusual orientation [-1, 0, 0, 0, -1, 0]"
+202814,lesion not located at the anchor
+204571,lesion not located at the anchor
+204594,lesion not located at the anchor
+206215,lesion not located at the anchor
+212522,T1 1.3.6.1.4.1.14519.5.2.1.7009.9004.283461692328473078037700796337: no lungs found
+213510,lesion not located at the anchor
+215325,lesion not located at the anchor
+216791,lesion not located at the anchor
+217044,lesion not located at the anchor
+217465,T2 1.3.6.1.4.1.14519.5.2.1.7009.9004.297081072067453780058599643956: missing slices
+217465,anchor scan unreadable
+124116,lesion not located at the anchor
+133834,lesion not located at the anchor
+208903,lesion not located at the anchor
+103600,lesion not located at the anchor
+203270,lesion not located at the anchor
+215984,lesion not located at the anchor
+112082,lesion not located at the anchor
+215698,lesion not located at the anchor
+206902,lesion not located at the anchor
+123194,T1 1.2.840.113654.2.55.183421569581455726225010209110632507525: no lungs found
+123194,anchor scan unreadable
+211153,lesion not located at the anchor
+131112,lesion not located at the anchor
+202433,lesion not located at the anchor
+206975,lesion not located at the anchor
+216826,lesion not located at the anchor
+200866,lesion not located at the anchor
+110667,lesion not located at the anchor
+126319,lesion not located at the anchor
+206063,lesion not located at the anchor
+215116,lesion not located at the anchor
+111880,lesion not located at the anchor
+205921,lesion not located at the anchor
+114176,lesion not located at the anchor
+120390,lesion not located at the anchor
+214058,T2 1.3.6.1.4.1.14519.5.2.1.7009.9004.104371815875591019617753664901: no lungs found
+214058,anchor scan unreadable
+103882,lesion not located at the anchor
+123155,lesion not located at the anchor
+123459,lesion not located at the anchor
+120269,lesion not located at the anchor
+107232,T1 1.2.840.113654.2.55.71600802550897070523180130287987686472: missing slices
+211161,lesion not located at the anchor
+134400,lesion not located at the anchor
+101444,lesion not located at the anchor
+120160,lesion not located at the anchor
+215360,lesion not located at the anchor
+125427,lesion not located at the anchor
+209649,T2 1.3.6.1.4.1.14519.5.2.1.7009.9004.214139929490057001268765998426: no lungs found
+209649,anchor scan unreadable
+215971,lesion not located at the anchor
+110745,lesion not located at the anchor
+203322,lesion not located at the anchor
+215965,lesion not located at the anchor
+115053,lesion not located at the anchor
+119771,lesion not located at the anchor
+120619,lesion not located at the anchor
+112992,lesion not located at the anchor
+102223,lesion not located at the anchor
+107256,lesion not located at the anchor
+104652,lesion not located at the anchor
+113014,T2 1.2.840.113654.2.55.295624677863067470093724823036562105549: no lungs found
+113014,anchor scan unreadable
+201632,lesion not located at the anchor
+114495,lesion not located at the anchor
+132308,lesion not located at the anchor
+108679,lesion not located at the anchor
+218148,lesion not located at the anchor
+125997,lesion not located at the anchor
+204449,lesion not located at the anchor
+128018,lesion not located at the anchor
+108615,lesion not located at the anchor
+216084,lesion not located at the anchor
+210039,lesion not located at the anchor
+123434,lesion not located at the anchor
+107862,lesion not located at the anchor
+119783,lesion not located at the anchor
+128143,lesion not located at the anchor
+126980,T2 1.2.840.113654.2.55.105840524264779390697752482256921112192: no lungs found
+126980,anchor scan unreadable
+128252,lesion not located at the anchor
+101467,lesion not located at the anchor
+208034,lesion not located at the anchor
+114249,lesion not located at the anchor
+119620,lesion not located at the anchor
+123870,lesion not located at the anchor
+134309,lesion not located at the anchor
+211615,lesion not located at the anchor
+210024,lesion not located at the anchor
+106587,lesion not located at the anchor
+215835,lesion not located at the anchor
+112757,lesion not located at the anchor
+113659,lesion not located at the anchor
+207924,lesion not located at the anchor
+204029,T1 1.3.6.1.4.1.14519.5.2.1.7009.9004.247058065748205813913999996973: missing slices
+124592,T1 1.2.840.113654.2.55.332519222615638736869812942424352323513: missing slices
+120516,lesion not located at the anchor
+217301,lesion not located at the anchor
+129630,lesion not located at the anchor
+101053,lesion not located at the anchor
+102233,lesion not located at the anchor
+111137,lesion not located at the anchor
+119913,lesion not located at the anchor
+209011,T0 1.3.6.1.4.1.14519.5.2.1.7009.9004.187563652969392019415718702238: missing slices
+128149,lesion not located at the anchor
+105801,lesion not located at the anchor
+115605,lesion not located at the anchor
+205438,lesion not located at the anchor
+119728,lesion not located at the anchor
+207992,lesion not located at the anchor
+109878,lesion not located at the anchor
+208551,T2 1.3.6.1.4.1.14519.5.2.1.7009.9004.180085771793098589285789479193: missing slices
+208551,anchor scan unreadable
+214317,T0 1.3.6.1.4.1.14519.5.2.1.7009.9004.221900534972060570428457641299: no lungs found
+132590,lesion not located at the anchor
+115958,lesion not located at the anchor
+127659,lesion not located at the anchor
+132684,lesion not located at the anchor
+100414,T1 1.2.840.113654.2.55.275420714675176738364461236057896935355: no lungs found
+115536,T2 1.2.840.113654.2.55.194611059401166014585958726213741761596: missing slices
+115536,anchor scan unreadable
+134423,lesion not located at the anchor
+120837,lesion not located at the anchor
+209120,T0 1.3.6.1.4.1.14519.5.2.1.7009.9004.196790862739191634208077741656: missing slices
+118515,lesion not located at the anchor
+208159,lesion not located at the anchor
+104946,lesion not located at the anchor
