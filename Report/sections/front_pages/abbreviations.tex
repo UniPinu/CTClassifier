@@ -1,0 +1,38 @@
+\chapter*{Use of AI}
+For this project there has been use of AI for the following tasks:
+\begin{itemize}
+    \item Spelling
+    \item Coherency
+    \item Coding assistance
+    \item Figure regeneration
+\end{itemize}
+Everything produced by an AI model has been reviewed by a human.
+\newpage
+\chapter*{Terminology}
+
+Medical and machine-learning terms are easily mixed up. Table~\ref{tab:terms} fixes how this report uses them. In particular, \emph{nodule} describes what is seen on the image, while \emph{cancer} is used only for lesions that were confirmed malignant by the trial.
+
+\begin{table}[H]
+\centering\small
+\caption{Terms as used in this report.}\label{tab:terms}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.0cm}X@{}}
+\toprule
+Term & Meaning \\
+\midrule
+Anchor & The newest screening on which a lesion's position is known. \\
+Benign nodule & A recorded nodule in a participant who was never diagnosed with lung cancer during follow-up. Strictly \emph{presumed} benign. \\
+Cancer & A lesion at the site of a lung cancer that the trial confirmed by biopsy. As a class label (``cancer patch'', ``cancer site''), it also covers that site's precursors. \\
+Case / control & A participant with / without a lung cancer diagnosis. \\
+Dilated architecture & A neural network design that inserts gaps between kernel weights to expand the receptive field without adding parameters or losing spatial resolution. \\
+Lesion & Any abnormal spot, nodule or otherwise; used when the kind is not yet known. \\
+Lobe & Refers to one of the five sections of the lungs. \\
+Nodule & A small, roughly round opacity in the lung on CT. Says nothing about whether it is malignant. \\
+Patch or Cube & A block of the scan centred on one point, 64\mm{} on each side (stored with 72\mm{} on each side). \\
+Precursor & The site of a cancer on a screening \emph{before} the newest one on which it was boxed; it may not yet look malignant. \\
+Random lung & A point in normal-looking lung tissue, away from any known lesion. \\
+Receptive field & The region of the input, such as a patch of pixels in an image, that influences a specific neuron or feature map activation. \\
+Score & The model's output; higher means more cancer-like. It is \emph{not} a calibrated probability. \\
+Series & One stack of CT images; a screening can be reconstructed into several series. \\
+\bottomrule
+\end{tabularx}
+\end{table}

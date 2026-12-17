@@ -1,0 +1,44 @@
+\begin{tikzpicture}[>=Stealth, font=\small,
+  pat/.style={fill=ink!85, rounded corners=1pt, minimum size=0.8cm},
+  enc/.style={draw=cancer, fill=boxbg, rounded corners=2pt, minimum width=1.3cm, minimum height=0.7cm, line width=0.7pt},
+  vec/.style={draw=random!80!black, fill=random!25, minimum width=0.28cm, minimum height=0.95cm},
+  head/.style={draw=ink2, fill=white, rounded corners=2pt, minimum width=1.1cm, minimum height=0.7cm},
+  gru/.style={draw=benign!80!black, fill=benign!14, rounded corners=2pt, minimum width=1.1cm, minimum height=0.7cm},
+  arr/.style={->, line width=0.7pt, color=ink2},
+  rq/.style={draw=accent, fill=white, rounded corners=6pt, font=\scriptsize\bfseries, text=accent, inner sep=2.5pt}]
+  % ---------- Stage 1
+  \fill[cancer!5, rounded corners=4pt] (-2.3,1.1) rectangle (11.9,3.75);
+  \node[font=\sffamily\bfseries, anchor=west, text=cancer!80!black] at (-2.2,3.45) {Stage 1: one lesion, one scan};
+  \node[pat] (p) at (0,2.2) {}; \fill[white!85!gray] (0.08,2.28) circle (0.13);
+  \node[font=\scriptsize, text=ink2] at (0,1.5) {cube $x$, 64\,mm};
+  \node[enc] (e) at (2.4,2.2) {$e_\theta$};
+  \node[font=\scriptsize, text=ink2] at (2.2,2.85) {3D CNN encoder};
+  \node[vec] (v) at (4.3,2.2) {};
+  \node[font=\scriptsize, text=ink2] at (4.75,2.95) {128 numbers};
+  \node[head] (h) at (6.2,2.2) {$w^\top\!\cdot+b$};
+  \node[circle, draw=cancer!80!black, fill=cancer!20, minimum size=0.55cm] (s1) at (8.1,2.2) {};
+  \node[font=\scriptsize, text=ink, anchor=west] at (8.5,2.2) {cancer score $f_\theta(x)$};
+  \draw[arr] (p) -- (e); \draw[arr] (e) -- (v); \draw[arr] (v) -- (h); \draw[arr] (h) -- (s1);
+  \node[rq] at (11.2,3.4) {RQ1};
+  % ---------- Stage 2
+  \fill[benign!5, rounded corners=4pt] (-2.3,-3.45) rectangle (11.9,0.85);
+  \node[font=\sffamily\bfseries, anchor=west, text=benign!80!black] at (-2.2,0.55) {Stage 2: the same lesion across screenings};
+  \foreach \t/\r [count=\i from 0] in {T0/0.05,T1/0.09,T2/0.14}{
+    \node[pat] (q\i) at (0,-0.2-\i*1.05) {}; \fill[white!85!gray] ($(q\i.center)+(0.08,0.06)$) circle (\r);
+    \node[font=\scriptsize, text=ink2, anchor=west] at (0.5,-0.2-\i*1.05+0.25) {\t};
+    \node[enc] (f\i) at (2.4,-0.2-\i*1.05) {$e_\theta$};
+    \node[vec, minimum height=0.6cm] (w\i) at (4.3,-0.2-\i*1.05) {};
+    \draw[arr] (q\i) -- (f\i); \draw[arr] (f\i) -- (w\i);
+  }
+  \draw[->, line width=0.9pt, random!75!black] ($(q2.west)+(-0.1,0.1)$) to[bend left=50] ($(q0.west)+(-0.1,-0.1)$);
+  \node[font=\scriptsize, text=ink, align=right, anchor=east] at (-1.0,-1.25) {walk back\\ in time};
+  \node[rq] at (-1.6,-2.85) {RQ2};
+  \node[gru, minimum height=2.6cm, minimum width=1.4cm, align=center] (g) at (6.2,-1.25) {GRU\\[2pt] \scriptsize reads\\ \scriptsize in time\\ \scriptsize order};
+  \foreach \i in {0,1,2}{\draw[arr] (w\i) -- (w\i -| g.west);}
+  \node[circle, draw=benign!80!black, fill=benign!25, minimum size=0.55cm] (s2) at (8.1,-1.25) {};
+  \node[font=\scriptsize, text=ink, anchor=west] at (8.5,-1.25) {history-aware score};
+  \draw[arr] (g) -- (s2);
+  \node[rq] at (11.2,0.5) {RQ3};
+  \draw[dashed, cancer, line width=0.8pt] (e.south) -- node[right, font=\scriptsize, text=cancer!80!black, pos=0.5]{same weights, frozen} (f0.north);
+  \node[font=\scriptsize, text=ink2, align=left, anchor=west] at (7.2,-2.75) {compared with Stage 1 on the\\ newest cube of the same window};
+\end{tikzpicture}

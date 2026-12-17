@@ -1,0 +1,56 @@
+\chapter{Conclusion} \label{cha:conclusion}
+
+\section{Answer to the Problem Statement}
+The problem statement was:
+\begin{quote}
+\textit{To what extent does incorporating longitudinal screening history ($T_0$, $T_1$ and $T_2$) improve the lesion-level discrimination of cancer-associated sites from presumed benign nodules, compared with using a single static CT scan in isolation?}
+\end{quote}
+In our experiments, the history gave no improvement that we could measure. At the newest screening, adding the earlier scans changed the AUC by at most 0.005 on both the validation and the test split. One screening earlier, the longitudinal model scored slightly higher than the single-scan model, but the ablation showed that most of this gain came from training a new final layer and not from the history. This holds for our design and our data. With so few cancers, a small benefit cannot be ruled out.
+
+\section{Research Questions}
+\paragraph{RQ1: one screening} A small 3D CNN, trained from scratch on cubes around known lesions, separates cancer sites from our benign nodules with an AUC of 0.945 on validation and 0.964 on test. Part of this comes from our benign nodules being small. Against benign nodules of 8\,mm or more the AUC is 0.795, and 0.840 when the lesions are matched by size.
+
+\paragraph{RQ2: finding the lesion again} Cancer sites can usually be found again automatically. The match lands a median of 4.9\,mm from the centre of the radiologists' box, and 85\% of the matches are within 15\,mm. Two screenings back it is 81\%. For benign nodules we have no reference position that is known to be the same nodule, so we cannot say how accurate the tracking is for them.
+
+\paragraph{RQ3: reading the history} One screening early, the GRU with the history differs from the same GRU without it by $+0.002$ on validation, $-0.002$ in cross-validation and $+0.009$ on test. All differences are within $\pm0.01$, and every confidence interval includes zero. The tracker's gain over Stage~1 ($+0.017$, $+0.014$ and $+0.011$) comes mostly from the new final layer, and it is not certain either: these intervals also include zero.
+
+\section{Hypotheses}
+\paragraph{H1} We expected the history to improve the discrimination of cancer sites from benign nodules. The results do not support this.
+
+\paragraph{H2} We expected the gain to be larger at earlier screenings. The room for a gain is indeed larger there: the share of wrongly ordered pairs that Stage~1 leaves, $1-\mathrm{AUC}$, grows from 2.8\% at the anchor to 6.6\% one screening earlier and 13.9\% two screenings earlier. But the history did not use that room, at least not one screening earlier, which is the earliest point where we tested it. The results do not support H2.
+
+\section{Strengths}
+The single-scan CNN separates cancer sites from benign nodules well when it is given the lesion's location, and it does much better than the lesion's size alone (0.947 against 0.566 on validation, 0.952 against 0.779 on test). Grad-CAM shows that the final model puts most of its heat on the lesion for the cancers it finds.
+
+The ablation is the second strength. By comparing the same GRU with and without the history, we could see that a gain that first looked like a benefit of the history came mostly from something else. The result is the same on validation, in cross-validation and on test.
+
+Finally, the tracking needs no training, and its error on cancer sites was measured before any correction with the radiologists' boxes.
+
+\section{Limitations}
+\begin{enumerate}
+    \item \textbf{Few cancers.} One screening early there are only 36 cancer sites on validation and 21 on test, and about 100 cancer tracks to train on. The confidence intervals are therefore wide.
+    \item \textbf{A frozen encoder.} Stage~2 only sees the lesion through the Stage~1 encoder, which was trained to recognise cancer in one scan. Nothing taught it to describe how a lesion changes over time.
+    \item \textbf{The lesion is given.} The model is told where to look. For cancers, the location comes from boxes that radiologists drew in hindsight.
+    \item \textbf{We know which lesion to follow.} The one-year-early result assumes that we already know which lesion becomes cancer. From the records at $T_1$ alone, the later cancer was found for only 6 of 26 participants. The result does not show that a cancer could have been flagged a year earlier.
+    \item \textbf{Small benign nodules.} Stage~1's headline AUC is helped by most of our benign nodules being small. Against large benign nodules it is clearly lower.
+    \item \textbf{Labels.} ``Benign'' means that the participant was never diagnosed with lung cancer during follow-up, not that the nodule was examined. Precursors are labelled as cancer even where no cancer was visible yet.
+    \item \textbf{The test split.} Earlier versions of the pipeline, since replaced, had been scored on the test split before the final run. They were not used to choose the final models, but the test split was not entirely unseen by us.
+    \item \textbf{The comparison with Sybil.} It favours our model, which is given the lesion's location while Sybil has to search the whole scan.
+    \item \textbf{The population.} NLST enrolled heavy current or former smokers aged 55--74 at US centres in 2002--2004. The results may not carry over to people at lower risk, people who have never smoked, other countries or today's scanners.
+    \item \textbf{Missing slices.} A few Stage~1 patches may come from series with a missing slice, because step~2 ran before we fixed that bug.
+\end{enumerate}
+
+\section{Further Work}
+Several potential improvements could be explored in future work:
+
+\paragraph{Independent temporal feature extraction}
+Rather than restricting the input of Stage~2 to the embeddings produced by Stage~1, Stage~2 could be trained directly on the CT scans. This could allow the model to better capture temporal changes, such as nodule growth and changes in morphology. Although Stage~1 may implicitly encode these features in its embeddings, extracting them from this representation may be difficult for Stage~2 given the limited size of the training dataset.
+
+\paragraph{Data partitioning}
+An alternative data partitioning strategy could allocate fewer cancer sites to the training of Stage~1, thereby increasing the number of cancer sites available for temporal training in Stage~2.
+
+\paragraph{Nodule size bias}
+Stage~1 does much better than size alone, but its performance drops against large benign nodules, which were rare in training. Future work could include more large benign nodules in the training data. This could push the model to rely on image features other than size in the cases that are hardest in practice.
+
+\paragraph{Integration of clinical risk factors}
+The NLST dataset contains additional clinical information, including age, sex, smoking history, and other relevant risk factors. Integrating these variables with the model's predictions could potentially improve its classification performance by incorporating information that is not directly observable in the CT scans.

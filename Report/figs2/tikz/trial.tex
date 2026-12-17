@@ -1,0 +1,27 @@
+\begin{tikzpicture}[>=Stealth, font=\small,
+  scan/.style={fill=ink!88, rounded corners=1.5pt, minimum width=0.9cm, minimum height=0.7cm},
+  lab/.style={font=\scriptsize, text=ink2, align=center}]
+  \draw[->, line width=0.9pt, ink2] (-0.6,0) -- (13.4,0) node[right, font=\scriptsize, text=ink2]{time};
+  \foreach \x/\t/\y in {0/randomised/2002--04, 3.0/T0/baseline, 5.6/T1/+1 year, 8.2/T2/+2 years}{
+    \draw[ink2, line width=0.7pt] (\x,-0.12) -- (\x,0.12);
+  }
+  \node[lab, anchor=north] at (0,-0.2) {\textbf{enrolment}\\ 2002--04\\ 53{,}454 participants};
+  \foreach \x/\t/\y in {3.0/T0/baseline, 5.6/T1/+1 year, 8.2/T2/+2 years}{
+    \node[scan] at (\x,0.75) {};
+    \fill[ink2!50] (\x-0.2,0.75) ellipse (0.15 and 0.26); \fill[ink2!50] (\x+0.2,0.75) ellipse (0.15 and 0.26);
+    \node[font=\sffamily\bfseries\small, text=ink] at (\x,1.38) {\t};
+    \node[lab, anchor=north] at (\x,-0.2) {\y};
+  }
+  \fill[white!85!gray] (3.24,0.82) circle (0.03); \fill[white!85!gray] (5.84,0.82) circle (0.05); \fill[white!85!gray] (8.44,0.82) circle (0.08);
+  \fill[rule] (8.6,-0.06) rectangle (12.9,0.06);
+  \node[lab, anchor=north] at (10.75,-0.2) {follow-up of diagnoses\\ and deaths until 2009};
+  \draw[bad, line width=1pt] (9.6,-0.18) -- (9.6,0.45) node[above, font=\scriptsize, text=bad!80!black, align=center]{diagnosis\\ (confirmed)};
+  % arms
+  \node[lab, anchor=west, align=left] at (0.6,1.05) {LDCT arm:\\ 26{,}722};
+  \node[lab, anchor=west, align=left, text=muted] at (0.6,0.35) {X-ray arm:\\ 26{,}732 (not used)};
+  % annotation layers
+  \node[draw=cancer!80!black, line width=0.8pt, font=\scriptsize, text=ink, anchor=west, inner sep=3pt] (pa) at (2.6,-1.95) {\textbf{trial radiologists}, at each screening: every nodule $\ge$\,4\,mm (slice, lobe, size)};
+  \node[draw=benign!80!black, line width=0.8pt, font=\scriptsize, text=ink, anchor=west, inner sep=3pt] (pb) at (2.6,-2.6) {\textbf{Mikhael et al.}, in hindsight ($\approx$\,2020): boxes on cancers and their precursors};
+  \node[lab, anchor=east] at (2.45,-1.95) {prospective, blind:};
+  \node[lab, anchor=east] at (2.45,-2.6) {retrospective, guided:};
+\end{tikzpicture}

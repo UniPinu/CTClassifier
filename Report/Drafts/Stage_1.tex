@@ -1,0 +1,75 @@
+\chapter{Stage 1 of our model}
+\section{Pre-processing}
+We have the CT-scans from the NLST-dataset and we also have the annotations from the radiologists at the time of the scan. As part of the pre-processing we extract the 64x64x64 voxel surrounding the annotated point, and use this as the input for model, such that we do not need to analyze the CT-scan in its entirety as this would be more computationally expensive.
+
+\subsection{Training}
+For the training of the model we do not use the annotations from the time of screening. We instead use the expert annotations made by the creators of Sybil in 2022. This is because these annotations include data about which of the annotated nodules turned out to be cancerous, as most diagnoses had been made at the time of the annotations. 
+
+This allows our model to train on voxels where we can definitively say whether the nodule is malignant tumor, benign tumor or not a tumor. The model uses patch-CNN to break the voxel into smaller segments and analyze the tendencies of these segments in order to "learn" how they work. 
+
+\section{Stage 1}
+For stage 1 we take these annotated voxels, as well as 8 additional buffer voxels to allow a sliding window on the outer-most voxels. We than feed this voxel to our model, which analyzes it and determines whether there is a malignant tumor, a benign tumor or no tumor at all. The model also outputs a confidence number between 0 and 1 using the sigmoid function, to show how confident the model is in its assessment. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/Gemini_Generated_Image_rnwm69rnwm69rnwm.jpeg}
+    \caption{Shows the full CT scan and a 3D patch of that CT scan}
+    \label{fig:patch}
+\end{figure}
+
+
+
+\chapter{Stage 1 Architecture and Implementation}
+
+\section{Pre-processing and Dataset Annotations}
+The dataset consists of 3D CT scans acquired from the National Lung Screening Trial (NLST). Rather than analyzing each full volume in its entirety, we perform localized spatial cropping around identified regions of interest. Using radiologist annotations, we extract a 3D sub-volume (patch) of size $64 \times 64 \times 64$ voxels centered on each annotated coordinate. To support spatial sliding-window operations and prevent edge artifacts during convolution near the outer boundaries, an additional buffer of 8 voxels is included around the patch perimeter during extraction.
+
+For ground-truth labeling during model training, we utilize the expert retrospective annotations provided by the creators of Sybil (2022) rather than the preliminary screening-time labels. Because these historical annotations were established after longitudinal follow-up, they definitively identify whether each candidate nodule eventually developed into a malignant tumor, remained a benign tumor, or was non-tumorous. This high-fidelity supervision enables the model to learn subtle patterns from localized voxel segments.
+
+\section{Stage 1 }
+Stage 1 models the cancer prediction process via an end-to-end 3D Convolutional Neural Network (3D CNN) pipeline, mathematically formulated as:
+\begin{equation}
+f_\theta(x) = \sigma\left(w^\top e_\theta(x) + b\right), \quad \text{where } e_\theta : \mathbb{R}^{64^3} \rightarrow \mathbb{R}^{128}
+\end{equation}
+
+The network transforms high-dimensional volumetric CT patches into a scalar confidence score through two primary stages: feature extraction ($e_\theta$) and classification ($\sigma$).
+
+\subsection{Feature Extractor Network ($e_\theta$)}
+The input to the feature extractor is a 3D CT patch $x \in \mathbb{R}^{64 \times 64 \times 64}$, representing a spatial volume of $64^3 = 262,144$ voxels. The mapping function $e_\theta(x)$ processes this volume through four sequential 3D convolutional blocks:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/Gemini_Generated_Image_rnwm69rnwm69rnwm.jpeg}
+    \caption{Shows the full CT scan and a 3D patch of that CT scan}
+    \label{fig:patch}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{3D Convolution (\texttt{Conv3D}):} Applies learned 3D filter kernels across spatial dimensions to capture volumetric patterns. The initial blocks capture low-level geometric primitives (edges, density boundaries), while deeper blocks combine these primitives into complex spatial representations of nodule morphology (margins, spiculation, and internal texture).
+    \item \textbf{Batch Normalization:} Normalizes intermediate feature activations across the mini-batch, maintaining zero mean and unit variance to stabilize gradient propagation and accelerate training convergence.
+    \item \textbf{Rectified Linear Unit (\texttt{ReLU}):} Introduces non-linearity via element-wise thresholding ($\text{ReLU}(z) = \max(0, z)$), allowing the network to model complex decision boundaries between tumor types.
+    \item \textbf{3D Max Pooling:} Downsamples spatial dimensions by extracting maximum activations over $2 \times 2 \times 2$ spatial neighborhoods, progressively reducing spatial resolution while conferring local translation invariance.
+\end{enumerate}
+
+Following the final convolutional block, a Global Average Pooling (GAP) layer collapses the remaining spatial dimensions by computing the mean value of each feature map. This aggregates the spatial features into a compact 128-dimensional embedding vector $e_\theta(x) \in \mathbb{R}^{128}$, summarizing the essential diagnostic characteristics of the nodule into a low-dimensional latent space.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/patchCNN.png}
+    \caption{PatchCNN:Each block halves the spatial size and doubles the number of channels, trading
+“where” for “what”. The 128-number embedding (green) is what Stage 2 will reuse.}
+    \label{fig:patch}
+\end{figure}
+
+\subsection{Classification Layer}
+To map the extracted 128-dimensional embedding vector to a prediction score, the network evaluates a linear combination of the feature vector:
+\begin{equation}
+z = w^\top e_\theta(x) + b = \sum_{i=1}^{128} w_i \cdot e_i(x) + b
+\end{equation}
+where $w \in \mathbb{R}^{128}$ represents the learned weight vector quantifying the contribution of each latent feature toward malignancy, and $b \in \mathbb{R}$ is the scalar bias term.
+
+Finally, the unnormalized logit score $z$ is passed to the Sigmoid activation function $\sigma(z) = \frac{1}{1 + e^{-z}}$. This maps the logit to a continuous probability score $f_\theta(x) \in [0, 1]$, representing the model's confidence as to whether the candidate nodule contains a malignant tumor.
+
+\break
+Each participant may have up to three yearly CT screenings, denoted as $T_0$, $T_1$, and $T_2$. The underlying hypothesis is that changes in a pulmonary nodule over time, such as growth or stability, provide additional diagnostic information that cannot be captured by analysing an individual scan in isolation.
+
+To investigate this, the project follows a two-stage approach. First, a single-scan  model is developed to establish a reference for predicting malignancy from individual CT scans. A 3D convolutional neural network (3D CNN) is used to extract relevant features from individual pulmonary nodule images and estimate their malignancy probability. For each screening, a $64 \times 64 \times 64$ voxel patch centred on the nodule is provided as input to a shared encoder, which transforms the image into a 128-dimensional feature representation. The baseline model is evaluated using the latest available screening, $T_2$, representing a snapshot-based risk assessment:

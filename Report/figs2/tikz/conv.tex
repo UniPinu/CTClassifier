@@ -1,0 +1,41 @@
+\begin{tikzpicture}[>=Stealth, font=\scriptsize, s/.style={minimum size=0.42cm, inner sep=0pt, draw=rule!60!ink2, line width=0.4pt}]
+  % input 6x6
+  \def\inp{{0,0,1,2,1,0},{0,1,3,4,2,0},{1,3,7,8,3,1},{1,4,8,9,4,1},{0,2,4,3,2,0},{0,0,1,1,0,0}}
+  \foreach \r in {0,...,5}{\foreach \c in {0,...,5}{
+    \pgfmathsetmacro{\v}{{\inp}[\r][\c]}
+    \pgfmathsetmacro{\shade}{int(\v*9)}
+    \node[s, fill=ink!\shade] at (\c*0.42,-\r*0.42) {};
+  }}
+  \draw[cancer, line width=1.1pt] (-0.21+0.42,0.21-0.42) rectangle ++(1.26,-1.26);
+  \node[font=\scriptsize\bfseries, text=ink] at (1.05,0.55) {input};
+  % kernel
+  \begin{scope}[shift={(3.35,-0.65)}]
+    \foreach \r/\row in {0/{-1,0,1},1/{-1,0,1},2/{-1,0,1}}{
+      \foreach \w [count=\c from 0] in \row {\node[s, fill=cancer!12] at (\c*0.42,-\r*0.42) {$\w$};}}
+    \node[font=\scriptsize\bfseries, text=cancer!80!black] at (0.42,0.5) {$3\times3$ kernel};
+    \node[font=\scriptsize, text=ink2, align=center] at (0.42,-1.45) {learned weights,\\ shared everywhere};
+  \end{scope}
+  \node[font=\Large, text=ink2] at (2.85,-1.05) {$\ast$};
+  \draw[->, ink2, line width=0.8pt] (4.75,-1.05) -- (5.45,-1.05);
+  % feature map 6x6 (padding), illustrative values
+  \begin{scope}[shift={(5.75,0)}]
+    \foreach \r in {0,...,5}{\foreach \c in {0,...,5}{
+      \pgfmathsetmacro{\shade}{int(mod(\r*7+\c*13,5)*8+(\c<3?30:6))}
+      \node[s, fill=accent!\shade] at (\c*0.42,-\r*0.42) {};
+    }}
+    \node[s, fill=accent!70, draw=cancer, line width=1.1pt] at (0.84,-0.84) {};
+    \node[font=\scriptsize\bfseries, text=ink] at (1.05,0.55) {feature map};
+    \node[font=\scriptsize, text=ink2, align=center] at (1.05,-2.85) {one value per\\ kernel position};
+  \end{scope}
+  \draw[->, ink2, line width=0.8pt] (8.45,-1.05) -- node[above]{max pool} (9.9,-1.05);
+  % pooled 3x3
+  \begin{scope}[shift={(10.3,-0.42)}]
+    \foreach \r in {0,...,2}{\foreach \c in {0,...,2}{
+      \pgfmathsetmacro{\shade}{int(20+mod(\r*5+\c*3,4)*15)}
+      \node[s, minimum size=0.42cm, fill=accent!\shade] at (\c*0.42,-\r*0.42) {};
+    }}
+    \node[font=\scriptsize\bfseries, text=ink] at (0.42,0.55) {half the size};
+    \node[font=\scriptsize, text=ink2, align=center] at (0.42,-1.85) {each cell sees a\\ larger part of the input};
+  \end{scope}
+  \node[font=\scriptsize, text=ink2, align=left, anchor=west] at (-0.2,-3.55) {In 3D the kernel is $3\times3\times3$ and slides in three directions;\\ the same idea applies unchanged.};
+\end{tikzpicture}

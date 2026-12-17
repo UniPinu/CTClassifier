@@ -1,0 +1,202 @@
+\chapter{Background Knowledge} \label{background}
+This chapter presents the background knowledge and theoretical concepts relevant to this project. It begins with how a CT scan is represented, followed by an explanation of convolutional neural networks (CNNs) and how they are trained. Furthermore, it covers recurrent neural networks, with a particular focus on gated recurrent units (GRUs), and how the same anatomy can be found again in another scan. Together, these topics provide the necessary theoretical foundation for understanding the methods and concepts used in this project.
+
+
+\begin{comment}
+\section{Machine Learning for Longitudinal Cancer-Risk Prediction}
+
+There is still limited use of machine learning for clinical assistance. This is also consistent with the limited research in this area:
+\begin{quote}
+\textit{"To date, the number of studies exploring deep learning networks for longitudinal image analysis in outcome prediction in (radiation) oncology is rather limited \cite{VANTIMMEREN2025103610}"}
+\end{quote}
+The doctors' reliance on their eyes solely also present some limitation in that there was 96\% false positives in their indication of suspicious nodules.
+
+Furthermore, manually comparing large three-dimensional CT volumes across multiple examinations can be time-consuming and requires considerable expertise. The difficulty increases when a large number of images or patients need to be reviewed, particularly when changes are subtle or when irrelevant differences between scans make direct comparison more difficult. 
+
+A machine learning model helps solve the problem in that it offers methods for analyzing medical images and identifying patterns that might be difficult to identify manually. Machine learning methods are also very effective during training, when the number of samples is large. They can also can learn complex representations from medical images and use these representations to estimate the probability of future disease outcomes. 
+Among the different machine learning approaches, convolutional neural networks (CNNs) are particularly widely used in medical imaging due to their ability to learn spatial features directly from images. 
+\end{comment}
+
+
+\section{CT Scan Representation}\label{sec:ct}
+A CT scanner does not produce a single picture. It produces many thin cross-sectional images, called slices, taken one after another along the body. Each slice is a normal 2D image, showing the airways, the heart, the spine and the chest wall. When the slices are stacked in order, they form a 3D volume of the chest. Computers treat this volume as a single 3D array of numbers, so a program can look at the body from any direction, not just the original slice direction (\cref{fig:ct}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs2/tikz/ct}}
+\caption{From slices to numbers. Left: a CT scan is a stack of axial slices. Middle: each voxel (blue) holds one number, its density. Right: the Hounsfield scale, with the lung window and the threshold for solid tissue used in this project. Own drawing.}\label{fig:ct}
+\end{figure}
+
+Just as a 2D image is made of pixels, a 3D volume is made of voxels, which are small 3D boxes. The grid in \cref{fig:ct} represents a tiny piece of the volume, and the blue cell is one voxel. Each voxel holds a single number, its intensity. In CT this number is measured in Hounsfield Units (HU), and it describes how strongly that tiny piece of tissue absorbs X-rays.
+Typical values are \cite{Houndsfieldunit}:
+\begin{itemize}
+    \item air: $-1000$\,HU;
+    \item lungs: $-950$ to $-650$\,HU;
+    \item fat: $-115$ to $-100$\,HU;
+    \item water: 0\,HU;
+    \item muscle: 45 to 50\,HU;
+    \item bone: 300 to 800\,HU for trabecular bone and above 1000\,HU for cortical bone.
+\end{itemize}
+On screen, low values are shown dark and high values bright. This is why the lungs look dark, and why the spine and ribs look bright.
+
+
+
+
+
+
+\section{Convolutional Neural Networks}\label{sec:cnn}
+A convolutional neural network (CNN)~\cite{lecun1998} is a neural network designed for images. Instead of connecting every pixel to every unit, it slides a small learned filter, the \emph{kernel}, over the image and computes the same weighted sum at every position (\cref{fig:conv}). The result is a \emph{feature map} that shows where in the image the pattern encoded by the kernel occurs. A layer learns many kernels at once and produces one feature map, or \emph{channel}, per kernel. Two properties make convolution suited to images. First, the same weights are used at every position, a property known as \emph{weight sharing}. This allows the network to recognise a pattern regardless of its location in the image. Second, the number of learned weights is independent of the input image size. In three dimensions nothing changes in principle: a $3\times3\times3$ kernel slides through a volume in three directions.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.95\linewidth}{!}{\input{figs2/tikz/conv}}
+\caption{A convolutional block in two dimensions. A $3\times3$ kernel slides over the input and produces a feature map, which max pooling reduces to half the size.}\label{fig:conv}
+\end{figure}
+
+%Convolutional layers are commonly combined with activation functions to introduce non-linearity into the network. A widely used activation function is the \emph{Rectified Linear Unit} (ReLU), defined as: \[ f(x)=\max(0,x) \] ReLU sets negative values to zero while leaving positive values unchanged. The introduction of non-linearity allows the network to learn more complex relationships between the features extracted by successive layers. We will be talking about activation functions in more detail in Chapter \ref{ch:method_ch}.
+
+Stacking convolutional layers builds a hierarchy of features. Early layers typically learn relatively simple patterns, such as edges, boundaries and local intensity variations, while deeper layers combine these patterns into more complex representations, such as shapes and textures. This allows the network to learn increasingly abstract characteristics of the input.
+
+To reduce the spatial dimensions of feature maps, CNNs often use \emph{pooling} operations. One common example is max pooling, which selects the maximum value within a small region. Pooling reduces the spatial resolution of the feature maps while increasing the receptive field of subsequent layers. The \emph{receptive field} describes the region of the original input that influences a particular feature. As the network becomes deeper, its features can therefore incorporate information from increasingly larger regions of the input. A common architectural design is to reduce the spatial resolution while increasing the number of channels, allowing deeper layers to represent more complex features.
+
+At the end of a CNN, the extracted feature maps can be converted into a compact representation using \emph{global average pooling}. This operation calculates the average activation of each channel across all spatial positions, resulting in a single value per channel. The resulting vector provides a compact representation of the input and can be used as an embedding of the image. A fully connected layer can then use this representation to produce a classification score. However, the embedding can also be used independently of the classification layer as a feature representation of the input.
+
+For medical imaging, particularly CT, three-dimensional convolutions are useful because the input represents a volume rather than an individual two-dimensional image. A pulmonary nodule extends across multiple CT slices, and its shape and internal structure can vary throughout the volume. By applying kernels in all three spatial dimensions, a 3D CNN can learn features that capture both the appearance within individual slices and the spatial relationships between neighbouring slices.
+
+In the context of pulmonary nodule analysis, CNNs can learn visual representations of characteristics such as shape, boundaries, density distribution and internal texture. Rather than manually defining all these features, a CNN learns representations directly from the training data. In this project, the CNN is used to extract embeddings from three-dimensional pulmonary nodule patches. These embeddings represent the visual characteristics of the nodules at individual screening examinations and are subsequently used as input to the GRU described in \cref{sec:gru}.
+
+
+\subsection{Supervised Neural Network Training}
+\label{sec:training}
+
+When a CNN is created, its kernels and weights have random values. \emph{Training} adjusts these weights until the predictions become accurate. This is \emph{supervised learning}: the network is shown many examples whose correct answer, the \emph{label}, is known. In this project the label is 1 for cancer and 0 for non-cancer. Training is a loop of five steps that is repeated many times (\cref{fig:train-loop}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,minimum width=7cm,minimum height=0.8cm,align=center,font=\small,fill=gray!10},
+  arr/.style={-{Stealth},thick,blue!60!black},
+  node distance=0.5cm]
+  \node[box] (s1) {1. Sample a training batch};
+  \node[box,below=of s1] (s2) {2. Forward propagation};
+  \node[box,below=of s2,fill=orange!15] (s3) {3. Compare predictions with labels and calculate the loss};
+  \node[box,below=of s3] (s4) {4. Calculate gradients (backpropagation)};
+  \node[box,below=of s4] (s5) {5. Optimiser updates the weights};
+  \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[arr] (\a) -- (\b);
+  \draw[arr,dashed] (s5.east) -- ++(1.3,0) |- node[pos=0.25,right,font=\small]{repeat} (s1.east);
+\end{tikzpicture}
+\caption{The training loop of a CNN. The steps are repeated for many batches and many passes over the data.}
+\label{fig:train-loop}
+\end{figure}
+
+\subsubsection{Take a Batch of Images}
+
+Showing the network the entire training set at once would be slow and memory-intensive. The data is therefore split into small groups called \emph{batches}. In each iteration of the loop, one batch of images is taken together with its labels. One complete pass through all batches is called an \emph{epoch}, and training normally runs for many epochs.
+
+\subsubsection{The CNN Produces Predictions}
+%The images of the batch are passed forward through the network, layer by layer, from the first convolution to the final linear layer and sigmoid. This is called the \emph{forward pass}. The result is a score $p$ between 0 and 1 for every image, for example $p=0.8$ meaning ``probably cancer''. At the start of training these predictions are essentially random.
+
+The images of the batch are passed forward through the network, layer by layer, from the first convolutional layer to the final linear layer. This is called the \emph{forward pass}. As the image moves through the network, each layer extracts and processes information to identify increasingly complex features that may help distinguish cancer from non-cancer.
+
+Between the layers, the network applies \emph{activation functions}. These functions determine how the output of one layer is transformed before being passed to the next. Their main purpose is to introduce \emph{non-linearity}. Without activation functions, a network consisting only of convolutional and linear operations would behave like a single linear operation, regardless of how many layers it contained. This would severely limit its ability to learn complex patterns in images.
+
+A commonly used activation function in CNNs is the \emph{Rectified Linear Unit (ReLU)}, defined as
+
+\begin{equation} \mathrm{ReLU}(x) = \max(0,x). \label{eq:relu}\end{equation}
+
+ReLU~\cite{nair2010} sets all negative input values to zero while leaving positive values unchanged. For example, an input of $-2$ becomes $0$, while an input of $3$ remains $3$. This allows the network to learn non-linear relationships between image features while keeping the computation relatively simple. ReLU is typically used in the intermediate layers of a CNN.
+
+At the end of the network, the final linear layer produces a single value, called a \emph{logit}, which can be any real number. This value is passed through a \emph{sigmoid activation function}, defined as
+
+\begin{equation} \sigma(x) = \frac{1}{1+e^{-x}}. \label{eq:sigmoid} \end{equation} 
+
+Unlike ReLU, sigmoid transforms its input into a value between 0 and 1. This makes it suitable for binary classification, where the network must distinguish between two classes. The resulting value represents the model's predicted score for cancer. For example, a score of 0.8 indicates a strong prediction of cancer, whereas a score of 0.2 indicates a stronger prediction of non-cancer.
+
+The forward pass therefore produces one score between 0 and 1 for every image in the batch. These predictions are then compared with the correct labels to calculate how well the network is performing.
+
+\subsubsection{Compare Predictions with Labels and Calculate the Loss}
+
+Each prediction is compared with the correct answer given by the label. If the network gives $p=0.8$ to a patch that is cancer ($y=1$), the prediction is good. If it gives $0.8$ to a patch that is not cancer ($y=0$), it is wrong. This comparison shows how far off the network is, and the loss turns it into a number.
+
+The \emph{loss function} measures how wrong the predictions are in a single number. A large loss means many or very confident mistakes, a small loss means the predictions are close to the labels, and the goal of training is to make it as small as possible.
+
+For a yes/no problem, the common choice is the \emph{binary cross-entropy} (BCE). For one patch with label $y\in\{0,1\}$ and predicted score $p$,
+\begin{equation}
+  L = -\big[\,y\log(p) + (1-y)\log(1-p)\,\big].
+  \label{eq:bce}
+\end{equation}
+Only one of the two terms is active for each patch. For a cancer patch ($y=1$) the loss is $L=-\log(p)$, which is small when $p$ is close to 1 and very large when $p$ is close to 0. For a non-cancer patch ($y=0$) the loss is $L=-\log(1-p)$, which is small when $p$ is close to 0 and large when $p$ is close to 1 (\cref{fig:bce}). BCE therefore punishes the model most when it is confident but wrong. For example, a cancer patch with $p=0.95$ gives $L\approx0.05$, while $p=0.05$ gives $L\approx3.00$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[xscale=5,yscale=0.55]
+  \draw[->] (0,0) -- (1.1,0) node[right,font=\footnotesize]{predicted score $p$};
+  \draw[->] (0,0) -- (0,4.8) node[above,font=\footnotesize]{loss $L$};
+  \draw[thick,blue!70!black,domain=0.02:1,samples=60] plot (\x,{-ln(\x)});
+  \draw[thick,orange!80!black,domain=0:0.98,samples=60] plot (\x,{-ln(1-\x)});
+  \node[font=\footnotesize,blue!70!black,align=left,anchor=west] at (0.06,4.1) {cancer patch\\$y=1$: $-\log(p)$};
+  \node[font=\footnotesize,orange!80!black,align=left,anchor=west] at (1.02,3.4) {non-cancer patch\\$y=0$: $-\log(1-p)$};
+  \foreach \x in {0,0.5,1} \draw (\x,0.1) -- (\x,-0.1) node[below,font=\scriptsize]{\x};
+\end{tikzpicture}
+\caption{Binary cross-entropy for the two possible labels. The loss is close to zero for a confident correct prediction and grows quickly for a confident wrong one.}
+\label{fig:bce}
+\end{figure}
+
+ When one class is much rarer than the other, as cancer sites are, the rare class can be given a larger weight $w$:
+\begin{equation}
+\mathcal{L}(\theta) = -\frac{1}{N}\sum_{i=1}^{N}\Big[\, w\,y_i \log f_\theta(x_i) + (1-y_i)\log\big(1-f_\theta(x_i)\big)\Big],\qquad w=\frac{N_-}{N_+},
+\label{eq:wbce}
+\end{equation}
+%Here $N$ is the number of examples, and $N_+$ and $N_-$ are the numbers of positives and negatives. A confident wrong answer, such as a score near 0 for a cancer, gives a large loss, and a correct answer gives a loss near zero. With $w=N_-/N_+$ the two classes contribute equally in total, so the model cannot score well by always answering ``not cancer''. The weight also shifts every score upwards. The order of the scores is kept, but the scores can no longer be read as probabilities.
+where $N$ is the number of examples, and $N_+$ and $N_-$ are the numbers of positives and negatives. In \cref{eq:wbce}, setting \(w = N_-/N_+\) ensures that the total weight assigned to the positive class equals the total weight of the negative class (since \(w N_+ = N_-\)). This prevents the model from minimising the loss by simply predicting the majority class. The weighting also shifts the predicted scores upwards, so they can no longer be read as calibrated probabilities. They are still useful for ranking.
+
+%The dataset is also \emph{imbalanced}: the training set has 704 cancer patches and 6{,}858 non-cancer patches, so only about 9\% are cancer. A lazy model that predicts ``non-cancer'' for everything would be about 91\% accurate and still find no cancer at all. To prevent this, the cancer term is multiplied by a class weight $w=N_-/N_+=6{,}858/704\approx9.7$, giving the \emph{weighted} BCE
+%\begin{equation}
+ % L_w = -\big[\,w\,y\log(p) + (1-y)\log(1-p)\,\big].
+  %\label{eq:wbce}
+%\end{equation}
+%A missed cancer now costs about ten times more than a false alarm. For the cancer patch with $p=0.05$, the loss rises from $3.00$ to $9.7\cdot3.00\approx29.1$, whereas the term for non-cancer patches is unchanged. Weighting does not guarantee that every cancer is found; it only changes what mistakes cost during training. A side effect is that the output is no longer a calibrated probability, so it is called a \emph{cancer score} and used to rank lesions.
+
+\subsubsection{Calculate Gradients (Backpropagation)}
+
+Next, the network must find out how to change its weights to reduce the loss. A network is a long chain of layers, where the output of each is the input of the next. \emph{Backpropagation} \cite{rumelhart1986} moves backwards through this chain, from the loss to the first layer, using the chain rule of calculus. For every trainable parameter it calculates the \emph{gradient}: how much the loss would change if that parameter changed slightly. The gradient indicates how the loss changes with respect to each trainable parameter. The optimiser uses this information to determine parameter updates that aim to reduce the loss. This covers all parameters: the kernels, the weights of the linear layer, and the $\gamma$ and $\beta$ of batch normalisation. All gradients are obtained in one backward pass, which makes it practical to train networks with hundreds of thousands of weights. Frameworks such as PyTorch do this automatically.
+
+The loss function does not change any weights itself. It only measures the error, backpropagation works out how each parameter contributed to it, and the optimiser in the next step performs the change.
+
+
+\subsubsection{Optimiser Updates the Weights}
+
+After the gradients have been calculated through backpropagation, the optimiser uses them to update the network's trainable parameters. %These include the convolutional kernels, the weights and biases of the linear layers, and the parameters of batch normalisation.
+%The purpose of these updates is to reduce the loss, so that the network's predictions become more accurate over time.
+
+Adam~\cite{adam} is a widely used optimisation algorithm in deep learning because it automatically adjusts how much each parameter is updated during training. It does this by keeping track of two running averages based on the gradients calculated during backpropagation. The first average, called the \emph{average gradient}, helps determine the direction in which each parameter should be changed. The second average, called the \emph{average squared gradient}, keeps track of the magnitude of the gradients and helps determine how large the update should be. By combining these two estimates, Adam can adapt the updates individually for each parameter.
+
+The size of the updates is also influenced by the \emph{learning rate}, which controls how quickly the network learns. If the learning rate is too high, the updates may be too large, causing the optimiser to overshoot a good solution. If it is too low, training may take unnecessarily long.
+
+Once the parameters have been updated, the network moves on to the next batch of images. 
+% ======================================================================
+\section{Recurrent Networks and the GRU}\label{sec:gru}
+A CNN extracts visual features from an individual input, but a lesion followed across multiple screening examinations forms a \emph{sequence} of inputs, where the order matters. A \emph{recurrent neural network} (RNN) processes such sequences one element at a time while maintaining a memory, called the \emph{hidden state} $h_t$, that carries information from previous steps~\cite{goodfellow2016}. At each time step $t$, the network combines the current input $u_t$ with the previous hidden state $h_{t-1}$ to produce an updated state $h_t$. The same weights are used at every step, allowing the network to process sequences of different lengths. After the final step, the hidden state contains information accumulated throughout the sequence and can be used to produce a prediction.
+
+Plain RNNs can be difficult to train because gradients are propagated backwards through all previous time steps. During this process, gradients can shrink or grow exponentially, leading to the vanishing and exploding gradient problems. As a result, the network may struggle to learn dependencies between observations that are far apart in the sequence~\cite{bengio1994}. Gated recurrent architectures address this limitation by introducing learned gates that control how information is retained and updated. The long short-term memory (LSTM)~\cite{hochreiter1997} was an early gated architecture, while the \emph{gated recurrent unit} (GRU)~\cite{gru} provides a simpler alternative with two gates and no separate memory cell (\cref{fig:gru}):
+\begin{itemize}
+  \item the \textbf{update gate} $z_t$ decides how much of the memory to replace with new content;
+  \item the \textbf{reset gate} $r_t$ decides how much of the old memory to use when proposing that new content $\tilde h_t$.
+\end{itemize}
+The gates use sigmoid activation functions, producing values between zero and one. This allows the GRU to control information retention independently for different components of the hidden state. When $z_t$ is close to zero, the previous state is largely retained, whereas values close to one favour the candidate hidden state. The reset gate similarly controls how much previous information contributes to the candidate. Through these mechanisms, the GRU can preserve relevant information across multiple time steps while incorporating new observations. With fewer parameters than an LSTM, GRUs can achieve comparable performance on many sequence modelling tasks~\cite{chung2014}, making them a suitable choice for relatively short sequences. (PyTorch implements the same GRU architecture with the roles of $z_t$ and $1-z_t$ swapped; the underlying mechanism is equivalent.)
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs2/tikz/gru}}
+\caption{The gated recurrent unit. (a)~One step: two sigmoid gates decide what the memory (blue) keeps and what it takes from the candidate $\tilde h_t$. (b)~The same cell unrolled over three screenings; the final memory $h_2$ is turned into one score.}\label{fig:gru}
+\end{figure}
+
+For longitudinal imaging, the GRU can be viewed as a model that compares a lesion across successive screening examinations, much like a radiologist comparing the current scan with previous scans. Its hidden state carries information about the lesion's previous appearance and combines this with the information from the current examination. In principle, this allows the network to learn temporal patterns, such as gradual changes in nodule size or density, that may not be apparent from an individual scan alone. Conversely, information from examinations showing little change can also contribute to the representation of a stable lesion.
+
+In this project, the input to the GRU consists of the embeddings extracted by the CNN from individual three-dimensional pulmonary nodule patches. Each embedding represents the visual characteristics of the nodule at a particular screening examination. The embeddings are arranged chronologically and processed sequentially by the GRU, allowing the network to combine information from multiple examinations. The final hidden state therefore provides a temporal representation of the nodule that incorporates information from its previous appearances as well as its most recent examination. This representation is subsequently passed to the prediction layer, which gives the lesion's cancer score.
+
+% ======================================================================
+\section{Matching Anatomy Between Scans}\label{sec:ncc}
+To follow a lesion over time, the same place has to be found in two scans taken a year apart. The participant never lies in exactly the same position, so the same coordinates do not show the same anatomy. Aligning two images of the same object is called \emph{image registration}~\cite{zitova2003}.
+
+A simple form of registration is \emph{template matching}. A small block, the template, is cut out around the point of interest in one scan. It is then compared with every block of the same size within a search region of the other scan, and the best match gives the new position. A common measure of similarity is the \emph{normalised cross-correlation} (NCC)~\cite{lewis}: the correlation between the voxel values of the two blocks, after the mean of each block has been subtracted and the result divided by their spread. It lies between $-1$ and $1$, where $1$ means that the two blocks show the same pattern. Because of the normalisation, a match is not affected if one scan is brighter or has more contrast than the other. \Cref{sec:walkback} gives the formula and describes how we use it.

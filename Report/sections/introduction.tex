@@ -1,0 +1,147 @@
+\chapter{Introduction} \label{cha:introduction}
+Lung cancer is a major health concern and remains one of the leading causes of cancer related death worldwide. Detecting lung cancer early is important because the disease may be more difficult to treat once it has progressed. However, identifying cancer at an early stage is challenging, as suspicious findings in the lungs are not necessarily cancerous and may be small or difficult to characterize. This makes accurate assessment of lung abnormalities an important part of diagnosing and treating lung cancer.
+
+Computed tomography (CT) is an important imaging modality for examining the lungs. CT provides detailed three dimensional information about lung structures and allows abnormalities such as pulmonary nodules to be identified and evaluated. CT examinations can be performed for different clinical reasons, including screening, investigation of suspected disease, and follow-up of previously identified abnormalities. Other imaging modalities, such as magnetic resonance imaging (MRI) and positron emission tomography (PET), are also used in cancer diagnosis treatment planning, treatment delivery, and follow-up \cite{VANTIMMEREN2025103610}. %Moreover, as patients are imaged repeatedly over the course of their disease, the available images allow for longitudinal analysis, which provides information about how a disease evolves, %rather than merely describing its state at a single point in time \cite{VANTIMMEREN2025103610}. 
+
+However, identifying cancer on a CT scan is not always straightforward. The lungs can contain many different types of abnormalities, and potentially cancerous findings can differ significantly in size, shape, density, and appearance. At the same time, benign abnormalities can have similar characteristics, making it difficult to determine whether a particular finding is cancerous based on a single scan.
+
+While a single CT scan shows the state of the lungs at a specific point in time, repeated examinations make it possible to observe how an abnormality changes over time. For instance, a chain of CT examinations at time points  $T_0$, $T_1$, $T_2$ can track changes in the size or morphology of a pulmonary nodule, which may provide additional information for cancer-risk prediction. Longitudinal imaging can therefore provide more detailed information. 
+
+Using information from multiple CT examinations, however, introduces additional challenges due to the fact that not every difference observed between two or more images of the same patient reflects a meaningful change in the disease. When scans of different time points are compared, the difference can originate from both a pathological change and from variation introduced by the imaging process itself such as \cite{VANTIMMEREN2025103610}:
+\begin{itemize}
+    \item differences in acquisition and reconstruction settings
+    \item scanner or software upgrades
+    \item patient positioning
+    \item image registration errors
+    \item image noise  
+    \item varying imaging intervals
+\end{itemize} 
+In lung CT scans, there are also other factors that can contribute to these variations, such as respiratory motion\cite{doi:10.2214/ajr.177.3.1770501}, which can differ between the different scans and thereby change the appearance of the same anatomical structures. Therefore, differences in scans would not necessarily mean a meaningful change/disease progression or regression.
+
+
+
+\\
+But even if a change is detected, another question arises: is the lesion observed in the scan 2 the same lesion that was observed in scan 1?
+\\
+This is another challenge in longitudinal analysis, where in order to evaluate the development of lesions, it is important to establish a correspondence between lesions observed at different time points and determine whether the different changes represent the same lesion. This process is called lesion matching/lesion tracking.  This process is important when the development of a lesion is used as information for cancer prediction. A lesion may grow, shrink, change in morphology or density, appear at a later examination, or become less visible over time.
+\\
+Longitudinal analysis can help distinguish disease changes from errors in lesion detection in that a lesion might appear in scan 2 but not in scan 1 and 3, which could mean a true pathological change or a false positive lesion in scan 2. Similarly, it could be that a lesion is detected in scan 1 and 3 but not in scan 2. This disappearance and appearance again of the lesion indicates a possibility of an error rather than disease progression/regression. %Therefore, it is important to consider multi-temporal images rather than only two images, since \begin{quote}\\
+
+\begin{quote}
+\textit{ By examining the region where the suspected lesion appears in all three scans, the clinician may agree that either the lesion is a lone lesion (true positive) and then there may be a matching missed lesion in the previous and/or following scan (false negatives), or that it was wrongly identified in the current scan (false positive).   "\cite{VEROLI2024103268}"}.    
+\end{quote}
+
+
+Thus, although change detection can be a comparison between two scans, longitudinal imaging provides additional information, i.e. the context whether an apparent change represents a disease or a detection error. 
+
+
+%Importantly, the aim is not simply to determine whether a change has occurred between two CT scans. Instead, the available information should be used to improve the prediction of whether cancer is present. The prediction should therefore primarily be possible from a single CT scan, while previous examinations can be used as additional information when they are available. This makes it possible to consider both the current appearance of the lungs and how abnormalities have developed over time.
+
+In this project, a meaningful change is defined as a localized alteration in the structure or appearance of lung tissue that reflects a change in the patient's pathological state. Such changes can take many different forms and are not limited to a lesion becoming larger or smaller. For example, a new lesion may develop, an existing lesion may disappear, or a lesion may change in shape, density, or overall morphology[1,2]. There may also be more complex changes over time. A single lesion can develop into several regions, while separate regions may eventually become connected. Because of this, methods that rely only on predefined measurements or direct voxel wise differences may fail to capture some of the information available in longitudinal CT scans.(2,3)
+
+Furthermore, manually comparing large three-dimensional CT volumes across multiple examinations can be time-consuming and requires considerable expertise. The difficulty increases when a large number of images or patients need to be reviewed, particularly when changes are subtle or when irrelevant differences between scans make direct comparison more difficult [3]. A machine learning model could help by identifying and highlighting regions that have changed between examinations. This would allow medical professionals to focus more closely on areas that may be relevant for further assessment. The intention is not to replace the clinical judgment of radiologists, but rather to provide an additional tool for analysing longitudinal CT scans and potentially make the process more efficient and consistent.
+
+Machine learning is therefore relevant to this problem because it can identify patterns from examples instead of relying solely on predefined rules. With appropriate training data, a model can learn relationships between the appearance of CT scans, patient characteristics, changes between examinations, and the presence of cancer. This provides the possibility of learning which imaging patterns and temporal changes are relevant for the prediction while reducing the need to manually specify every possible type of change.
+
+
+
+%\begin{figure}[H]
+   % \centering
+    %\includegraphics[width=0.8\linewidth]{figures/Screenshot 2026-09-21 170933.png}
+    %\caption{Supervised Learning}
+    %\label{fig:supervised learning}
+%\end{figure}
+
+
+
+ 
+
+
+
+
+
+%\section{Motivation}
+%The overall clinical motivation for this project is the potential value in creating a model that is accurately able to identify suspicious lung abnormalities earlier and monitor the development of these over time. According to the National Lung Screening Trial (NLST) \cite{cancerNationalLung}, which also gave a massive dataset consisting of 11TB of high grade training data. They found, that among the participants who received low-dose helical CT scans had a 15-20 percent lower risk of dying from lung cancer than participants who received standard chest X-rays. This finding supports the relevance of studying CT images, although it does not establish that the proposed machine-learning system will actually improve upon this further. This led us to make a use case to have a better imagination of what this project will explore and experiment:
+
+
+
+\section{Scope Limitation}
+In this Section, we will present, what we are going to investigate, as well as what will be outside the scope of the project.
+
+\subsection{What The Project Will Include}
+We consider a patient with lung CT scans acquired at different time points, denoted as $T_0$, $T_1$, and $T_2$. The patient is monitored over time, and the objective is to investigate whether information contained in earlier CT scans can provide an indication of lung cancer before it becomes clearly detectable.
+
+The case consists of two possible scenarios. In the first scenario, the patient does not develop lung cancer during the follow-up period, and the CT scans at $T_0$, $T_1$, and $T_2$ do not show a cancerous abnormality. In the second scenario, the patient does not have a clearly detectable cancerous abnormality at $T_0$ and $T_1$, but a cancerous abnormality becomes detectable at $T_2$, resulting in a lung cancer diagnosis.
+
+The goal is to use the earlier CT scans at $T_0$ and $T_1$ to predict whether a cancerous abnormality will be detected at $T_2$. This can be formulated as a temporal prediction problem in which the model receives the earlier observations and predicts the later outcome.
+
+In addition to predicting the outcome at $T_2$, the model can be used to investigate whether subtle changes between $T_0$ and $T_1$ contain information related to the cancer that becomes visible at $T_2$. These changes may be very small and may initially appear as image noise or non-significant variations. The analysis can therefore investigate characteristics such as changes in density, intensity, gradients, texture, or local spatial patterns within the lung.
+
+A possible approach is to use a change-detection model that takes the CT scans at $T_0$ and $T_1$ as input and extracts features representing their differences. These temporal features can then be used by a classification model to predict whether a cancerous abnormality will be present at $T_2$. The model's prediction can subsequently be compared with the actual CT findings at $T_2$.
+
+The experiment can therefore investigate whether patterns that are not sufficient for a cancer diagnosis at $T_0$ or $T_1$ can nevertheless provide predictive information about the cancer detected at $T_2$. This allows us to study the relationship between subtle temporal changes in medical images and the later appearance of a clinically detectable abnormality.
+
+\subsection{What The Project Will Not Include}
+The project will be limited to lung CT scan and will not consider MRI or PET imaging modalities. Moreover, the project will not look into treatment responses or other clinical outcome, such as patients' survival. Additionally, even though the project will predict the probability of getting cancer, it will not predict how cancer will develop after detection, such as whether it will spread. Similarly, the project will not distinguish between different types of lung cancer. Furthermore, the model validation in a hospital setting is outside the scope of this project, and therefore will not be clinically validated.
+
+\subsection{Problem Statement}
+Having established the scope of the project, we focus on the following research question: 
+\begin{quote}
+\textit{How accurately can machine learning detect meaningful changes in multi-temporal lung CT scans, distinguish them from noise and irrelevant variations, and use them to predict the later presence of a cancerous abnormality?}
+\end{quote}
+
+
+
+
+Our research question specifically states whether the model can detect meaningful change, separate it from noise, and use it to predict a cancer diagnosis. We implicitly need a model that trains detecting the development of cancer itself, that means it needs to learn the pattern of: no cancer ($T_0$) $\rightarrow$ cancer ($T_1$). This is inherently a probability based solution, as we are limited to pictures and not actual biopsy data. %In my opinion, this is the most straight forward way. 
+We are interested in the actual development of cancer itself. Whether the data has 2 or 3 scans, should be irrelevant to the problem itself, a 3 scan data set should just allow us to have better sampling data, but should not change the architecture of the problem itself. If we wanted to limit ourselves to the patients that show the following patterns: $T_0$: negative, $T_1$: negative, $T_2$: positive, a basic permutability calculation would show that our training set would diminish in size substantially. The NLST data set is 26{,}722 patients with 1{,}060 positive cancer diagnosis. It would also introduce heavily sampling bias, as it is only trained on positive data. Given that we further want to filter down to only the ones that is negative before, but positive after the third screening:
+
+\begin{equation}
+    N = 26722 \cdot P\left(T_0^-, T_1^-, T_2^+ \mid \text{cancer},\ \text{3 scans}\right)
+\end{equation}
+
+We would make our data set go from 26{,}722, to 63 according to previously established journals.\footnote{\url{https://doi.org/10.1371/journal.pone.0159880}} A reduction of
+\begin{equation}
+    1 - \frac{63}{26722} \approx 1 - 0.2\% = 99.8\%
+\end{equation}
+
+\subsection{NLST: What data are we actually working with?}
+
+NLST provides us with much more than a simple binary cancer label. By using BigQuery, we can access the metadata of the participants directly. Each participant has up to three scans, $T_0$ (baseline), $T_1$ and $T_2$, about a year apart. Radiologists recorded every finding on each scan and compared it with the previous one. Participants were then followed for years to see who developed lung cancer.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figures/dataset.png}
+    \caption{Simplified structure of the NLST database.}
+    \label{fig:nlst_structure}
+\end{figure}
+
+Change detection requires prediction, it needs to be trained on differences between scans. The probabilistic output would look like:
+
+\begin{equation}
+    \hat{y} = P\left(\text{cancer at } T_1 \mid T_0, \text{data}\right) \in [0,1]
+\end{equation}
+
+Data is the clinical data of the patient obtained from the BigQuery API.
+
+Within the NLST findings, it was found that out of all of the positives, 96.4\% turned out to be false positives.\footnote{\url{https://www.nejm.org/doi/full/10.1056/NEJMoa1102873}} This is the core of our problem. Radiologists flag change constantly, and almost all of it turns out benign.
+
+\subsection{What options do we have?}
+
+Since the objective is for our model to learn changes between scans, we should simply pair consecutive scans.
+
+We ask one question for every pair of scans from the same person: does the change between the earlier and the later scan point to cancer? Change is local and does not depend on which round it happens in, so a $T_0$ to $T_1$ pair teaches the model as much as a $T_1$ to $T_2$ pair.
+
+%SVM and GNN. You have to explain it further. I do not understand how the SVM can learn the features of the nodules from images alone. I think it requires further explanation at least. GNN on the 3D voxel map just creates the voxel structure that is the CT scan itself, I tried to understand but it seems that it is the same as CNN but just loses vital information about placement and introduces an arbitrary graph design. It's literally the same in every step otherwise. Subtracting registered scans reproduces exactly the noise we introduce in the beginning: breathing, positioning, reconstruction settings. We would be building the thing our problem statement says does not work.
+
+%\subsection{What I thought made most sense}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/proposal.png}
+    \caption{Change detection from scratch.}
+    \label{fig:change_detection}
+\end{figure}
+
+We want to compare changes in \emph{feature space} and not \emph{voxel space}. This is the most important thing to understand. Once the encoder has transformed the CT scans from voxel space to feature space, we have an isolated comparison point which the features isolated. It then becomes much easier to track the development of nodules and tumors. %Trained on changes between pairs, used on single images was what I thought we agreed on last time.
+

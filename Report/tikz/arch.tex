@@ -1,0 +1,32 @@
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  % prism(x, width, height, colour)
+  \newcommand{\prism}[4]{%
+    \fill[#4!22] (#1,-#3/2) rectangle ++(#2,#3);
+    \fill[#4!38] (#1,#3/2) -- ++(0.28,0.2) -- ++(#2,0) -- ++(-0.28,-0.2) -- cycle;
+    \fill[#4!50] (#1+#2,-#3/2) -- ++(0.28,0.2) -- ++(0,#3) -- ++(-0.28,-0.2) -- cycle;
+    \draw[#4!80!black, line width=0.4pt] (#1,-#3/2) rectangle ++(#2,#3);
+    \draw[#4!80!black, line width=0.4pt] (#1,#3/2) -- ++(0.28,0.2) -- ++(#2,0) -- ++(0,-#3) -- ++(-0.28,-0.2);
+    \draw[#4!80!black, line width=0.4pt] (#1+#2,#3/2) -- ++(0.28,0.2);}
+  \prism{0}{0.12}{2.6}{ink2}
+  \prism{2.0}{0.28}{1.75}{cancer}
+  \prism{3.95}{0.4}{1.2}{cancer}
+  \prism{5.85}{0.56}{0.82}{cancer}
+  \prism{7.7}{0.78}{0.56}{cancer}
+  % GAP vector
+  \foreach \i in {0,...,9}{\draw[random!80!black, fill=random!30, line width=0.3pt] (10.0,-0.95+\i*0.19) rectangle ++(0.19,0.19);}
+  \node[circle, draw=benign!80!black, fill=benign!25, minimum size=0.55cm, inner sep=0] (o) at (12.4,0) {};
+  \foreach \xa/\xb in {0.5/1.9, 2.65/3.85, 4.75/5.75, 6.85/7.6, 8.9/9.9}{\draw[->, ink2, line width=0.6pt] (\xa,0) -- (\xb,0);}
+  \draw[->, ink2, line width=0.6pt] (10.3,0) -- (o.west);
+  % labels
+  \node[align=center, text=ink] at (0.1,-1.75) {\textbf{input}\\ $1\times64^3$};
+  \node[align=center, text=ink] at (2.3,-1.75) {\textbf{block 1}\\ $16\times32^3$};
+  \node[align=center, text=ink] at (4.3,-1.75) {\textbf{block 2}\\ $32\times16^3$};
+  \node[align=center, text=ink] at (6.25,-1.75) {\textbf{block 3}\\ $64\times8^3$};
+  \node[align=center, text=ink] at (8.2,-1.75) {\textbf{block 4}\\ $128\times4^3$};
+  \node[align=center, text=ink] at (10.1,-1.75) {\textbf{GAP}\\ 128 numbers};
+  \node[align=center, text=ink] at (12.4,-1.75) {\textbf{output}\\ 1 logit};
+  \node[text=ink2, align=center] at (4.3,1.55) {Conv3d $3^3$ $\to$ BatchNorm $\to$ ReLU $\to$ MaxPool 2};
+  \draw[decorate, decoration={brace, amplitude=4pt}, ink2] (1.95,1.25) -- (8.8,1.25);
+  \node[text=random!70!black] at (10.1,1.2) {embedding $e_\theta(x)$};
+  \node[text=ink2, align=center] at (12.4,0.75) {dropout\\ + linear};
+\end{tikzpicture}

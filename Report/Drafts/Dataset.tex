@@ -1,0 +1,36 @@
+\chapter{Dataset}\label{ch:dataset}
+This chapter describes the data the project is built on: the trial the CT scans come from, and the annotations that tell us where the cancers are. The clinical variables we use are listed in \cref{tab:vars} in the appendix. How we choose participants and define the labels is part of the method (\cref{sec:cohort-design}).
+
+\section{The National Lung Screening Trial}
+\label{sec:NLST}
+The NLST enrolled 53{,}454 current and former heavy smokers aged 55--74 at 33 centres in the United States between 2002 and 2004 \cite{nlst2011}. Participants were randomised to yearly screening with low-dose CT or with chest X-ray. In the CT arm, each participant was offered three screenings one year apart: a baseline ($T_0$) and two follow-up screenings ($T_1$ and $T_2$). Lung cancer diagnoses and deaths were then followed until 2009. Every diagnosis in the trial was confirmed, usually by biopsy, and recorded together with its date and location.
+
+The CT images and the clinical tables are public through The Cancer Imaging Archive \cite{nlstdata} and the National Cancer Institute (NCI) Imaging Data Commons (IDC) \cite{idc}. We query both with the \texttt{idc-index} Python package, which lets a program search the metadata of every image series and download one series at a time. \Cref{tab:nlst} summarises what is available, and \cref{fig:nlststructure} shows how the screenings are stored. We chose NLST because of its size, its long follow-up, and the lesion-level annotations published with the Sybil model \cite{sybil}.
+
+\begin{table}[H]
+\centering\small
+\caption{NLST CT data in the Imaging Data Commons (counted from the IDC index).}\label{tab:nlst}
+\begin{tabularx}{\linewidth}{@{}lrX@{}}
+\toprule
+Item & Count & Meaning \\
+\midrule
+participants with CT images & 26{,}254 & CT-arm participants with images in IDC (26{,}722 were randomised to CT) \\
+screenings (studies) & 73{,}113 & mostly $T_0$, $T_1$ and $T_2$ per participant \\
+image series & 203{,}111 & 1--4 reconstructions per screening, plus scout images \\
+total size & 11.1\,TB & far more than the 50\,GB we may use \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/nlst_structure.pdf}
+\caption{\textbf{The longitudinal structure of NLST.} (a)~84.8\% of CT participants have exactly three screenings. (b)~Each screening is usually stored as one to four series (reconstructions with different slice thickness or sharpness). (c)~Choosing the thinnest series gives a slice thickness of 2.5\,mm or less for 94\% of screenings.}\label{fig:nlststructure}
+\end{figure}
+
+\section{Radiologist Annotations}\label{sec:annotations}
+The NLST records say \emph{in which lobe} a cancer was found and \emph{on which image}, but not exactly where on that image. Precise locations come from annotations published with the Sybil model \cite{sybil}. For every participant diagnosed with lung cancer within one year of a CT screening, two thoracic radiologists drew a two-dimensional box around the cancer on every image on which it is visible. They were guided by the trial's records of the series, image number and anatomical location of the biopsy-confirmed cancer. They also boxed the same site on the participant's \emph{earlier} screenings, even where it did not yet look malignant; these are the \emph{precursors}. In total there are 9{,}280 boxes on 970 series of 581 participants.
+
+The boxes were drawn \emph{in hindsight}: the radiologists knew which participants developed cancer and where. This makes them precise, but it also means they exist only for cancers.
+
+For benign nodules there are only the trial's own records: the slice number, the lobe and the diameter, but no position within the slice. \Cref{sec:stage1} explains how we locate them.

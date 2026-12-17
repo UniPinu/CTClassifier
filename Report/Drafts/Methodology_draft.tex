@@ -1,0 +1,447 @@
+\chapter{Methodology} \label{ch:method_ch}
+
+This chapter describes the methodology underlying the proposed approach, from its overall design to its implementation. It begins by presenting the general pipeline and the key design decisions that guide the model development. This is followed by a description of the preprocessing and patch extraction procedures, explaining how the CT scans are transformed into suitable inputs for the model. The chapter then details the Stage~1 network and its training, how a lesion is followed back through earlier screenings, and the Stage~2 tracker. Finally, \cref{sec:protocol} describes how the main experiments of \cref{ch:eval} are run.
+
+\section{Pipeline Structure}\label{sec:pipeline}
+The proposed method is designed to investigate whether incorporating information from previous CT screenings can improve the discrimination of cancer-associated sites from presumed benign nodules, compared with analysing a single screening. The location of the lesion is given. The proposed approach consists of two stages, which are presented in \cref{fig:twostage}. Stage~1 learns what a malignant lesion looks like in \emph{one} scan, where it uses a three-dimensional convolutional neural network (CNN) to analyse a lesion-centred region of a CT scan and produce a cancer score. Stage~2 extends this approach by following the same lesion across previous screenings, extracting a feature representation from each scan using the trained Stage 1 network, and processing the resulting sequence using a Gated Recurrent Unit (GRU).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.95\linewidth}{!}{\input{figs2/tikz/twostage}}
+\caption{The two-stage method. Stage~1 scores a cube around a lesion in one scan. Stage~2 walks back to find the same lesion in earlier screenings, embeds each year's cube with Stage~1's frozen encoder, and reads the sequence with a GRU. The tracker is compared with Stage~1 on the same lesions.}\label{fig:twostage}
+\end{figure}
+
+Formally, let a participant have CT volumes $V_t$ at screenings $t\in\{0,1,2\}$, resampled to 1\,mm voxels. Time is always written as a subscript. For a lesion with centre $\mathbf{c}_t$ in screening $t$, let $x_t=\mathrm{crop}_{64}(V_t,\mathbf{c}_t)\in\mathbb{R}^{64\times64\times64}$ be the 64\,mm cube around it. The method consists of three functions, two of which are learned from data.
+\begin{align}
+\text{Stage 1:}\quad & f_\theta(x) = \sigma\big(w^\top e_\theta(x) + b\big), \qquad e_\theta:\mathbb{R}^{64^3}\to\mathbb{R}^{128}, \label{eq:stage1}\\
+\text{walk-back:}\quad & \mathbf{c}_{t-1} = \tau\big(\mathbf{c}_{t};\,V_{t},V_{t-1}\big), \label{eq:walk}\\
+\text{Stage 2:}\quad & g_\phi\big(e_\theta(x_{t-k+1}),\dots,e_\theta(x_{t})\big)\in(0,1). \label{eq:stage2}
+\end{align}
+\Cref{eq:stage1} refers to Stage~1 and answers ``Does this cube contain cancer?''.
+The input patch $x$ is processed by the encoder $e_{\theta}$, a 3D CNN that extracts spatial features and transforms the input into a 128-dimensional feature representation. This representation is passed through a fully connected classification layer, where $w$ denotes the learnable weights and $b$ the bias. The sigmoid activation function, $\sigma$, maps the resulting output to a cancer score between zero and one.
+
+The walk-back function $\tau$, \cref{eq:walk}, identifies the position of the same lesion in the previous screening by taking the current lesion centre $\mathbf{c}_{t}$ and the corresponding CT volumes $V_{t}$ and $V_{t-1}$ as input, returning the estimated lesion centre $\mathbf{c}_{t-1}$.
+
+\Cref{eq:stage2} refers to Stage~2 and answers ``Given how this spot changed over the last $k$ screenings, how cancer-like is it?''. The encoder $e_\theta$ is shared: it is trained in Stage~1 and reused, frozen, in Stage~2. The feature representations extracted by the encoder $e_\theta$ from each screening are arranged chronologically and passed to the GRU-based temporal model $g_\phi$, parameterised by $\phi$, which can learn temporal relationships and patterns of change in the lesion.
+
+\section{Design Choices} \label{sec:rationale}
+The following constraints shape our design decisions:
+\begin{enumerate}[label=\textbf{C\arabic*},leftmargin=2.4em]
+  \item \textbf{Own model.} The networks are designed and trained by the group, from scratch. Published predictions or pre-trained weights of other models are not used.
+  \item \textbf{Few positives.} Only about 580 participants with cancer have precise lesion locations (\cref{sec:annotations}).
+  \item \textbf{Hardware.} One consumer GPU per run (\cref{sec:hardware}), and at most 50\,GB of disk for a data set whose images total 11.1\,TB.
+  \item \textbf{Verifiable.} Every step must be checkable on its own, and the code must be reviewable by bachelor students.
+  \item \textbf{Longitudinal.} The design must extend naturally from one screening to several.
+\end{enumerate}
+
+\Cref{tab:alternatives} scores five candidates against the constraints.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Candidate pipelines scored against the constraints (\yes{} meets, \partly{} partly, \no{} fails).}\label{tab:alternatives}
+\begin{tabularx}{\linewidth}{@{}Xccccc@{}}
+\toprule
+Pipeline & \makecell{C1\\[-2pt]\scriptsize own model} & \makecell{C2\\[-2pt]\scriptsize few labels} & \makecell{C3\\[-2pt]\scriptsize hardware} & \makecell{C4\\[-2pt]\scriptsize verifiable} & \makecell{C5\\[-2pt]\scriptsize longitudinal} \\
+\midrule
+A\; risk scores of the published single-scan model over time & \no & \yes & \yes & \partly & \yes \\
+B\; published model as frozen encoder + own temporal head & \partly & \yes & \yes & \partly & \yes \\
+C\; whole-scan 3D CNN trained from scratch & \yes & \no & \no & \partly & \yes \\
+D\; 2D CNN on single slices & \yes & \partly & \yes & \yes & \partly \\
+\rowcolor{boxbg} E\; \textbf{3D CNN on lesion patches + tracker (chosen)} & \yes & \yes & \yes & \yes & \yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Options A and B reuse the published model of Mikhael et al.\ and so violate C1, the requirement that the model be the group's own. Option C reads whole scans, which is what large models do, but cannot be trained from scratch on about 580 positives on one GPU. Option D is cheap but discards the third dimension. Five arguments decide for option~E.
+
+\paragraph{Why patches} A 10\,mm nodule fills about 0.001\% of a chest CT volume, but 0.2\% of a 64\,mm cube centred on it, roughly 170 times more, as illustrated in \cref{fig:why}a. A network trained on whole scans must first discover \emph{where} to look before it can learn \emph{what} cancer looks like, and with few positives it may never manage the first part. With patches, the ``where'' comes from the annotations and all the data is spent on the ``what''. Patches also solve C3: a cube takes 0.75\,MB, while a scan takes hundreds.
+
+\paragraph{Why a small network} The backbone of the published single-scan model has 33.4 million weights and was pre-trained on video~\cite{r3d}. The network used here has 0.29 million, about 115 times fewer, as illustrated in \cref{fig:why}b. With hundreds of positives and no pre-training (C1, C2), every extra weight is another way to memorise the training set.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figs2/why_patches.pdf}
+\caption{The two arguments for patches and a small network. (a)~Cropping to a 64\,mm cube makes a 10\,mm nodule about 170 times more prominent in the input. (b)~The Stage~1 network has about 115 times fewer weights than the R3D-18 backbone of the published single-scan model.}\label{fig:why}
+\end{figure}
+
+\paragraph{Why two stages} Stage~1 can learn from every annotated lesion at every time point. Stage~2 then works on 128-number vectors instead of $64^3$-voxel volumes, so the tracker needs only about 62{,}000 weights and trains in minutes. Each stage can also be verified on its own (C4). Above all, Stage~2 sees each scan through exactly the same frozen encoder as Stage~1, so the image representation is held fixed. The two still differ in more than the history: Stage~2 also has a new, larger final part, trained only on cancer sites against benign nodules. The clean test of the history for RQ3 is therefore the same GRU with and without it (rows 5 and 4 of \cref{tab:eval-stage2}).
+
+\paragraph{Why 3D} Malignancy shows in three-dimensional shape: spiculation and irregular growth occur in all directions. Following a lesion between years is also a 3D alignment problem. A 2D model would discard the axis along which nodules are most often mis-measured.
+
+\paragraph{Why a GRU} For a sequence of at most three embeddings, several temporal models are possible. A plain concatenation of the embeddings fed to a small network would need a separate model for each sequence length. A transformer is designed for long sequences and large data. An LSTM would work but has more weights than a GRU and no clear benefit for two or three steps (\cref{sec:gru}). The simplest possible use of history, a logistic regression on the newest Stage~1 score and its change since the oldest screening, is kept as a baseline: if the GRU cannot beat it, its complexity is not justified.
+
+
+\section{Implementation}
+The implementation is split into four steps, as illustrated in \cref{fig:pipeline}. The code is handed in with this report, in the folder \texttt{pipeline\_core}. Each step is one or more short Python scripts that read the files written by the previous step and write plain CSV and NumPy files. Every step can therefore be inspected and re-run on its own. The two steps that take hours, 2 and 4a, are also resumable: they record what they have finished and continue from there after an interruption. All paths and settings (cube size, epochs, learning rates, disk budget, random seed and so on) live in one file, \texttt{config.py}. \Cref{app:functions} lists the scripts of each step and their main functions.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs2/pre_pipeline.pdf}
+\caption{Pipeline overview. Steps 1--3 form Stage~1 (blue); step 4 forms Stage~2 (green), which reuses Stage~1's encoder unchanged (frozen). Below each step: the files it writes.}\label{fig:pipeline}
+\end{figure}
+
+\Cref{fig:funnel} shows how the data shrink from the public archive to what each stage uses. The following sections explain each arrow.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{\input{figs2/tikz/funnel}}
+\caption{From 11.1\,TB of public data to the data each stage uses. Counts as produced by the steps on NLST.}\label{fig:funnel}
+\end{figure}
+
+\subsection{Hardware and Software}\label{sec:hardware}
+We used two machines, with one GPU per run. Aalborg University lent us a workstation with an NVIDIA RTX 4080 SUPER graphics card and an Intel Core Ultra 7 265KF processor, which the group used through remote access. Some of the training runs were made on a personal workstation with an NVIDIA RTX 4090, an Intel Core i7-13700K and 32\,GB of RAM.
+
+The code is written in Python. The networks use PyTorch~\cite{pytorch}. NumPy~\cite{numpy}, SciPy~\cite{scipy} and scikit-image~\cite{skimage} handle the volumes, and scikit-image also does the template matching. pandas~\cite{pandas} handles the tables, and scikit-learn~\cite{sklearn} makes the data split, fits the logistic regression and computes the AUC. The scans are downloaded with idc-index~\cite{idcindex} and read with pydicom~\cite{pydicom}, and the figures are made with Matplotlib~\cite{matplotlib}.
+
+The folder also contains a small web page, \texttt{viewer}. It runs step~4a on one participant and shows on the scans, one step at a time, how the lesion is found again in the earlier screenings.
+
+
+%%%%%%%%%%%%%%%%%
+\section{Step 1: Cohort and Data Split} \label{sec:cohort-design}
+\subsection{Who is in the Study}
+A participant can only be used if the position of a lesion is known, because the models are told where to look. This defines the two groups:
+\begin{itemize}
+  \item \textbf{Cases} are participants with at least one radiologist box, \cref{sec:annotations}, that is, participants diagnosed with lung cancer within a year of a screening.
+  \item \textbf{Controls} must satisfy four conditions: never diagnosed with lung cancer in the trial; known to be free of lung cancer at least one year after their last screening; at least one recorded non-calcified nodule of 4\,mm or more with a valid slice number and diameter; and at least two usable screenings.
+\end{itemize}
+Controls are plentiful, but they are sampled at three per case rather than all included. The precision of every result depends mainly on the number of cancers, not of controls, and every extra control costs disk space and download time (C3).
+
+\subsection{Labels at Three Levels}\label{sec:labels}
+As shown in \cref{tab:labels}, all labels come from the trial's follow-up, not from how a lesion looks. The cancer label includes precursors on purpose: a precursor is the site where a confirmed cancer developed, even if it did not yet look malignant at that screening. Whether the history helps to recognise such a site early is exactly what the longitudinal model is meant to test.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Labels at three levels.}\label{tab:labels}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Level & Label & Definition \\
+\midrule
+Participant & Case & Has at least one radiologist box, i.e.\ was diagnosed with lung cancer \\
+ & Control & As defined above \\
+\midrule
+Patch (Stage 1) & \kind{Cancer} (1) & Centred on a radiologist box: the cancer or its precursor \\
+ & \kind{Benign} nodule (0) & Centred on a recorded nodule of a control \\
+ & \kind{Random} lung (0) & A point in the lungs at least 30\,mm from every known lesion \\
+\midrule
+Track (Stage 2) & 1 & The tracked site is where a confirmed cancer developed \\
+ & 0 & The tracked site is a benign nodule of a control \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\Cref{fig:windows} shows the timeline of one lesion. The \emph{anchor} is the newest screening on which a lesion's position is known: for a cancer, the newest screening with a radiologist box, usually the last before diagnosis; for a benign nodule, the newest screening on which it was recorded and found. Screenings after the anchor are never used, so no scan taken after the diagnosis enters the models.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figs2/pre_windows.pdf}
+\caption{Timeline of one lesion and the windows used by Stage~2. A cancer grows over the three screenings and is diagnosed afterwards. Each window is a run of exactly $k$ consecutive screenings of the same lesion. Stage~2 reads all cubes in the window; the single-scan model (Stage~1) is scored on the newest one (``Stage~1 cube''). In the one-year-early window the anchor screening is withheld.}\label{fig:windows}
+\end{figure}
+
+\subsection{Splitting the Participants}
+The participants are split once into a training (70\%), a validation (15\%) and a test (15\%) set. The split is made \emph{by participant}: all scans, patches and tracks of one participant belong to the same set. Patches of one participant share anatomy, scanner and often the same lesion across years, so if they appeared in two sets a model could recognise the participant instead of the disease. The split is stratified, so every set has the same share of cases. It is fixed with a random seed and reused by every later step. The training set fits weights, and the validation set chooses epochs and settings. The test set is for the final evaluation, which was run once, after every choice was fixed. Earlier versions of the pipeline, since replaced, had also been scored on the test set, but none of those runs was used to choose the final models.
+
+Step~1 (\texttt{build\_cohort.py}) downloads only metadata. It builds the cohort of \cref{sec:cohort-design} directly from the trial's variables (\cref{lst:controls}) and chooses one series per screening. Scout images, series with fewer than 50 slices and compressed series are dropped, and the thinnest remaining series is kept, with ties broken by the larger number of slices. For screenings with radiologist boxes, the annotated series is used instead, because the boxes are pixel positions in that series. Missing values in the trial's tables are stored as codes such as \texttt{.N}; converting the columns to numbers turns them into missing values, so a missing diagnosis date can never be mistaken for a real one.
+
+Of the 581 annotated participants, 580 entered the cohort as cases\footnote{The only annotated series of the remaining participant has 38 slices, below the minimum of 50.}, and 1{,}740 controls were sampled, three per case. The split (\cref{lst:split}) is made with scikit-learn, stratified by label and seeded, and the script asserts that no participant appears in two sets and no screening has two series. \Cref{tab:cohort} gives the result.
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Cohort, split by participant and stratified by label, and the patches extracted in step~2.}\label{tab:cohort}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Participants} & \multicolumn{4}{c}{Patches} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+Set & Cases & Controls & \kind{Cancer} & \kind{Benign} & \kind{Random} & Total \\
+\midrule
+Training (70\%) & 406 & 1{,}218 & 704 & 3{,}674 & 3{,}184 & 7{,}562 \\
+Validation (15\%) & 87 & 261 & 180 & 765 & 678 & 1{,}623 \\
+Test (15\%) & 87 & 261 & 141 & 757 & 666 & 1{,}564 \\
+\midrule
+Total & 580 & 1{,}740 & 1{,}025 & 5{,}196 & 4{,}528 & 10{,}749 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One case contributes several cancer patches, because both the newest lesion and its precursors are boxed. This is why all confidence intervals in \cref{ch:eval} resample participants rather than patches.
+
+\section{Step 2: One Scan at a Time}
+The cohort's screenings take about 250\,MB per participant, roughly 0.6\,TB in total and twelve times the disk budget. Step~2 (\texttt{extract\_patches.py}) therefore never keeps more than one scan on disk, as illustrated in \cref{fig:streaming}. Before each download it checks that the patches so far plus the next scan stay within 50\,GB. After reading a scan into memory, it deletes the DICOM files at once. The implementation is seen in \cref{lst:budget}. Cancers are processed first, so that a partial run already contains all positives.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figs2/pre_streaming.pdf}
+\caption{Patch extraction streams one scan at a time. Only one DICOM series is ever on disk; what stays is a handful of 0.75\,MB cubes per scan.}\label{fig:streaming}
+\end{figure}
+
+\paragraph{Reading and resampling} Slices are sorted by their position along the body axis and converted to Hounsfield units with the rescale slope and intercept stored in each file. Series with an unusual orientation are refused rather than silently flipped. The volume is resampled to 1\,mm voxels with SciPy. The lung mask keeps voxels below $-400$\,HU, removes the air outside the body, keeps connected components larger than 200\,ml and fills holes slice by slice.
+
+\paragraph{Centres} For a box on slice $k$, stored as fractions $(x,y,w,h)$ of the $N_\text{rows}\times N_\text{cols}$ image with $(x,y)$ the top-left corner, the centre in millimetres is
+\begin{equation}
+\mathbf{c} = \Big(k\,\Delta_z,\;\; \big(y + \tfrac{h}{2}\big) N_\text{rows}\Delta_y,\;\; \big(x + \tfrac{w}{2}\big) N_\text{cols}\Delta_x\Big),
+\end{equation}
+where $\Delta_z,\Delta_y,\Delta_x$ are the slice and pixel spacings. A box joins a lesion if it lies at most three slices after the lesion's last box and less than 15\,mm away in the plane. Boxes are matched to slices by their unique image identifiers, never by file names. The benign search is shown in \cref{lst:findnodule}. The opening removes every structure thinner than a ball whose radius is about a quarter of the recorded diameter: vessels vanish and nodules survive. Because the recorded slice number may refer to a different series than the one downloaded, the search covers a slab rather than a single slice and requires a matching size.
+
+
+
+\paragraph{Result} Step~2 processed all 4{,}605 cohort scans that contain a boxed lesion or a recorded nodule (3{,}239 training, 688 validation and 678 test scans), at about 990 scans per hour, and wrote 10{,}749 patches of $72^3$ voxels stored as 16-bit values (8.0\,GB; \cref{tab:cohort}). The search found a blob for 5{,}196 of the 6{,}074 recorded benign nodules, which is 86\%. The 878 misses were logged: 798 records with no blob of the right size near the recorded slice, and 80 slice numbers that did not exist in the chosen series. Separately, 77 scans could not be read: in 61 no lungs were found, 10 produced an empty volume and 6 had an unusual orientation. One validation case has no cancer patch because no lungs were found in its only boxed scan.
+
+\paragraph{A bug found by checking} When one file of a series failed to download, the download library only logged the error and the series was read with a gap. Every slice above the gap then sat one slice too low. The reader now refuses a series whose gaps between slices exceed 1.5 times the median gap, and step~4a downloads such a series once more. The bug was found when an anchor cube of step~4a differed from the step~2 patch of the same lesion. Step~2 ran before the fix, so a few Stage~1 patches may come from such scans; the affected cubes are listed by the step~4 check.
+
+\section{Step 3: Training Stage 1} \label{sec:stage1}
+\subsection{From Scan to Patch}
+Every scan is converted to Hounsfield units and resampled to $1\times1\times1$\,mm voxels, so that 64 voxels mean 64\,mm on every scanner and a lesion has the same size in voxels wherever it was scanned. A rough lung mask marks the air-filled lung inside the body. Three kinds of centre are then produced, one per patch label in \cref{tab:labels}:
+\begin{itemize}
+  \item \textbf{Cancer.} The radiologist boxes are converted to millimetres. Boxes on consecutive slices are grouped into one lesion, and the lesion centre is the mean of its box centres.
+  \item \textbf{Benign nodule.} Controls have no boxes, only the slice number, lobe and diameter recorded by the trial radiologist. A search finds the nodule from these three numbers. This is illustrated in \cref{fig:blob}. It takes a slab of $\pm15$\,mm around the recorded slice, keeps solid voxels, $>-400$\,HU, in or next to the lung named by the lobe, and removes vessels with a morphological \emph{opening}, which erases thin structures and keeps round ones. Among the remaining blobs between 0.5 and 2 times the recorded diameter, it picks the one that best matches that size and lies closest to the recorded slice.
+  \item \textbf{Random lung.} One random point inside the lungs per scan, at least 30\,mm from every known lesion. These easy negatives teach the network that ordinary lung is not cancer.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs2/blob_finder.pdf}
+\caption{Finding a benign nodule from a slice number, a lobe and a size (synthetic scan with a 10\,mm nodule in the right lung). (2)~The lobe restricts the search to the patient's right lung (image left). (3)~Solid voxels include vessels and the lung wall. (4)~After opening, the 10\,mm blob (orange) is the best size match.}\label{fig:blob}
+\end{figure}
+
+Each centre yields a 72\,mm cube, of which the network sees 64\,mm on each side. The extra 8\,mm let training cut the window at a slightly different place each time. \Cref{fig:patches} shows real patches of each kind from NLST.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs2/nlst_patches.pdf}
+\caption{Patches of the three kinds from NLST (middle axial slice; the red cross marks the centre; the number above each tile is the size of the radiologists' box for a cancer, and the diameter recorded by the trial for a benign nodule). Frame colours mark the kind and are used consistently in this report.}\label{fig:patches}
+\end{figure}
+
+\subsection{The Network}
+The Stage~1 network, called \emph{PatchCNN}, is a stack of four identical blocks, each \emph{3D convolution $\rightarrow$ batch normalisation $\rightarrow$ ReLU $\rightarrow$ max pooling}, followed by global average pooling, dropout and one linear output as shown in \cref{fig:patchcnn,tab:layers}. Each block halves the spatial size and doubles the number of channels. After four blocks, one unit has a receptive field of 46\,mm, enough to see a nodule and its surroundings. The 128 numbers after global average pooling are the embedding $e_\theta(x)$ that Stage~2 reuses.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs2/pre_patchcnn.pdf}
+\caption{The Stage~1 network (PatchCNN). Each block halves the spatial size and doubles the number of channels, trading ``where'' for ``what''. The 128-number embedding (green) is what Stage~2 reuses.}\label{fig:patchcnn}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{PatchCNN layer by layer. The receptive field is the size of the input region that one output value depends on.}\label{tab:layers}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Layer & Output shape & Receptive field & Weights \\
+\midrule
+Input (HU clipped to $[-1000,400]$, scaled to $[0,1]$) & $1\times64^3$ & 1\,mm & -- \\
+Block 1 & $16\times32^3$ & 4\,mm & 464 \\
+Block 2 & $32\times16^3$ & 10\,mm & 13{,}888 \\
+Block 3 & $64\times8^3$ & 22\,mm & 55{,}424 \\
+Block 4 & $128\times4^3$ & 46\,mm & 221{,}440 \\
+Global average pooling (\textbf{embedding}) & $128$ & whole patch & -- \\
+Dropout 0.3 + linear & $1$ & whole patch & 129 \\
+\midrule
+\textbf{Total} & & & \textbf{291{,}345} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every choice follows an established default rather than an invention: stacked $3\times3\times3$ kernels~\cite{vgg}, channels doubling as resolution halves, batch normalisation~\cite{batchnorm}, global average pooling instead of flattening~\cite{nin}, dropout before the output~\cite{dropout}, and one logit because the question is binary. The ReLU (\cref{eq:relu}) in every block makes the network non-linear. The sigmoid (\cref{eq:sigmoid}) maps the logit into $(0,1)$; because of the class weight introduced below, the result is a score for ranking lesions, not a probability.
+
+\subsection{Training}
+The network is trained with the weighted binary cross-entropy of \cref{eq:wbce}, $w=N_-/N_+$, and the Adam optimiser~\cite{adam}. With only hundreds of cancers, augmentation is the main defence against overfitting. Every time a patch is drawn, the 64\,mm window is shifted randomly by up to $\pm4$\,mm inside the stored 72\,mm cube, flipped along each axis with probability $\tfrac12$, and rotated by a multiple of $90^\circ$ in the axial plane. The random shift has a second purpose. Cancer centres come from precise boxes, while benign centres come from the search. Without shifts the network could learn ``perfectly centred blob = cancer'', a shortcut~\cite{shortcut}. After every epoch the network is scored on the validation set, and the weights with the best validation AUC are kept.
+
+Because of the class weight, the output is not a calibrated probability. It is called a \emph{cancer score} and is used only to rank lesions, which is what the AUC measures.
+
+The network and its data loading are in \texttt{cnn.py}, the training is in \texttt{train\_cnn.py}, and \texttt{evaluate\_cnn.py} scores the final model. The patches are served by a PyTorch \texttt{Dataset} that clips the Hounsfield units to the lung window $[-1000,400]$, scales them to $[0,1]$ and, for training only, applies the augmentation of \cref{sec:stage1} (\cref{lst:aug}). Validation and test patches use the centre crop. One training step is the familiar four lines (\cref{lst:step}).
+
+
+\Cref{tab:hyper1} lists the settings of the final run; the complete list is in \cref{app:hyper}. The final run trained for 120 epochs on 7{,}562 patches, cut from 3{,}184 training scans, in about 41 minutes. Before any real training, an \emph{overfit check} trains on ten cancer and ten non-cancer patches without augmentation: a correct network must be able to memorise them, so the training loss must fall below 0.1, or there is a bug in the labels, the data loading or the model. Every training run overwrites the best weights, so the chosen final model is copied to \texttt{cnn\_final.pt}. This frozen copy is the one used everywhere afterwards.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Settings of the final Stage~1 run.}\label{tab:hyper1}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value \\
+\midrule
+loss & weighted BCE, $w = N_-/N_+ = 6{,}858/704 \approx 9.7$ \\
+optimiser & Adam, learning rate $10^{-3}$, batch size 32 \\
+epochs & 120; keep the epoch with the best validation AUC \\
+augmentation & shift $\pm4$\,mm, flips ($p=0.5$ per axis), axial $90^\circ$ rotations \\
+regularisation & dropout 0.3 before the output \\
+random seed & 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Step 4: Tracks, Embeddings and the Tracker}
+\subsection{Finding the Lesion in Earlier Screenings}\label{sec:walkback}
+
+To investigate how a lesion develops over time, we must establish its spatial correspondence across CT scans. Differences in participant positioning and lung inflation mean that identical coordinates may represent different anatomical regions across screenings. We therefore implement the walk-back function $\tau$ introduced in \cref{eq:walk}
+through three steps: global alignment, local alignment and positional correction, as illustrated in \cref{fig:walkback}.
+
+\paragraph{Global alignment.}
+We first estimate the displacement of the lungs between two consecutive
+screenings. Given a binary lung mask $M_t$, the centre of mass of the
+lungs is calculated as
+\begin{equation}
+    \boldsymbol{\mu}_t = \frac{\sum_{\mathbf{q}} \mathbf{q}\,M_t(\mathbf{q})}{\sum_{\mathbf{q}} M_t(\mathbf{q})},
+\end{equation}
+where $\mathbf{q}=(z,y,x)$ denotes a voxel coordinate. Assuming that the lesion
+approximately follows the displacement of the lungs, its initial
+estimated position in the preceding screening is
+\begin{equation}
+    \hat{\mathbf{c}}_{t-1} = \mathbf{c}_t + (\boldsymbol{\mu}_{t-1}-\boldsymbol{\mu}_t).
+\end{equation}
+
+\paragraph{Local alignment.}
+To account for local anatomical movement, we refine the estimated
+position using template matching (\cref{sec:ncc}). A template $A$, a 48\,mm cube, is
+extracted around $\mathbf{c}_t$ in the newer CT scan. The template includes the
+lesion and surrounding anatomical structures, such as blood vessels
+and airways, which may remain recognisable even as the lesion changes.
+
+We search within $\pm20$\,mm of $\hat{\mathbf{c}}_{t-1}$ along each spatial axis
+using normalised cross-correlation (NCC)~\cite{lewis}, with both scans clipped to $[-1000,400]$\,HU. For each candidate region
+$R$, the similarity is calculated as
+\begin{equation}
+    \operatorname{NCC}(A,R) =
+    \frac{\sum_i (A_i-\bar{A})(R_i-\bar{R})}
+    {\sqrt{\sum_i(A_i-\bar{A})^2 \sum_i(R_i-\bar{R})^2}},
+\end{equation}
+where $A_i$ and $R_i$ denote corresponding voxel intensities, and
+$\bar{A}$ and $\bar{R}$ denote their respective means.
+
+NCC measures the similarity between spatial intensity patterns on a
+scale from $-1$ to $1$, where $1$ indicates perfect positive correlation.
+The refined position is obtained by selecting the displacement that
+maximises this similarity:
+\begin{equation}
+    \tilde{\mathbf{c}}_{t-1} = \hat{\mathbf{c}}_{t-1} +
+    \underset{\boldsymbol{\delta} \in \{-20,\ldots,20\}^3}{\arg\max}
+    \operatorname{NCC}(A,R_{\boldsymbol{\delta}}).
+\end{equation}
+Since all scans are resampled to an isotropic spacing of 1\,mm, this
+corresponds to evaluating $41^3 = 68{,}921$ candidate positions.
+
+\paragraph{Positional correction.}
+To reduce accumulated alignment errors, we identify the nearest known
+lesion centre $\mathbf{c}^*$ in the preceding screening, if available. If its
+Euclidean distance from the estimated position is within 15\,mm, we
+snap the estimated position to the known centre:
+\begin{equation}
+    \mathbf{c}_{t-1} =
+    \begin{cases}
+        \mathbf{c}^*, & \text{if } \mathbf{c}^* \text{ exists and }
+        \|\tilde{\mathbf{c}}_{t-1}-\mathbf{c}^*\|_2 \leq 15\,\text{mm},\\
+        \tilde{\mathbf{c}}_{t-1}, & \text{otherwise}.
+    \end{cases}
+\end{equation}
+The distance is recorded before snapping. \Cref{sec:eval-tracking} uses it
+to measure how accurately the lesion is found again (RQ2).
+
+\paragraph{Constructing the track.}
+Starting from the anchor, the walk-back function is applied recursively
+to each preceding available screening. For a lesion anchored at $T_2$,
+this yields
+\begin{equation}
+    \mathbf{c}_1 = \tau(\mathbf{c}_2;V_2,V_1), \qquad
+    \mathbf{c}_0 = \tau(\mathbf{c}_1;V_1,V_0).
+\end{equation}
+A 72\,mm cube is extracted around each resulting position and
+arranged chronologically to form a track. By matching the surrounding
+anatomy, the procedure can also estimate the location at which a lesion
+subsequently develops, even when the lesion is not yet visible.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs2/pre_walkback.pdf}
+\caption{Walking back from the anchor. Each earlier screening is matched from the next newer one. The match is made first and a radiologist box (blue) is only snapped to afterwards, so the distance before snapping measures the tracking error.}\label{fig:walkback}
+\end{figure}
+
+\subsection{Frozen Embeddings}\label{sec:frozen}
+Every cube of a track is described by the Stage~1 encoder $e_\theta$, which is \emph{frozen}: it is loaded from the final Stage~1 model and never trained again. Freezing has four reasons:
+\begin{enumerate}
+  \item \textbf{A fair comparison.} Stage~1 and the tracker see every scan through the same encoder, so the image representation is held fixed. The history itself is tested by the same GRU with and without it (rows 5 and 4 of \cref{tab:eval-stage2}).
+  \item \textbf{Data.} A few hundred cancer tracks cannot retrain 291{,}345 weights without overfitting or forgetting what Stage~1 learned.
+  \item \textbf{Stable coordinates.} The same function embeds every year, so a difference between two embeddings reflects a change in the lesion, not in the encoder.
+  \item \textbf{Speed.} The tracker trains on vectors in minutes.
+\end{enumerate}
+The cost is that the encoder learned ``is it cancer \emph{now}'', not ``will it become cancer''. For training, each cube is embedded in eight augmented versions (shifted, flipped, rotated as in Stage~1), so that the tracker also sees varied inputs. For validation and testing only the centred cube is used.
+
+\subsection{The Tracker}
+The tracker is a GRU with a memory of 64 numbers that reads one screening at a time, oldest first. At each step it receives the year's embedding \emph{and} its change since the previous year, with the change set to zero for the first year. Its final memory is turned into one score, as seen in \cref{fig:tracker}:
+\begin{equation}
+u_t = \big[\,e_\theta(x_{t}),\; e_\theta(x_{t}) - e_\theta(x_{t-1})\,\big],\qquad h_t = \mathrm{GRU}\big(h_{t-1},\, u_t\big),\qquad \hat{r} = \sigma\big(v^\top h_n + d\big).
+\label{eq:tracker}
+\end{equation}
+Here $u_t$ is the input to the GRU, $h_n$ the memory after the newest screening $n$ in the window, and $v$ and $d$ the weights and bias of the output layer. The change term adds no new information, since the GRU could compute it from its memory. It is a hint: with a few hundred cancers, the network should not have to learn subtraction by itself. With dropout 0.2 on the input, a GRU from 256 inputs to 64 memory units and a linear output, the tracker has 61{,}889 weights. Without the change input (the \emph{plain} variant, used as an ablation) it has 37{,}313.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.40\linewidth}
+\includegraphics[width=\linewidth]{figs/tracking.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}
+\centering
+\resizebox{\linewidth}{!}{\input{figs2/tikz/tracker}}
+\end{minipage}
+\caption{The tracker. Left: illustrative Stage~1 scores of a growing nodule (A) and a stable one (B); they start out similar, and only the trend separates them. Right: the same frozen encoder embeds the lesion at each screening; the GRU reads each year's embedding together with its change since the previous year.}\label{fig:tracker}
+\end{figure}
+
+\subsection{Windows and Baselines}\label{sec:windows}
+A track is cut into \emph{windows} of exactly $k$ consecutive screenings ending at the anchor (\cref{fig:windows}). The length is fixed on purpose. Cases and controls have different numbers of usable screenings, so with variable lengths a model could learn ``longer sequence $\Rightarrow$ control'' instead of anything about the lesion. In the \emph{one-year-early} setting the window ends one screening before the anchor, which asks whether history helps before the lesion has reached its most visible state.
+
+Every tracker is compared, on exactly the same windows, with two baselines:
+\begin{itemize}
+  \item \textbf{Stage~1}: the score of the newest cube in the window alone, i.e.\ the method without history;
+  \item \textbf{score trend}: a logistic regression on two numbers, the newest Stage~1 score and its change since the oldest screening in the window, i.e.\ the simplest possible use of history.
+\end{itemize}
+The models that separate the effect of the history from other effects are described in \cref{sec:protocol}.
+
+\subsection{Step 4a: Building Tracks}
+Step~4a (\texttt{backtrack.py}) needs participants with at least two screenings up to their newest known lesion: 1{,}702 participants of the cohort (310 cases and 1{,}392 controls). It loads every screening up to the anchor with step~2's own reading functions, so all coordinates are in the same 1\,mm space, and keeps at most two scans of a participant in memory. For each known lesion, newest first, it walks back one screening at a time with the core of \cref{lst:walk}. A screening that cannot be read is skipped and the track is matched across it. Known lesions that no newer track has claimed start a track of their own. Each point is cropped exactly like a step~2 patch. Six participants are processed in parallel, which took about four to five hours for the whole cohort.
+
+1{,}699 participants (308 cases and 1{,}391 controls) yielded at least one track. 72 screenings could not be used: 35 had missing slices, in 32 no lungs were found and 5 had an unusual orientation. \Cref{tab:tracks} gives the 4{,}706 tracks, built from 10{,}143 cubes (7.6\,GB). Together with the patches, the whole project kept 15.6\,GB on disk, well within the 50\,GB budget.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Tracks by number of screenings and by set. A one-screening track is a lesion whose newest known position is the participant's first usable screening; it has nothing to walk back to.}\label{tab:tracks}
+\begin{tabular}{@{}lrrrrcrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Screenings per track} && \multicolumn{3}{c}{Set} \\
+\cmidrule{2-5}\cmidrule{7-9}
+& 1 & 2 & 3 & total && train & val & test \\
+\midrule
+\kind{cancer} site & 33 & 187 & 160 & 380 && 270 & 59 & 51 \\
+\kind{benign} nodule & 1{,}068 & 1{,}586 & 1{,}672 & 4{,}326 && 3{,}048 & 646 & 632 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Step 4b and 4c: Embeddings and the Tracker}
+Step~4b (\texttt{embed.py}) loads the final Stage~1 model, \texttt{cnn\_final.pt}, switches it to evaluation mode, and runs it without gradients, so the encoder never changes. For every cube it stores the embedding of the centre crop, eight embeddings of augmented versions, and the Stage~1 score, which is the baseline. The data code is reused from Stage~1, so the cubes are prepared identically.
+
+Step~4c cuts the tracks into windows, trains the tracker (\cref{lst:tracker}) and evaluates it against the baselines. The tracker is defined in \texttt{gru.py}, and the final results come from \texttt{ablation.py}. Each epoch, every screening of every training window is represented by a random one of its eight augmented embeddings. The settings are given in \cref{tab:hyperall}: weighted BCE, Adam with learning rate $10^{-3}$ and weight decay $10^{-4}$, and batch size 64.
+
+Each tracker is trained for a fixed 50 epochs, and the weights after the last epoch are used. This is done five times with different random seeds (42--46). The five scores of each window are averaged, as logits, and the AUC is computed from the average. No epoch or seed is picked on the data that is then reported.
+
+A first version of Stage~2, which is what \texttt{gru.py} runs on its own, was instead trained once, for 300 epochs, and kept the epoch with the best validation AUC. Picking the best epoch on the same data that is reported makes a model look better than it is, so this version is only reported for reference, in \cref{tab:s2}. Repeated runs of Stage~2 can differ slightly in the third decimal. Repeating the five-seed runs moved their AUCs by at most 0.005.
+
+\section{Evaluation Protocol}\label{sec:protocol}
+This section describes how the main experiments in \cref{ch:eval} are run. All results are AUCs with a 95\% bootstrap interval over participants (2{,}000 resamples), and two models are always compared on the same resamples. \Cref{sec:auc} explains both. Choices are made on the validation split. The final models are then scored once on the test split, with the caveat given in \cref{sec:cohort-design}.
+
+\paragraph{One change at a time (Stage~2)} The tracker differs from Stage~1 in more than the history. To find out what each difference is worth, six models are scored on the same windows. Models 2--6 are trained on the same training windows, with the settings of step~4c (50 epochs, five seeds, averaged scores). The numbers match the rows of \cref{tab:eval-stage2}.
+\begin{enumerate}
+  \item \textbf{Stage~1}: the score of the newest cube, without further training.
+  \item \textbf{New final layer}: one linear layer on the newest embedding (129 weights), trained on cancer sites against benign nodules.
+  \item \textbf{Bigger network}: a multilayer perceptron (MLP) with one hidden layer on the newest embedding. The hidden layer has 476 units, which gives 61{,}881 weights, about as many as the GRU.
+  \item \textbf{GRU without history}: the tracker, fed the newest cube twice. In training, each copy is drawn separately from the eight augmented versions.
+  \item \textbf{GRU with history}: the tracker, fed both screenings.
+  \item \textbf{MLP with history}: an MLP that reads the embeddings of both screenings side by side (240 hidden units, 61{,}921 weights).
+\end{enumerate}
+The difference between models 5 and 4 measures the history alone.
+
+\paragraph{Cross-validation} The training and validation participants are split into five folds, stratified by label. For each fold, the remaining participants are divided into two halves. One Stage~1 encoder is trained from scratch on each half, for 120 epochs, keeping the last epoch. Each encoder therefore sees 40\% of the participants. The Stage~2 models are trained on the half that their encoder has not seen. The held-out fold is scored by both, and the two scores are averaged. The scores of the five folds are then pooled into one AUC. The test split is not used.
+
+\paragraph{Size} To test whether Stage~1 only measures size, every lesion is measured in the same way. The voxels above $-400$\,HU in the 64\,mm cube are kept, thin vessels are removed with a 1\,mm opening, and the connected piece at the centre, or the nearest one within 6\,mm of it, is measured as the diameter of a sphere with the same volume. A piece that touches the edge of the cube is first split with a watershed. Lesions that still touch the edge cannot be measured and are left out of this comparison. This leaves 673 of 945 lesions on validation and 609 of 898 on test.
+
+\paragraph{Other checks} \Cref{ch:eval} also reports a number of smaller checks. Each is described where its result is given.
+
+\paragraph{Code} The code handed in with this report covers the four steps, the main results of Stage~1 (\cref{tab:eval-stage1}) and the comparisons of Stage~2 on validation and test (\cref{tab:s2,tab:eval-stage2}). The cross-validation, the Grad-CAM heat maps, the other checks and the comparison with Sybil were run with separate scripts, which are not included.

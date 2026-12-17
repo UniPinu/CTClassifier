@@ -1,0 +1,30 @@
+\begin{tikzpicture}[>=Stealth, font=\small]
+  \newcommand{\scanpanel}[5]{% x, dx (anatomy shift), lesion radius, label, vessel angle
+    \begin{scope}[shift={(#1,0)}]
+      \fill[ink!88, rounded corners=3pt] (-1.6,-1.3) rectangle (1.6,1.3);
+      \begin{scope}[shift={(#2,0)}]
+        \fill[ink2!45] (-0.72,0.0) ellipse (0.58 and 0.98);
+        \fill[ink2!45] (0.72,0.0) ellipse (0.58 and 0.98);
+        \draw[white!70!gray, line width=0.5pt] (0.45,-0.55) .. controls (0.6,-0.1) .. (#5);
+        \draw[white!70!gray, line width=0.5pt] (-0.5,-0.6) .. controls (-0.7,0.0) .. (-0.6,0.55);
+        \fill[white!85!gray] (0.80,0.30) circle (#3);
+      \end{scope}
+      \node[font=\sffamily\bfseries, text=ink] at (0,1.62) {#4};
+    \end{scope}}
+  \scanpanel{0}{-0.12}{0.05}{year 1}{0.95,0.5}
+  \scanpanel{4.3}{0.0}{0.09}{year 2}{0.9,0.6}
+  \scanpanel{8.6}{0.14}{0.16}{year 3 (newest)}{1.0,0.55}
+  % SP1
+  \draw[cancer, line width=0.9pt] (8.6+0.14+0.80-0.33,0.30-0.33) rectangle ++(0.66,0.66);
+  \node[draw=cancer, fill=boxbg, rounded corners=2pt, font=\scriptsize, align=center, text width=3.0cm] (sp1) at (8.6,-2.25) {\textbf{SP1}\enspace Is this lesion malignant? (one scan)};
+  \draw[->, cancer, line width=0.7pt] (sp1.north) -- (8.6+0.94,0.0);
+  % SP2
+  \draw[->, line width=1pt, color=random!75!black] (7.0,0.30) to[bend right=18] (5.2,0.30);
+  \draw[->, line width=1pt, color=random!75!black] (2.7,0.30) to[bend right=18] (0.9,0.30);
+  \node[draw=random!80!black, fill=random!8, rounded corners=2pt, font=\scriptsize, align=center, text width=3.4cm] (sp2) at (4.3,-2.25) {\textbf{SP2}\enspace Find the same lesion in the earlier scans (correspondence)};
+  \node[font=\scriptsize, text=random!60!black, align=center] at (2.15,-0.75) {same\\ spot?};
+  \node[font=\scriptsize, text=random!60!black, align=center] at (6.45,-0.75) {same\\ spot?};
+  % SP3
+  \node[draw=benign!80!black, fill=benign!8, rounded corners=2pt, font=\scriptsize, align=center, text width=3.2cm] (sp3) at (0,-2.25) {\textbf{SP3}\enspace Real growth, or a different scanner, breath or position?};
+  \draw[decorate, decoration={brace, amplitude=5pt, mirror}, ink2] (-1.6,-1.45) -- (10.2,-1.45);
+\end{tikzpicture}

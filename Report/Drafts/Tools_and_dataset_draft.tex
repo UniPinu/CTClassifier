@@ -1,0 +1,303 @@
+\chapter{Evaluation} \label{ch:eval}
+This chapter evaluates the two stages on the task of this project: telling cancer-associated sites from presumed benign nodules when the location of the lesion is given. It first explains the measures we use, the AUC and Grad-CAM. It then answers the research questions in order: how well Stage~1 does on a single screening (RQ1), how accurately a lesion is found again in earlier screenings (RQ2), and whether its history improves the score (RQ3). Finally, it checks whether the numbers can be trusted and compares the models with Sybil. \Cref{sec:protocol} describes how the main experiments are run.
+
+\section{Area Under the Curve}
+\label{sec:auc}
+Both stages output a continuous cancer logit score rather than a binary classification (cancer/benign) decision. Since class weighting can shift the resulting scores, they should be interpreted as ranking measures, where higher values indicate a greater likelihood of a lesion being cancerous, rather than as calibrated probabilities. To evaluate the model's ability to assign higher scores to cancerous lesions than to benign nodules, we use the area under the receiver operating characteristic curve (AUC)~\cite{hanley,fawcett2006}. Theoretically, the AUC represents the probability that, when randomly selecting one cancer site and one benign nodule, the cancer site receives the higher score (\cref{fig:aucc}):
+
+\begin{equation} \mathrm{AUC} = P(\mathrm{score}_{\mathrm{cancer}} > \mathrm{score}_{\mathrm{benign}}) \end{equation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figs2/roc_demo.pdf}
+\caption{Measuring a classifier (synthetic scores). (a) A threshold splits the scores of two overlapping
+classes. (b) The ROC curve traces all thresholds; its area is the AUC, and the dot marks the operating
+point at 90\% sensitivity. (c) Recomputing the AUC on 2,000 resamples gives its 95\% confidence interval
+(dashed).}\label{fig:aucc}
+\end{figure}
+
+
+An AUC of $0.5$ corresponds to random guessing and ranking (equivalent to a coin flip), whereas an AUC of $1.0$ represents perfect discrimination. Its complement, $1-\mathrm{AUC}$, gives the proportion of cancer--benign pairs that are ranked in the wrong order. For example, across the 36 cancer sites and 225 benign nodules in the three-screening and one-year-early validation windows, a total of
+
+\begin{equation} 36 \cdot 225 = 8{,}100 \end{equation}
+
+cancer--benign pairs can be evaluated. A Stage 1 AUC of $0.924$ in the one-year-early window corresponds to approximately
+
+\begin{equation} (1-0.924) \cdot 8{,}100 \approx 616 \end{equation}
+
+incorrectly ranked pairs (7.6\%). This also illustrates why relatively small improvements in AUC can represent substantial reductions in ranking errors at the upper end of the scale. For instance, an increase from $0.94$ to $0.96$ reduces the number of incorrectly ranked pairs by approximately one-third.
+
+We rely on the AUC as our primary evaluation metric because it requires no classification threshold, is invariant to changes in cancer prevalence across subsets, and is unaffected by order-preserving score transformations. However, a high AUC only measures ranking performance; it does not reveal the basis on which the model assigns high scores to individual lesions.
+
+In particular, strong performance may arise from shortcut learning, whereby the model relies on false or unrelated image features, such as the chest wall or lung boundaries, rather than features of the nodule itself. To investigate whether the model's predictions are grounded in the lesion rather than such potentially confounding visual cues, we employ Gradient-weighted Class Activation Mapping (Grad-CAM) to visualise the image regions that contribute most strongly to its predictions.
+
+
+\section{Grad-CAM}\label{sec:gradcam}
+Gradient-weighted Class Activation Mapping (Grad-CAM)~\cite{gradcam} is a visualisation technique used to identify the regions of an input image that contribute most strongly to a convolutional neural network's prediction. It operates by weighting the feature maps of the final convolutional layer according to their sensitivity (gradients) with respect to the model's output. Positive contributions are subsequently retained through a ReLU activation, producing a spatial heat map that highlights the regions most influential to the prediction. In the resulting visualisations, warmer colours (e.g., red and orange) indicate regions with a stronger positive contribution to the model's prediction, whereas cooler colours or unhighlighted regions (e.g., dark blue) indicate comparatively little or no contribution.
+
+We summarise a heat map with a \emph{centre score}: the share of the heat that lies in the central 24\,mm cube around the lesion. If the heat were spread evenly over the 64\,mm cube, the centre score would be $(24/64)^3\approx0.05$. The results are given in \cref{sec:eval-stage1}.
+
+\section{Intervals and Splits}\label{sec:eval-splits}
+
+\paragraph{How sure are we?} In the one-year-early setting of Stage~2, validation has only 36 cancer sites. Each counts for about 1/36 of the AUC, so two or three lesions ranked differently can move the AUC by about 0.02. To show how much a number could move by chance, we use the \emph{bootstrap}~\cite{efron}: we draw the participants of the validation set again, at random and with replacement, 2,000 times, and recompute the AUC each time. The middle 95\% of these results is the range we report in brackets, for example 0.945 [0.920, 0.967]. When two models are compared, both are scored on the same redrawn sets, and we report the range of their difference. If that range includes zero, we cannot tell the two models apart.
+
+\paragraph{Validation, test and fixed training.} All choices were made on the validation split. The final models were scored once on the test split, at the very end, after every choice was fixed. Earlier versions of the pipeline, since replaced, had also been scored on the test split, but none of those runs was used to choose the final models. In the first version of Stage~2 we kept the epoch with the best validation AUC out of 300. Picking the best of 300 attempts on the same data that is then reported makes a model look better than it is. Every Stage~2 model in the final protocol is therefore trained for a fixed 50 epochs, five times from different random starts, and the five scores of each lesion are averaged before the AUC is computed. The first version is reported for reference in \cref{tab:s2}.
+
+\section{Stage 1: One Lesion, One Screening}\label{sec:eval-stage1}
+
+As described earlier, Stage~1 is a compact 3D convolutional neural network (PatchCNN) with 291,345 trainable parameters. It scores a 64\,mm cube centred on a lesion, cut from a stored 72\,mm cube with voxels of 1\,mm. The final model was trained for 120 epochs on 7,562 patches from 3,184 training scans (the 4,605 scans processed in step~2 cover all three splits): 704 cancer patches and 6,858 non-cancer patches, with a cancer class weight of about 9.7 to offset the imbalance. The validation split has 1,623 patches: 180 cancer patches from 86 of the 87 cases (in the last one, no lungs were found in the only boxed scan), 765 benign nodules and 678 randomly sampled lung cubes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Stage~1 on the validation and test splits. AUC with the 95\% participant-bootstrap range in brackets. ``Left alone'' is the specificity at the given sensitivity. The last three rows test whether Stage~1 only measures size. The two rows on size use only the lesions that can be measured (\cref{sec:protocol}).}
+  \label{tab:eval-stage1}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    & Validation & Test \\
+    \midrule
+    Cancer site vs benign nodule (AUC) & 0.945 [0.920, 0.967] & 0.964 [0.948, 0.977] \\
+    Cancer site vs random lung (AUC) & 0.981 [0.967, 0.993] & -- \\
+    All patches, including random lung (AUC) & 0.962 [0.943, 0.979] & 0.978 [0.967, 0.987] \\
+    Benign nodules left alone at 90\% sensitivity & 85\% & 91\% \\
+    Benign nodules left alone at 95\% sensitivity & 77\% & 85\% \\
+    Random lung cubes left alone at 90\% sensitivity & 97\% & -- \\
+    All non-cancer patches left alone at 90\% sensitivity & 91\% & -- \\
+    \midrule
+    Size alone, same measure for every lesion (AUC) & 0.566 & 0.779 \\
+    Stage~1 on the same lesions (AUC) & 0.947 & 0.952 \\
+    Stage~1 vs benign nodules of 8~mm or more (AUC) & 0.795 [0.715, 0.869] & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:eval-stage1} gives the results. On the test split, Stage~1 ranks a cancer site above a benign nodule with an AUC of 0.964, and at 90\% sensitivity it correctly leaves 91\% of the benign nodules alone. The validation numbers are slightly lower: an AUC of 0.945, with 85\% of benign nodules left alone and about 15\% wrongly flagged. Telling a cancer from a random piece of lung is easier (0.981 on validation, with 97\% of random cubes left alone), and over all patches together the AUC is 0.962 on validation and 0.978 on test.
+
+The validation numbers carry one caveat. The Stage~1 model is the epoch with the best validation AUC (epoch 99 of 120). It reaches 0.962 over all patches, against an average of 0.952 over the last ten epochs, so picking the best epoch adds about 0.01 and somewhat overstates how the model typically performs.
+
+\paragraph{Earlier and fainter lesions are harder.} On validation, against benign nodules, cancers at their newest screening reach 0.966 [0.945, 0.983], while precursors (the same cancer sites on earlier screenings) reach 0.918 [0.867, 0.958]. Solid cancers reach 0.967 [0.948, 0.982] and subsolid cancers 0.918 [0.867, 0.961]. Cancer patches taken more than two years before the diagnosis reach 0.874. Precursors tend to score between the benign nodules and the more conspicuous newest cancers.
+
+\paragraph{Is it just measuring size?} The sizes printed in \cref{fig:patches} make cancers look much larger than benign nodules. Those numbers are not comparable, however: for a cancer they are the size of the radiologists' box, for a benign nodule the diameter recorded by the trial. A network could still reach a high AUC simply by learning that big means cancer. We tested this in two ways.
+\begin{enumerate}
+  \item \textbf{Measure every lesion the same way.} We measured the solid part of each lesion directly in the cube. Size alone then reaches only 0.566 on validation and 0.779 on test, while Stage~1 reaches 0.947 and 0.952 on the same lesions. Size helps, but Stage~1 knows much more than size. Size alone is weak partly because precursors are small: their median is 3.8~mm, against 5.6~mm for benign nodules and 10.3~mm for cancers at their newest screening.
+  \item \textbf{Make the test harder.} Most of our benign nodules are small, so they are easy. We therefore took 66 benign nodules of 8~mm or more from 60 NLST participants outside our cohort, and compared them with the validation cancers. Stage~1 drops from 0.945 to 0.795. When each cancer is compared only with benign nodules of the same size ($\pm$2~mm), so that size cannot help, it reaches 0.840 [0.752, 0.916]. Only 24 of the cancers could be matched in this way.
+\end{enumerate}
+Stage~1 is therefore not a size detector, but part of its headline number comes from our benign nodules being small. For large benign nodules, the clinically hard case, it is closer to 0.80--0.84. Large benign nodules were also rare in training: 542 of the 3,674 benign training patches (15\%) have a recorded diameter of 8~mm or more. With more of them, the result might be better.
+
+\paragraph{Where does it look?} We follow the centre score of \cref{sec:gradcam} over the successive training runs, averaged over up to 64 validation cancer patches. It rose from 0.04 in the earliest run (200 scans, 40 epochs) to 0.77 in the final model (trained after all 4,605 scans had been processed, for 120 epochs), in step with the AUC. As \cref{fig:gradcam} shows, the early runs put much of the heat on the chest wall and the lung boundary, even for lesions that got a fairly high score; as training improves, the heat moves onto the lesion itself. The final model puts most of the heat on the centre both for cancers it finds and for its false alarms: in both groups about four fifths of the heat lies in the central 24~mm. For the cancers it misses, the median is only 0.37.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/gradcam_matrix3.pdf}
+\caption{\textbf{Where Stage 1 looks: the same three validation cancers in five training runs.}
+Grad-CAM heat on the middle axial slice; the lesion is at the centre of every cube. The number above
+each tile is that run's score. The number of scans is the number processed at the time, over all three splits. Early models put the heat on the chest wall; from 2{,}130 scans and
+especially with 80--120 epochs, it moves onto the lesion.}
+\label{fig:gradcam}
+\end{figure}
+
+We also tried \emph{occlusion}: part of the input is covered, and we see how much the score changes. Replacing a sphere 16~mm across at the centre of every cube with the density of aerated lung lowers the AUC from 0.945 to 0.771. The model therefore depends on the lesion, but not only on it: 0.771 is still well above chance. The rest comes from the surroundings, including the parts of large tumours that reach outside the covered sphere.
+
+\paragraph{The mistakes.} At 90\% sensitivity, Stage~1 misses 18 of the 180 validation cancer patches, mostly precursors where nothing is visible yet and lesions against the chest wall. Its worst false alarms are mostly clearly visible solid nodules of around 9.5~mm, the kind that also made the size test harder.
+
+\paragraph{Earlier screenings are harder.} The drop is clearest when we follow the same validation lesions back in time. For cancer versus benign tracked cubes, Stage~1's AUC falls from 0.972 [0.944, 0.993] at the anchor (the newest known screening) to 0.934 [0.894, 0.971] one screening earlier and 0.861 [0.773, 0.929] two screenings earlier (\cref{fig:preHeadroom}). Put as the share of wrongly ordered cancer--benign pairs, $1-\mathrm{AUC}$, the error grows from 2.8\% to 6.6\% and 13.9\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figs2/pre_headroom.pdf}
+\caption{\textbf{Earlier scans are harder.}
+(a) Stage 1 on cancer vs. benign cubes of the same validation
+lesions, at the newest known screening (the anchor) and one and two screenings before it. (b) The same
+as the share of wrongly ordered cancer--benign pairs, $1-\mathrm{AUC}$.}
+\label{fig:preHeadroom}
+\end{figure}
+
+\paragraph{Motivation for Stage~2.} A single scan is only a snapshot, and at an earlier stage a lesion may still be small or subtle. Radiologists deal with this by comparing the current scan with earlier ones to see how a lesion changes over time, and Stage~2 applies the same idea. The numbers above also show where history could help most. At the anchor, 2.8\% wrongly ordered pairs leave little room for improvement; one screening earlier the error is already 6.6\%, and two screenings earlier it is 13.9\%.
+
+\section{Tracking: Can the Lesion Be Found Again? (RQ2)}\label{sec:eval-tracking}
+Stage~2 depends on finding the same lesion in the earlier screenings. The anatomy match is made first and only then snapped to a known lesion (\cref{sec:walkback}), so the distance before snapping measures how accurate the match is. Tracking has no trained parts, so we use all participants, not only the validation split. Each step starts from the position in the next newer screening, which may itself have been snapped.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Distance from the anatomy match, before snapping, to the nearest known lesion in the same earlier screening. Known lesions are radiologists' boxes for cancers and nodules located from the trial's records for benign ones. The benign rows are not a fair measure of accuracy (see text). IQR: interquartile range.}
+  \label{tab:tracking}
+  \footnotesize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lrcccccc@{}}
+    \toprule
+    & Points & Participants & Median & IQR & \multicolumn{3}{c}{Share within} \\
+    \cmidrule(l){6-8}
+    & & & (mm) & (mm) & 5\,mm & 10\,mm & 15\,mm \\
+    \midrule
+    \kind{cancer} sites, all & 418 & 261 & 4.9 & 3.0--8.7 & 52\% & 78\% & 85\% \\
+    \quad one screening back & 293 & 255 & 4.7 & 2.8--8.7 & 53\% & 80\% & 87\% \\
+    \quad two screenings back & 125 & 112 & 5.0 & 3.0--9.5 & 50\% & 76\% & 81\% \\
+    \midrule
+    \kind{benign} nodules, all & 3{,}546 & 1{,}025 & 51.9 & 24.5--89.0 & 10\% & 14\% & 18\% \\
+    \quad one screening back & 2{,}369 & 926 & 51.0 & 23.7--87.5 & 10\% & 14\% & 18\% \\
+    \quad two screenings back & 1{,}177 & 665 & 54.6 & 26.7--91.4 & 10\% & 14\% & 17\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Cancer sites are found again} For cancers, the match lands a median of 4.9\,mm from the centre of a radiologist's box, and 85\% of the matches are within 15\,mm (\cref{tab:tracking}). Two screenings back it is only slightly worse than one. The remaining 15\% are real misses for a 64\,mm cube, some of them large: the worst match is 150\,mm away.
+
+\paragraph{Benign nodules cannot be judged this way} For benign nodules the median distance is 52\,mm. This does not show that the match fails. There is no box to compare with, only the nodules that the search of step~2 located for that year. These are often other nodules than the one we follow, or the followed nodule was not recorded that year. The similarity of the anatomy is the same for both classes (median NCC 0.90), but we have no direct measurement of the tracking accuracy for benign nodules.
+
+\paragraph{Snapping} Of the 5{,}437 earlier cubes, 983 were snapped to a known lesion: 356 of the 507 cancer cubes (70\%) and 627 of the 4{,}930 benign cubes (13\%). The other 4{,}454 keep the anatomy match alone. \Cref{sec:eval-trust} tests whether this difference helps the models. \Cref{fig:tracker-examples} shows examples.
+
+\paragraph{Is the NCC a warning sign?} Only a weak one. Over all earlier cubes the NCC has a median of 0.90 and an interquartile range of 0.81--0.94. For cancers, a lower NCC goes with a slightly larger distance (Spearman correlation $-0.13$): below 0.7, 80\% of the matches are within 15\,mm, against 89\% at 0.9 or more. A clearer sign is a best match on the edge of the search region. This happened for 3.4\% of the cubes. In the 12 cancer cases where it did, the median distance was 25\,mm.
+
+\paragraph{Failures} 72 screenings in 69 participants could not be read, and 109 tracks (10 cancer, 99 benign) were matched across the gap this left. The position after the first step, the shift by the centre of mass, was not logged. We can therefore not say how much the NCC step improves on it.
+
+In answer to RQ2, a cancer site can usually be found again automatically, with a typical error of about 5\,mm. For benign nodules we cannot give a number.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figs/tracker.png}
+  \caption{Cancer sites followed back from the anchor ($T_2$), one row per lesion. Each tile is the middle axial slice of the cube, and the red cross is the tracked centre. ``Known'' means the anatomy match was snapped to a radiologist's box within 15\,mm; ``aligned'' means the anatomy match alone. The number after each label is the normalised cross-correlation (NCC) of the match. In the first and third rows, the cancer site is not yet visible at $T_0$.}
+  \label{fig:tracker-examples}
+\end{figure}
+
+\section{Stage 2: Does the History Help?}\label{sec:eval-stage2}
+
+Stage~1 scores a lesion at a single screening. Stage~2 asks whether a lesion's history across earlier screenings improves the ranking. The lesion is found in the earlier screenings as described in \cref{sec:walkback}. A gated recurrent unit (GRU) with 61,889 trainable parameters reads the sequence of frozen 128-dimensional Stage~1 embeddings, with and without the change in embedding between consecutive screenings as an extra input. We score it on fixed windows of consecutive screenings and compare it, on identical windows, with two baselines: Stage~1 on the newest screening of the window, and a simple trend of the Stage~1 scores. All differences come with paired 95\% participant-bootstrap ranges over 2,000 resamples. The three-screening and one-year-early settings use the same 261 validation tracks (36 cancer sites from 26 participants, and 225 benign nodules): the first sees each lesion at $T_0$, $T_1$ and $T_2$, the second only at $T_0$ and $T_1$.
+
+\paragraph{The first version.} \Cref{tab:s2} gives the first version of Stage~2, in which each tracker was the epoch with the best validation AUC out of 300. It covers five settings: a single-screening sanity check, two and three screenings ending at the anchor, three screenings without the embedding-change input, and two screenings one year early.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{First version of Stage~2 (each tracker the best of 300 epochs) against the baselines on identical validation windows.
+$\Delta$ = tracker $-$ Stage 1, with paired 95\% interval.
+``Ahead'' counts the training epochs in which the tracker's validation AUC
+exceeded Stage 1's.}
+\label{tab:s2}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Setting
+& \shortstack{Windows\\(cancers)}
+& Stage 1
+& Trend
+& Tracker
+& \shortstack{$\Delta$ AUC\\{[95\% CI]}}
+& \shortstack{Spec. at 90\%\\S1 $\to$ tracker}
+& Ahead \\
+\midrule
+1 screening (sanity) & 705 (59) & 0.972 & 0.972 & 0.974 & $+0.002\ [-0.000, +0.005]$ & $0.93 \to 0.93$ & 4/300 \\
+2 screenings & 545 (54) & 0.976 & 0.976 & 0.978 & $+0.002\ [-0.006, +0.011]$ & $0.95 \to 0.92$ & 1/300 \\
+3 screenings & 261 (36) & 0.971 & 0.970 & 0.976 & $+0.005\ [-0.009, +0.019]$ & $0.94 \to 0.94$ & 154/300 \\
+3, no change input & 261 (36) & 0.971 & 0.970 & 0.977 & $+0.006\ [-0.003, +0.020]$ & $0.94 \to 0.95$ & 273/300 \\
+\rowcolor[HTML]{EEF5FC}
+\textbf{2, one year early} & 261 (36) & 0.924 & 0.924 & \textbf{0.945} & $\mathbf{+0.021\ [-0.007, +0.055]}$ & $\mathbf{0.63 \to 0.76}$ & \textbf{296/300} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+With a single screening the tracker has no history, and as expected it matches Stage~1 (+0.002 [$-$0.000, +0.005]), coming out ahead in only 4 of 300 epochs. With two or three screenings ending at the anchor, the gain is at most +0.006, and every range includes zero. For two screenings this holds whether the lesion is anchored at $T_1$ (0.988 against 0.989 for Stage~1, 247 windows with 18 cancers) or at $T_2$ (0.972 against 0.970, 298 windows with 36 cancers). This is consistent with Stage~1's already strong anchor performance (AUC 0.97--0.98), which leaves only 0.02--0.03 for even a perfect tracker (\cref{fig:delta}). The score trend stays within 0.001 of Stage~1 in every setting, so changes in the scalar score add little. Removing the embedding-change input from the three-screening tracker even gives a slightly larger gain (+0.006 against +0.005) and puts it ahead of Stage~1 in more epochs (273 against 154 of 300), so modelling the change explicitly does not help.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/delta.pdf}
+\caption{\textbf{Where history pays off.} (a)~Tracker minus Stage 1 per setting. (b)~The gain against the room Stage 1 leaves ($1-\mathrm{AUC}$); the grey diagonal is the most a perfect tracker could gain.}\label{fig:delta}
+\end{figure}
+
+\Cref{fig:delta} shows the gains next to the room Stage~1 leaves: how much history can add depends strongly on how good the single-scan model already is. Only one year early, with $T_0$--$T_1$ windows of lesions anchored at $T_2$, was there clear room, and there the tracker improved the AUC from 0.924 to 0.945. That 0.945 was the best of 300 epochs, however; a typical epoch scored 0.936. Moreover, the tracker differs from Stage~1 in four ways at once. It trains a new final layer on cancer sites and benign nodules only, whereas Stage~1's was also trained on random lung. It has far more weights (about 62,000 against 129). It is a GRU. And it sees the earlier screening. Only the last answers our research question.
+
+\paragraph{Changing one thing at a time.} When four things change at once, the result does not show which of them mattered. We therefore change them one at a time. This is called an \emph{ablation}, and \cref{tab:eval-stage2} shows it for Stage~2. The models are described in \cref{sec:protocol}. Every model is trained on exactly the same windows and in the same way; only the marked ingredient changes. The key comparison is between the GRU that is fed the newest cube twice, so it gets no history, and the same GRU fed both screenings.
+
+\paragraph{More cancers through cross-validation.} With 36 cancer sites on validation and 21 on test, small differences are hidden by chance. To test on more cancers without touching the test split, we also used five-fold \emph{cross-validation}. The training and validation participants are split into five groups; the models are trained on four groups and scored on the fifth, and this is repeated until every group has been scored once. Every participant is then scored by models that never saw them, which gives 139 cancers instead of 36. Each Stage~1 in this run was trained on less data (40\%), so all its numbers are lower; what matters is the comparison within the column.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Stage~2, one year early: one change at a time. AUC on validation, five-fold cross-validation and test (windows and cancer sites in brackets). Every Stage~2 model is trained for 50 epochs and averaged over five runs. The five scores are averaged before the AUC is computed. The last two rows give the difference, with its 95\% bootstrap range underneath.}
+  \label{tab:eval-stage2}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    & Validation & Cross-validation & Test \\
+    & 261 (36) & 1,540 (139) & 292 (21) \\
+    \midrule
+    1.\ Stage~1, newest cube & 0.924 & 0.868 & 0.878 \\
+    2.\ New final layer, newest cube & 0.937 & 0.881 & 0.888 \\
+    3.\ Bigger network (MLP), newest cube & 0.937 & 0.885 & 0.886 \\
+    4.\ GRU, newest cube twice (no history) & 0.938 & 0.883 & 0.879 \\
+    5.\ GRU, both screenings (the tracker) & 0.941 & 0.881 & 0.888 \\
+    6.\ MLP, both screenings side by side & 0.941 & 0.877 & 0.891 \\
+    \midrule
+    History: 5 $-$ 4 & \vci{+0.002}{[$-$0.014, +0.021]} & \vci{$-$0.002}{[$-$0.012, +0.007]} & \vci{+0.009}{[$-$0.041, +0.056]} \\[0.2em]
+    Tracker vs Stage~1: 5 $-$ 1 & \vci{+0.017}{[$-$0.011, +0.051]} & \vci{+0.014}{[$-$0.005, +0.033]} & \vci{+0.011}{[$-$0.081, +0.113]} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{The history adds nothing we can measure.} On all three sets, the GRU with history is within 0.01 of the same GRU without it, and the range always includes zero. Cross-validation, with the most cancers, narrows this down: one year early, the range ends at +0.007. Closer to the anchor the picture is the same. With two or three screenings ending at the anchor, the history changes the AUC by at most 0.005 on both validation and test.
+
+\paragraph{Most of the gain comes from a new final layer.} Re-training only the final layer on the newest cube already gives most of the tracker's improvement over Stage~1 (+0.013 on validation and in cross-validation, +0.010 on test). A plausible reason is that Stage~1's final layer was tuned for a mix that includes random lung, while Stage~2 only has to separate cancer sites from benign nodules. Even this gain is not certain: in every column the range of the tracker's difference from Stage~1 includes zero. The tracker of the first version (\cref{tab:s2}) is a different model from row~5: one run, with the epoch chosen on validation. Scored on test, it gains +0.021 over Stage~1 (0.898 against 0.878), the same as on validation, but with only 21 cancers that range runs from $-$0.064 to +0.113.
+
+\paragraph{A GRU is not needed.} An MLP that simply sees both screenings side by side does as well as the GRU (row~6). In \cref{sec:rationale} we chose a GRU partly because a concatenation would need one model per sequence length. That remains a practical reason, but for two or three screenings the GRU does not rank better.
+
+\paragraph{The tracker mostly reads the newest screening.} The tracker does react to its input: if the two screenings are swapped at test time, its validation AUC falls from 0.941 to 0.850, because the newest cube is no longer where it expects it. But the correct history is no better than no history at all. The same holds when we change the size of the GRU (16, 32 or 128 memory units), remove the change input, train for 300 epochs, or flip 10\% of the training labels. It also holds when we train two new encoders, each on half of the training participants, and train the tracker only on the half its encoder has not seen.
+
+\paragraph{Why might the history not help?} We can only suggest reasons. One year early there are about 100 cancer tracks to learn from, which is very little for learning how a lesion changes. The frozen encoder was trained to recognise cancer \emph{now} (\cref{sec:frozen}), so its embeddings may describe slow changes poorly. And growth may already be visible in the newest screening.
+
+\section{Can We Trust the Numbers?}\label{sec:eval-trust}
+
+A model can score well for the wrong reason, for example when information about the answer sneaks into its input. This is called \emph{leakage}. We checked the most likely ways.
+
+\paragraph{The snapping hint.} When tracking a lesion back, we snap to a known lesion within 15~mm (\cref{sec:walkback}). As \cref{sec:eval-tracking} shows, this happens for 70\% of the earlier cancer cubes but only 13\% of the benign ones. For cancers, these known lesions are boxes drawn by radiologists who already knew the diagnosis. Whether a cube was snapped therefore predicts cancer on its own (AUC 0.850 one year early). To test whether the models use it, we cut the earlier cubes again using only the anatomy match, for every lesion. The AUCs did not drop (Stage~1 0.930, tracker 0.944, against 0.924 and 0.941 before), so the models do not rely on the hint.
+
+\paragraph{Which lesions are followed.} The bigger limitation is that we only follow lesions we know about at $T_2$. We tried to find the same cancers one year early using only the nodules recorded at $T_1$, as a radiologist would have to. That worked for only 6 of 26 participants. Our one-year-early results therefore answer ``given the lesion that later became cancer, does its history help?'', not ``could this cancer have been flagged a year earlier?''.
+
+\paragraph{Scanners.} Cancer and control participants could have been scanned differently, and a model could learn to recognise the scan instead of the lesion. Stage~1's score on random lung cubes, which contain no lesion, cannot tell a cancer participant's scan from a control's (AUC 0.532, close to a coin flip).
+
+\paragraph{Labels.} A ``benign'' nodule means the participant was never diagnosed with lung cancer during follow-up, so some could be undiagnosed cancers. Keeping only controls who stayed cancer-free for at least four years after their last screening leaves Stage~1 at 0.946, so this does not drive our results. Random label errors in the evaluation set would push the AUC towards 0.5, which makes our numbers conservative rather than optimistic. On the cancer side, we know the date of the diagnosis but not when the cancer started. An earlier screening of a cancer site may therefore show tissue that was not yet cancer. We label these precursors as cancer on purpose (\cref{sec:labels}): the label says that a cancer developed at this site, not that it was there on the day of the scan. Only more frequent scans, read by experts, could show when a lesion became malignant.
+
+\paragraph{The test split.} The final models were scored once on the test split, after every choice was fixed. Before that, earlier versions of the pipeline, since replaced, had also been scored on it. None of those runs was used to choose the final models, but the test split was not entirely unseen by us.
+
+\section{Comparison with Sybil}\label{sec:eval-sybil}
+
+So far we have evaluated our models on their own. To put the results in context, we compare them with Sybil, introduced earlier. The two models answer different questions. Our model receives a 64~mm cube centred on a given lesion and outputs a cancer score for that lesion. Sybil receives the whole low-dose CT scan, with no indication of where a lesion might be, and outputs the risk of cancer within one to six years.
+
+\paragraph{Setup.} To compare the models without changing either output, each scan is reduced to a single score. For our model, this is the highest Stage~1 score among the scan's known lesions (for Stage~2, the highest tracker score). For Sybil, it is the predicted one-year risk for the one-year question and the two-year risk for the two-year question. A cancer scan is included only if the diagnosis followed within the respective time window; other scans of cancer participants are excluded. Control participants were never diagnosed and remained cancer-free for at least one year after their last scan (two years for the two-year question). As in the previous sections, performance is measured with the AUC, here with 95\% confidence intervals from 2,000 participant-level bootstrap resamples. The difference between the two models is computed on the same resamples.
+
+Sybil was itself trained on NLST. We therefore use only participants from the test split published with Sybil who are also in our validation or test split: 99 participants, 28 of them with cancer. One caveat remains: our validation split was used to choose the epoch of our Stage~1, so only the row with our test split alone is free of any choice made on the same data.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Our model against Sybil on scans that neither model was trained on: every participant is in our validation or test split and in Sybil's own test split.
+AUC with 95\% patient-bootstrap confidence interval.
+$\Delta$ = ours $-$ Sybil, with paired 95\% interval.
+``Ours'' is Stage 1, except in the last row.}
+\label{tab:sybil}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Comparison
+& \shortstack{Scans\\(cancers)}
+& Ours
+& Sybil
+& \shortstack{$\Delta$ AUC\\{[95\% CI]}} \\
+\midrule
+\rowcolor{boxbg}
+\textbf{Within 1 year, per scan} & 171 (29) & \textbf{0.980}\ci{0.956}{0.996} & \textbf{0.929}\ci{0.861}{0.985} & $\mathbf{+0.051\ [-0.001, +0.113]}$ \\
+Within 2 years, per scan & 177 (35) & 0.970\ci{0.940}{0.990} & 0.898\ci{0.827}{0.961} & $+0.072\ [+0.008, +0.139]$ \\
+Within 1 year, newest scan per participant & 99 (28) & 0.981\ci{0.957}{0.997} & 0.932\ci{0.858}{0.987} & $+0.049\ [-0.001, +0.115]$ \\
+Within 1 year, our test split only & 88 (11) & 0.995\ci{0.980}{1.000} & 0.961\ci{0.898}{1.000} & $+0.034\ [+0.000, +0.091]$ \\
+Stage 2 tracker, 2 screenings & 99 (13) & 0.987\ci{0.963}{1.000} & 0.980\ci{0.951}{0.998} & $+0.006\ [-0.023, +0.037]$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Giving each scan the highest Stage~1 score among its known lesions, our model ranks scans followed by a diagnosis within one year at 0.980, against 0.929 for Sybil, and within two years at 0.970 against 0.898 (\cref{tab:sybil}). Because our model is told where to look, this shows that a small lesion-level network can keep up with a whole-scan model, not that it would find cancers Sybil misses. The comparison favours our model, because Sybil has to find the lesion itself.

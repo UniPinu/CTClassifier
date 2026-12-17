@@ -1,0 +1,27 @@
+% Table 6.7, taken out of the report for now. Not loaded by master.tex.
+% It belongs at the end of the section "Evaluation Protocol" in Methodology_draft.tex.
+% The scripts named here are not in pipeline_core.
+\begin{table}[!htbp]
+\centering\small
+\caption{Experiments in \cref{ch:eval} and the scripts that run them.}\label{tab:protocol}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}X>{\raggedright\arraybackslash}p{4.1cm}@{}}
+\toprule
+Experiment & What is done and what it tests & Script \\
+\midrule
+Ablation & Models 2--6 above: what the history adds & \texttt{step5\_ablation} \\
+Cross-validation & Five folds over training and validation: the same question with more cancers & \texttt{step5\_outer\_cv} \\
+Tracking accuracy & Distance between the match before snapping and the nearest known lesion (RQ2) & \texttt{step4\_sequences}, \texttt{step4\_check} \\
+Size alone & The measured diameter used as the score: is Stage~1 a size detector? & \texttt{step5\_size}, \texttt{step5\_checks} \\
+Large benign nodules & 66 benign nodules with a recorded diameter of 8\,mm or more, from 60 NLST controls outside the cohort, scored by the final Stage~1. In the size-matched version, each cancer is compared only with benign nodules whose measured diameter is within $\pm2$\,mm & \texttt{step5\_extra\_controls}, \texttt{step5\_score\_extra} \\
+Occlusion & A sphere of 8\,mm radius at the centre of every cube is set to $-850$\,HU, the density of aerated lung: how much does the score depend on the lesion? & \texttt{step5\_gpu\_checks}, \texttt{step5\_checks} \\
+Re-cut without snapping & The earlier cubes of the validation tracks are cut again at the anatomy match, for every lesion, and scored by the same models: do the models use the snapping? & \texttt{step5\_val\_tracks}, \texttt{step5\_score\_extra} \\
+One year early from the records & Lesions at $T_1$ are located from that year's nodule records only: could the cancers have been followed without hindsight? & \texttt{step5\_val\_tracks}, \texttt{step5\_score\_extra} \\
+Longer follow-up & Only controls known to be cancer-free for at least four years are kept: do undiagnosed cancers drive the result? & \texttt{step5\_checks} \\
+Scanner & Stage~1's score on random lung cubes, scans of cases against scans of controls: does the model recognise the scan? & \texttt{step5\_gpu\_checks}, \texttt{step5\_checks} \\
+Variants of the tracker & GRU sizes 16, 32 and 128; no change input; 300 epochs; 10\% of the training labels flipped; screenings in reverse order at test time & \texttt{step5\_ablation} \\
+Encoder swap & Two encoders, each trained on half of the training participants; the tracker is trained on the half its encoder has not seen & \texttt{step5\_encoder\_swap} \\
+Sybil & Both models scored on the same scans & \texttt{comparison/compare} \\
+Test run & The final models on the test split & \texttt{step5\_test} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,27 @@
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  pat/.style={draw=ink2, fill=ink!80, minimum size=0.62cm, rounded corners=1pt},
+  enc/.style={draw=cancer, fill=boxbg, minimum width=1.05cm, minimum height=0.55cm, rounded corners=2pt, align=center},
+  vec/.style={draw=random!80!black, fill=random!25, minimum width=0.95cm, minimum height=0.3cm},
+  dif/.style={draw=random!80!black, fill=random!8, minimum width=0.95cm, minimum height=0.3cm},
+  gru/.style={draw=benign!80!black, fill=benign!12, minimum width=1.05cm, minimum height=0.55cm, rounded corners=2pt}]
+  \foreach \t/\r [count=\i from 0] in {T0/0.06,T1/0.1,T2/0.17}{
+    \node[pat] (p\i) at (\i*2.0, 3.0) {};
+    \fill[white!85!gray] (p\i.center) circle (\r);
+    \node[text=ink2] at ($(p\i.north)+(0,0.17)$) {\t};
+    \node[enc] (e\i) at (\i*2.0, 2.05) {$e_\theta$};
+    \node[vec] (v\i) at (\i*2.0-0.25, 1.25) {};
+    \node[dif] (d\i) at (\i*2.0+0.25, 0.85) {};
+    \node[gru] (g\i) at (\i*2.0, 0.0) {GRU};
+    \draw[->, ink2] (p\i) -- (e\i); \draw[->, ink2] (e\i) -- (v\i);
+    \draw[->, ink2] (v\i.south) -- ($(g\i.north)+(-0.25,0)$); \draw[->, ink2] (d\i.south) -- ($(g\i.north)+(0.25,0)$);
+  }
+  \node[text=ink2, font=\tiny] at ($(d0.east)+(0.32,0)$) {$=0$};
+  \draw[->, ink2, line width=0.7pt] (g0) -- node[above]{$h_0$} (g1);
+  \draw[->, ink2, line width=0.7pt] (g1) -- node[above]{$h_1$} (g2);
+  \node[circle, draw=benign!80!black, fill=benign!25, minimum size=0.5cm, inner sep=0] (r) at (5.8,0.0) {};
+  \draw[->, ink2, line width=0.7pt] (g2) -- node[above]{$h_2$} (r);
+  \node[text=ink, align=center] at (5.8,-0.55) {score};
+  \node[text=cancer!80!black, anchor=west] at (4.75,2.05) {shared, frozen};
+  \node[text=random!70!black, anchor=west, align=left] at (4.75,1.25) {$e_t$ (128)};
+  \node[text=random!70!black, anchor=west, align=left] at (4.75,0.85) {$e_t-e_{t-1}$ (128)};
+\end{tikzpicture}

@@ -1,0 +1,92 @@
+ %  A simple AAU report template.
+%  2015-05-08 v. 1.2.0
+%  Copyright 2010-2015 by Jesper Kjær Nielsen <jkn@es.aau.dk>
+%  Modified 2023 by Andreas Højrup
+%
+%  This is free software: you can redistribute it and/or modify
+%  it under the terms of the GNU General Public License as published by
+%  the Free Software Foundation, either version 3 of the License, ors
+%  (at your option) any later version.
+%
+%  This is distributed in the hope that it will be useful,
+%  but WITHOUT ANY WARRANTY; without even the implied warranty of
+%  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%  GNU General Public License for more details.
+%
+%  You can find the GNU General Public License at <http://www.gnu.org/licenses/>.
+%
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\defeq}{\mathrel{\stackrel{\mathrm{def}}{=}}}
+\input{setup/preamble.tex}% package inclusion and set up of the document
+\input{setup/macros.tex}% my new macros
+\usepackage{graphicx} % add this in preamble
+\usepackage{tabularx}
+\usepackage{pdflscape}
+\usepackage{adjustbox}
+\usepackage{subcaption}
+
+\usepackage{float}
+\usepackage{csquotes}
+\usepackage{framed}
+\usepackage{lastpage}
+
+
+\usepackage{amsmath}
+\newcommand{\w}[1]{\mathbin{\texttt{#1}\;}}
+
+
+\usepackage{pdflscape}
+\usepackage{rotating}
+
+\usepackage{booktabs}
+
+\usepackage{titlesec}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+\begin{document}
+
+
+
+%frontmatter
+\pagestyle{empty} %disable headers and footers
+\pagenumbering{roman} %use roman page numbering in the frontmatter
+\input{sections/front_pages/frontpage}
+\input{sections/front_pages/titlepages}
+\cleardoublepage
+\pdfbookmark[0]{Contents}{label:contents}
+\pagestyle{fancy} %enable headers and footers again
+
+\tableofcontents
+\input{sections/front_pages/preface}
+\input{sections/front_pages/abbreviations}
+
+
+\cleardoublepage
+%mainmatter
+\pagenumbering{arabic} %use arabic page numbering in the mainmatter
+
+
+
+%Chapters. Not in the build (older drafts): sections/introduction, sections/draft, Drafts/Stage_1
+\input{Drafts/Intro_draft}
+\input{Drafts/Related_work_draft}
+\input{Drafts/problem statement}
+\input{Drafts/Background}
+\input{Drafts/Dataset}
+\input{Drafts/Methodology_draft}
+\input{Drafts/Tools_and_dataset_draft} % the Evaluation chapter
+\input{sections/conclusion}
+
+
+%Bibliography
+\printbibliography[heading=bibintoc]
+\label{bib:mybiblio}
+
+%Appendix
+\cleardoublepage
+\pagenumbering{alph} % If appendix is more than 27 pages use {roman}
+\appendix
+\crefalias{chapter}{appendix} % so \cref says "Appendix C", not "Chapter C"
+\input{sections/appendix.tex}
+
+
+\end{document}

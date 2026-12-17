@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Stealth, font=\small,
+  st/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.7pt, text width=3.55cm, align=center, minimum height=1.35cm, inner sep=3pt},
+  arr/.style={->, line width=0.8pt, color=ink2}, lab/.style={font=\scriptsize, text=ink2, align=center}]
+  \node[st=ink2] (a) at (0,0) {\textbf{26{,}254}\\ \scriptsize CT participants in IDC\\ \scriptsize 73{,}113 screenings, 11.1\,TB};
+  \node[st=cancer] (b) at (4.6,0) {\textbf{2{,}320} participants\\ \scriptsize 580 cases (radiologist boxes)\\ \scriptsize 1{,}740 controls (3 per case)};
+  \node[st=cancer] (c) at (9.2,0) {\textbf{10{,}749} patches\\ \scriptsize from 4{,}605 scans\\ \scriptsize 1{,}025 cancer, 8.0\,GB};
+  \node[st=benign] (d) at (13.8,0) {\textbf{4{,}706} tracks\\ \scriptsize 1{,}699 participants\\ \scriptsize 10{,}143 cubes, 7.6\,GB};
+  \draw[arr] (a) -- node[above, lab]{step 1} (b);
+  \draw[arr] (b) -- node[above, lab]{step 2} (c);
+  \draw[arr] (c) -- node[above, lab]{step 4a} (d);
+  \node[lab, anchor=north] at (0,-0.85) {public data};
+  \node[lab, anchor=north] at (4.6,-0.85) {cohort, split 70/15/15};
+  \node[lab, anchor=north] at (9.2,-0.85) {Stage 1 data};
+  \node[lab, anchor=north] at (13.8,-0.85) {Stage 2 data};
+\end{tikzpicture}

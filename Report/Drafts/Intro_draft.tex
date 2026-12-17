@@ -1,0 +1,92 @@
+\chapter{Introduction}
+
+Artificial intelligence (AI) has become one of the most influential technologies of the twenty-first century, reshaping how data is collected, analysed, and turned into decisions. By enabling machines to learn from data, recognise patterns, and perform tasks that once required human intelligence, AI has opened new possibilities across science, industry, and society.
+
+Today, AI is applied in many fields, including finance, transportation, manufacturing, agriculture, education, and natural language processing. Among these, healthcare stands out as an area where the potential benefits are especially significant. Within healthcare, medical imaging is one of the most active areas of AI research and deployment. Modalities such as X-ray, computed tomography (CT), magnetic resonance imaging (MRI), ultrasound, and histopathology produce vast amounts of visual data, and interpreting them accurately takes considerable time and expertise. Machine learning methods have shown strong performance in tasks such as image classification, lesion detection, and tumour segmentation. These advances support earlier diagnosis, reduce radiologists' workload, and help improve the consistency of clinical decisions.
+
+The potential of AI in medical imaging is particularly relevant for diseases such as cancer, where early and accurate detection can have a significant impact on patient outcome.
+One of the leading causes of death worldwide is cancer, accounting for nearly 10 million deaths in 2024 \cite{whoCancer}. It is a disease where \textit{``some of the body's cells grow uncontrollably and spread to other parts of the body''} \cite{cancerWhatCancer}.
+Lung cancer is one of the most common and serious types of cancer worldwide, and according to the World Health Organization (WHO), \textit{``Lung cancer is the leading cause of cancer cases and deaths worldwide with an estimated 2.5 million new cases and 1.8 million deaths in 2022''} \cite{whoLungCancer}. This is also illustrated in \cref{fig:cancer-death}.
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/cancergraph.png}
+    \caption{Number of cancer deaths by type of cancer. Regenerated from Statista \cite{statistaInfographicLung}.}
+    \label{fig:cancer-death}
+\end{figure}
+
+The main cause of lung cancer is smoking, which is considered the biggest risk factor. However, smoking is not the only cause. Exposure to secondhand smoke, air pollution, and genetic factors also increase the risk of developing lung cancer \cite{cdcSymptomsLung}. Part of what makes lung cancer so deadly is that it is usually found late. ``Most people with lung cancer do not have symptoms until the cancer is advanced'' \cite{cdcSymptomsLung}.
+
+Therefore, it is important to distinguish between identifying individuals at increased risk of developing lung cancer and assessing whether a specific pulmonary lesion is malignant. While individual risk assessment aims to identify people who may benefit from closer monitoring and screening, lesion-level assessment focuses on determining whether an identified lung abnormality is cancerous or benign. The latter presents a particular challenge, as suspicious pulmonary findings are not necessarily malignant and may be small or difficult to characterise. Consequently, accurately assessing individual pulmonary lesions is essential for supporting early diagnosis and informing appropriate clinical decision-making.
+
+Computed Tomography (CT) is the main imaging modality for examining the lungs, as it provides detailed three-dimensional information that allows pulmonary nodules to be identified and evaluated. For each nodule, the radiologist judges how suspicious it is based on its size, density (solid, part-solid or ground-glass) and shape, since irregular and spiculated margins are warning signs. One of the strongest clues, however, is change over time, because identifying cancer on a single CT scan is not always straightforward. The lungs can contain many different types of abnormalities, and potentially cancerous findings can differ significantly in size, shape, density, and appearance. Assessing the risk of malignancy based on a single CT scan provides only a snapshot of a nodule at a particular point in time. At the same time, benign abnormalities can have similar characteristics, making it difficult to determine whether a particular finding is cancerous based on a single scan~\cite{Gould2013-lm}.
+
+Therefore, radiologists compare each scan with the previous year's scan. For example, a nodule that is new or growing is treated as suspicious, while one that has stayed the same over time is reassuring, although stability does not rule out malignancy.
+
+If a suspicious area is found, a biopsy may be performed. During this procedure, a small tissue sample is taken from the lung and examined under a microscope to determine whether cancer cells are present. Additional laboratory tests can help identify the specific type of lung cancer and guide doctors in choosing the most appropriate treatment.
+
+Using information from multiple CT examinations, however, introduces additional challenges due to the fact that not every difference observed between two or more images of the same patient reflects a meaningful change in the disease. When scans of different time points are compared, the difference can originate from both a pathological change and from variation introduced by the imaging process itself such as \cite{VANTIMMEREN2025103610}:
+\begin{itemize}
+    \item Differences in acquisition and reconstruction settings
+    \item Scanner or software upgrades
+    \item Patient positioning
+    \item Image registration errors
+    \item Image noise  
+    \item Varying imaging intervals
+\end{itemize} 
+In lung CT scans, there are also other factors that can contribute to these variations, such as respiratory motion \cite{doi:10.2214/ajr.177.3.1770501}, which can differ between the different scans and thereby change the appearance of the same anatomical structures. Therefore, differences in scans would not necessarily mean a meaningful change or disease progression or regression.
+
+But even if a change is detected, another question arises: is the lesion observed in scan 2 the same lesion that was observed in scan 1?
+
+This is another challenge in longitudinal analysis, where in order to evaluate the development of lesions, it is important to establish a correspondence between lesions observed at different time points and determine whether the different changes represent the same lesion. This process is called \textbf{lesion matching} or \textbf{lesion tracking}.  This process is important when the development of a lesion is used as information for cancer prediction. A lesion may grow, shrink, change in morphology or density, appear at a later examination, or become less visible over time. How we do this is explained in \cref{sec:walkback}.
+
+
+In summary, assessing pulmonary nodules using a single CT scan can be challenging, as benign and malignant abnormalities may have similar appearances. Although comparing multiple scans can provide valuable information about changes over time, reliable lesion tracking is essential to ensure that the same lesions are compared across examinations. Furthermore, variations caused by the imaging process make it difficult to distinguish actual disease progression from unrelated changes. These challenges motivate this project to investigate whether tracking pulmonary nodules across multiple CT examinations and incorporating their longitudinal development can improve the discrimination of cancer-associated sites from presumed benign nodules compared with using a single CT scan.
+
+%\section{Machine Learning for Longitudinal Cancer-Risk Prediction}
+
+%There is still limited use of machine learning for clinical assistance.This is also consistent with the limited research in this area:
+%\begin{quote}
+%\textit{"To date, the number of studies exploring deep learning networks for longitudinal image analysis in outcome prediction in (radiation) oncology is rather limited \cite{VANTIMMEREN2025103610}"}
+%\end{quote}
+%The doctors' reliance on their eyes solely also present some limitation in that there was 96\% false positives in their indication of suspicious nodules.
+
+%Furthermore, manually comparing large three-dimensional CT volumes across multiple examinations can be time-consuming and requires considerable expertise. The difficulty increases when a large number of images or patients need to be reviewed, particularly when changes are subtle or when irrelevant differences between scans make direct comparison more difficult. 
+
+%A machine learning model helps solve the problem in that it offers methods for analyzing medical images and identifying patterns that might be difficult to identify manually. Machine learning methods are also very effective during training, when the number of samples is large. They can also can learn complex representations from medical images and use these representations to estimate the probability of future disease outcomes. 
+%Among the different machine learning approaches, convolutional neural networks (CNNs) are particularly widely used in medical imaging due to their ability to learn spatial features directly from images. 
+
+
+%\section{Convolutional neural networks}\label{sec:cnn}
+%A convolutional neural network (CNN)~\cite{lecun1998} is a neural network designed for images. Instead of connecting every pixel to every unit, it slides a small learned filter, the \emph{kernel}, over the image and computes the same weighted sum at every position (\cref{fig:conv}). The result is a \emph{feature map} that shows where in the image the pattern encoded by the kernel occurs. A layer learns many kernels at once and produces one feature map, or \emph{channel}, per kernel. Two properties make convolution suited to images. Because the same weights are used everywhere (weight sharing), a pattern is recognised wherever it appears, and the number of weights does not grow with the image size. In three dimensions nothing changes in principle: a $3\times3\times3$ kernel slides through a volume in three directions.
+
+%\begin{figure}[!htbp]
+%\centering
+%\resizebox{0.95\linewidth}{!}{\input{figs2/tikz/conv}}
+%\caption{A convolutional block in two dimensions. A $3\times3$ kernel slides over the input and produces a feature map, that we use to %which is normalised, passed through ReLU and reduced by max pooling to 
+%half the size.}\label{fig:conv}
+%\end{figure}
+
+%Stacking such blocks builds a hierarchy. Early blocks respond to edges and density boundaries, and later blocks combine them into shapes such as round blobs, spiculated margins or the texture inside a nodule. Each pooling step doubles the region of the input that one value depends on, its \emph{receptive field}. Stacks of small $3\times3$ kernels reach a large receptive field with few weights~\cite{vgg}, and the usual pattern doubles the number of channels whenever pooling halves the resolution: the network trades ``where'' for ``what''.
+
+%At the end, it averages each channel over all positions. The result is one number per channel, which says how strongly that pattern is present in the whole input.
+
+% ======================================================================
+%\section{Recurrent Networks and the GRU}\label{sec:gru}
+%A CNN looks at one input. A lesion followed across screenings is a \emph{sequence} of inputs, one per year, and the order matters. A \emph{recurrent neural network} (RNN) processes a sequence one element at a time and carries a memory, the \emph{hidden state} $h_t$, from one step to the next~\cite{goodfellow2016}. At each step $t$ it combines the new input $x_t$ with the previous state $h_{t-1}$ into a new state $h_t$, using the same weights at every step. After the last step, $h_t$ summarises the whole sequence and can be turned into a score.
+
+%Plain RNNs are hard to train: as gradients are propagated back through many steps, they shrink or grow exponentially, and the network fails to learn which earlier inputs matter~\cite{bengio1994}. Gated architectures solve this with learned gates that control what the memory keeps. The long short-term memory (LSTM)~\cite{hochreiter1997} was the first such design. The \emph{gated recurrent unit} (GRU)~\cite{cho2014} is a simpler variant with two gates and no separate memory cell (\cref{fig:gru}):
+%\begin{itemize}
+ % \item the \textbf{update gate} $z_t$ decides how much of the memory to replace with new content;
+  %\item the \textbf{reset gate} $r_t$ decides how much of the old memory to use when proposing that new content $\tilde h_t$.
+%\end{itemize}
+%When $z_t$ is near zero, the GRU keeps its memory unchanged; when it is near one, it overwrites the memory with the candidate. With fewer weights than an LSTM, the GRU performs comparably on many sequence tasks~\cite{chung2014}, which makes it the natural choice for short sequences and small data sets. (PyTorch implements the same equations with the roles of $z_t$ and $1-z_t$ swapped; the model is the same.)
+
+%\begin{figure}[!htbp]
+%\centering
+%\resizebox{\linewidth}{!}{\input{figs2/tikz/gru}}
+%\caption{The gated recurrent unit. (a)~One step: two sigmoid gates decide what the memory (blue) keeps and what it takes from the candidate $\tilde h_t$. (b)~The same cell unrolled over three screenings; the final memory $h_2$ is turned into one score.}\label{fig:gru}
+%\end{figure}
+
+%For longitudinal imaging the GRU plays the role of a radiologist comparing with last year's scan. Fed one description of the lesion per screening, oldest first, its memory can hold how the lesion looked earlier and combine it with how it looks now. In principle it can therefore pick up a change that no single scan shows, such as a nodule that has grown, while a nodule that stayed the same leaves the memory, and the score, unchanged.
+

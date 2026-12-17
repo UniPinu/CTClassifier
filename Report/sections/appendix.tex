@@ -1,0 +1,212 @@
+\chapter{Code Listings}\label{app:code}
+This appendix shows the central parts of the code in \texttt{pipeline\_core}. The listings are shortened; \cref{app:functions} lists the main functions of every script.
+
+
+\begin{lstlisting}[caption={Control definition in the trial's own variables (\texttt{build\_cohort.py}).},label={lst:controls}]
+cancer_free = ((prsn["can_scr"] == 0)
+               & prsn["candx_days"].isna()
+               & (prsn["canc_free_days"] >= last_screen + 365))
+nodules = ctab[(ctab["sct_ab_desc"] == 51)              # non-calcified nodule >= 4 mm
+               & ctab["sct_slice_num"].between(1, 998)  # 999 = missing
+               & ctab["sct_long_dia"].notna()]
+\end{lstlisting}
+
+
+\begin{lstlisting}[caption={Participant-level, stratified 70/15/15 split (\texttt{build\_cohort.py}).},label={lst:split}]
+def split_patients(patients):
+    train, rest = train_test_split(patients, test_size=0.30,
+                                   stratify=patients["label"], random_state=SEED)
+    val, test = train_test_split(rest, test_size=0.50,
+                                 stratify=rest["label"], random_state=SEED)
+    return pd.concat([train.assign(split="train"),
+                      val.assign(split="val"),
+                      test.assign(split="test")])
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Disk budget and immediate deletion (\texttt{extract\_patches.py}).},label={lst:budget}]
+if used_gb + scan.series_size_MB / 1000 > MAX_GB:
+    print(f"Stopping: the next scan would take us over {MAX_GB} GB.")
+    break
+...
+try:
+    download(client, scan.SeriesInstanceUID, folder)
+    vol, info = read_series(folder)
+finally:
+    shutil.rmtree(folder, ignore_errors=True)   # DICOM files are deleted immediately
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Locating a benign nodule (\texttt{find\_nodule}, \texttt{extract\_patches.py}).},label={lst:findnodule}]
+solid = (vol[z0:z1] > -400) & near_lungs
+if side == "right":
+    solid[:, :, midline:] = False         # patient's right lung = left side of the image
+if side == "left":
+    solid[:, :, :midline] = False
+solid = ndimage.binary_opening(solid, structure=ball(max(1, round(diameter / 4))))  # cut vessels
+\end{lstlisting}
+
+
+\begin{lstlisting}[caption={Augmentation (\texttt{PatchDataset.\_\_getitem\_\_}, \texttt{cnn.py}).},label={lst:aug}]
+z, y, x = torch.randint(0, slack + 1, (3,)).tolist()   # random shift of up to +-4 mm
+cube = cube[z:z + PATCH, y:y + PATCH, x:x + PATCH]
+for axis in range(3):                                  # random flips
+    if torch.rand(1) < 0.5:
+        cube = cube.flip(axis)
+k = int(torch.randint(0, 4, (1,)))                     # random 90 degree turn
+cube = torch.rot90(cube, k, dims=(1, 2))
+\end{lstlisting}
+
+\begin{lstlisting}[caption={One training step (\texttt{train\_one\_epoch}, \texttt{train\_cnn.py}).},label={lst:step}]
+loss = loss_fn(model(x), y)      # forward pass; BCEWithLogitsLoss(pos_weight = N-/N+)
+optimizer.zero_grad()
+loss.backward()                  # backpropagation
+optimizer.step()                 # Adam update
+\end{lstlisting}
+
+
+\begin{lstlisting}[caption={Matching the anatomy (\texttt{match}, \texttt{backtrack.py}).},label={lst:walk}]
+guess = np.round(point + shift).astype(int)                # 1. lungs moved by `shift`
+template = np.clip(cut(new_vol, point, TEMPLATE), -1000, 400).astype(np.float32)
+region = np.clip(cut(old_vol, guess, TEMPLATE + 2 * SEARCH), -1000, 400).astype(np.float32)
+ncc = np.nan_to_num(match_template(region, template))      # 2. one score per offset
+best = np.array(np.unravel_index(np.argmax(ncc), ncc.shape))
+edge = bool((best == 0).any() or (best == 2 * SEARCH).any())   # best at the border?
+return guess + best - SEARCH, float(ncc.max()), edge
+\end{lstlisting}
+
+\begin{lstlisting}[caption={The tracker's forward pass (\texttt{Tracker.forward}, \texttt{gru.py}).},label={lst:tracker}]
+def forward(self, e):                  # e: (batch, k, 128), oldest screening first
+    if not self.plain:
+        change = e - torch.cat([e[:, :1], e[:, :-1]], dim=1)   # e_t - e_(t-1); 0 at the first
+        e = torch.cat([e, change], dim=2)
+    _, h = self.gru(self.drop(e))      # h: (1, batch, 64), state after the newest
+    return self.head(h[0])             # (batch, 1) logits
+\end{lstlisting}
+
+All intervals come from a bootstrap over participants (\cref{lst:boot}). The function \texttt{stat} computes the AUCs of all models and their differences on the same resample, so two models are always compared on the same participants. The interval is the range from the 2.5th to the 97.5th percentile of the returned values.
+
+\begin{lstlisting}[caption={Bootstrap over participants (\texttt{bootstrap\_samples}, \texttt{evaluate\_cnn.py}).},label={lst:boot}]
+rng = np.random.default_rng(seed)
+groups = list(df.groupby("pid").indices.values())     # row positions of each patient
+values = []
+for _ in range(n):
+    pick = np.concatenate([groups[i] for i in rng.integers(0, len(groups), len(groups))])
+    sample = df.iloc[pick]
+    if sample["label"].nunique() == 2:                 # AUC needs both classes
+        values.append(stat(sample))
+return np.array(values)
+\end{lstlisting}
+
+
+\chapter{Clinical Variables}\label{app:vars}
+Besides the images, two clinical tables provide the information our labels are built from (\cref{tab:vars}).
+
+\begin{table}[H]
+\centering\small
+\caption{Clinical variables used in this project.}\label{tab:vars}
+\begin{tabularx}{\linewidth}{@{}lp{3.2cm}X@{}}
+\toprule
+Table & Variable & Meaning \\
+\midrule
+\texttt{nlst\_prsn} & \texttt{can\_scr} & 0 if the participant was never diagnosed with lung cancer in the trial; otherwise how the cancer was found \\
+& \texttt{candx\_days} & days from randomisation to the lung cancer diagnosis (empty if none) \\
+& \texttt{canc\_free\_days} & days from randomisation until the participant was last known to be free of lung cancer \\
+& \texttt{scr\_days0}--\texttt{2} & days from randomisation to each screening \\
+\midrule
+\texttt{nlst\_ctab} & \texttt{study\_yr} & screening year: 0, 1 or 2 \\
+& \texttt{sct\_ab\_desc} & type of abnormality; code 51 = non-calcified nodule or mass of at least 4\,mm \\
+& \texttt{sct\_slice\_num} & image (slice) showing the abnormality's greatest diameter \\
+& \texttt{sct\_long\_dia} & longest diameter in millimetres \\
+& \texttt{sct\_epi\_loc} & lobe (right upper, middle, lower; left upper, lingula, lower) \\
+\bottomrule
+\end{tabularx}
+\caption*{The participant table says whether and when lung cancer was diagnosed; the abnormality table lists every abnormality the trial radiologists recorded at each screening, including the image (slice) number, the lobe and the longest diameter of each nodule.}
+\end{table}
+
+
+
+
+% ======================================================================
+
+
+\chapter{Functions by Step}\label{app:functions}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The main functions in \texttt{pipeline\_core}, by step and script.}\label{tab:functions}
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+Step & Script & Function & What it does \\
+\midrule
+1 & \texttt{build\_cohort} & \texttt{load\_series} & lists the usable CT series of every screening \\
+ &  & \texttt{pick\_one\_series} & picks one per screening, with the thinnest slices \\
+ &  & \texttt{load\_annotated\_series} & finds the series that have radiologist boxes \\
+ &  & \texttt{find\_controls} & applies the control definition \\
+ &  & \texttt{split\_patients} & 70/15/15 split by participant, stratified \\
+2 & \texttt{extract\_patches} & \texttt{download}, \texttt{read\_series} & one series as a 3D array of Hounsfield units \\
+ &  & \texttt{to\_1mm}, \texttt{lung\_mask} & resamples to 1\,mm voxels; finds the lungs \\
+ &  & \texttt{cancer\_centres} & turns radiologist boxes into lesion centres \\
+ &  & \texttt{find\_nodule} & finds a benign nodule from slice, lobe and size \\
+ &  & \texttt{random\_lung\_points} & picks a point away from every lesion \\
+3 & \texttt{cnn} & \texttt{PatchDataset} & loads, normalises and augments patches \\
+ &  & \texttt{block}, \texttt{PatchCNN} & the Stage~1 network \\
+ & \texttt{train\_cnn} & \texttt{train\_one\_epoch}, \texttt{predict} & training loop and scoring \\
+ & \texttt{evaluate\_cnn} & \texttt{spec\_at\_sens} & specificity at a given sensitivity \\
+ &  & \texttt{bootstrap}, \texttt{auc\_ci} & intervals from resampling participants \\
+ &  & \texttt{load\_cnn} & loads the final, frozen Stage~1 model \\
+4a & \texttt{backtrack} & \texttt{load\_scan} & loads one screening, as in step~2 \\
+ &  & \texttt{match} & finds a point again in an earlier scan \\
+ &  & \texttt{run\_patient} & builds all tracks of one participant \\
+4b & \texttt{embed} & \texttt{embed} & embedding and Stage~1 score of every cube \\
+4c & \texttt{gru} & \texttt{make\_windows} & cuts tracks into windows of $k$ screenings \\
+ &  & \texttt{Tracker}, \texttt{train} & the Stage~2 network; training, first version \\
+ & \texttt{ablation} & \texttt{MLP}, \texttt{choose\_scans} & the simpler models; which scans a model sees \\
+ &  & \texttt{fit} & the final training: 50 fixed epochs \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================================================================
+
+\chapter{Hyperparameters and Training Runs}\label{app:hyper}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{All settings. They are set in \texttt{config.py} and the scripts of \texttt{pipeline\_core}, except the last four, which belong to checks run with separate scripts (\cref{sec:protocol}).}\label{tab:hyperall}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Setting & Value \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Data}} \\
+disk budget & 50\,GB (\texttt{MAX\_GB}) \\
+controls per case & 3 \\
+stored / network patch & $72^3$ / $64^3$ voxels of 1\,mm \\
+random-lung points per scan & 1, at least 30\,mm from every lesion \\
+random seed & 42 \\
+\multicolumn{2}{@{}l}{\textit{Stage~1}} \\
+input & HU clipped to $[-1000,400]$, scaled to $[0,1]$ \\
+augmentation & shift $\pm4$\,mm, flips ($p=0.5$ per axis), axial $90^\circ$ rotations \\
+loss & BCE with logits, \texttt{pos\_weight} $=N_-/N_+$ \\
+optimiser & Adam, learning rate $10^{-3}$, batch size 32, 4 data-loading workers \\
+epochs & 120 (final run); best validation AUC kept \\
+\multicolumn{2}{@{}l}{\textit{Walk-back}} \\
+template / search / snap & 48\,mm cube / $\pm20$\,mm per axis / 15\,mm \\
+parallel participants & 6 \\
+\multicolumn{2}{@{}l}{\textit{Stage~2 (final protocol)}} \\
+input & 128-number embedding $+$ change since previous screening (256) \\
+network & dropout 0.2 $\rightarrow$ GRU($256\rightarrow64$) $\rightarrow$ linear($64\rightarrow1$); 61{,}889 weights \\
+loss & BCE with logits, \texttt{pos\_weight} $=N_-/N_+$ \\
+augmented embeddings & 8 per cube; one drawn at random per epoch \\
+optimiser & Adam, learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 64 \\
+epochs & 50, fixed; weights after the last epoch used \\
+seeds & 42--46; the five scores (logits) are averaged before the AUC is computed \\
+MLPs in the ablation & one hidden ReLU layer, dropout 0.2; 476 units for one embedding (61{,}881 weights), 240 for two (61{,}921) \\
+first version (\cref{tab:s2}) & as above, but one run (seed 42) of 300 epochs; best validation AUC kept \\
+\multicolumn{2}{@{}l}{\textit{Evaluation}} \\
+bootstrap & 2{,}000 resamples of participants \\
+cross-validation & 5 folds; two Stage~1 encoders per fold, 120 epochs, last epoch kept \\
+size measure & above $-400$\,HU, 1\,mm opening, piece within 6\,mm of the centre; equivalent-sphere diameter \\
+size matching & $\pm2$\,mm \\
+occlusion & sphere of 8\,mm radius set to $-850$\,HU \\
+\bottomrule
+\end{tabularx}
+\end{table}

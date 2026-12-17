@@ -1,0 +1,18 @@
+\begin{tikzpicture}[
+  font=\small, >=Stealth,
+  box/.style={draw=cancer, fill=boxbg, rounded corners=2pt, minimum height=1.05cm, text width=2.55cm, align=center, line width=0.6pt},
+  dec/.style={draw=benign, fill=benign!8, diamond, aspect=2.1, inner sep=1pt, align=center, font=\scriptsize, line width=0.6pt},
+  arr/.style={->, line width=0.7pt, color=ink2}]
+  \node[box, fill=white, draw=ink2] (todo) {\textbf{to-do list}\\ \scriptsize cancers first};
+  \node[dec, right=0.45cm of todo] (bud) {used + next\\ $\le$ 50\,GB?};
+  \node[box, right=0.45cm of bud] (dl) {\textbf{download}\\ \scriptsize one series, $\approx$\,90\,MB};
+  \node[box, right=0.45cm of dl] (rd) {\textbf{read to memory}\\ \scriptsize then delete DICOM};
+  \node[box, below=0.75cm of rd] (rs) {\textbf{resample}\\ \scriptsize 1\,mm voxels + lung mask};
+  \node[box, left=0.45cm of rs] (ce) {\textbf{find centres}\\ \scriptsize \textcolor{cancer}{cancer} · \textcolor{benign}{benign} · \textcolor{random}{random}};
+  \node[box, left=0.45cm of ce] (cr) {\textbf{crop \& save}\\ \scriptsize $72^3$ int16 cubes};
+  \node[box, left=0.45cm of cr, fill=white, draw=ink2] (lg) {\textbf{log}\\ \scriptsize index.csv, done.txt};
+  \draw[arr] (todo) -- (bud); \draw[arr] (bud) -- node[above, font=\scriptsize]{yes} (dl);
+  \draw[arr] (dl) -- (rd); \draw[arr] (rd) -- (rs); \draw[arr] (rs) -- (ce); \draw[arr] (ce) -- (cr); \draw[arr] (cr) -- (lg);
+  \draw[arr] (lg.north) -- ++(0,0.32) -| node[pos=0.25, above, font=\scriptsize]{next scan} (bud.south);
+  \draw[arr] (bud.north) -- ++(0,0.32) node[above, font=\scriptsize, text=benign!80!black]{no: stop cleanly};
+\end{tikzpicture}

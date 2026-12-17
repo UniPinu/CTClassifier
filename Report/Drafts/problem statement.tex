@@ -1,0 +1,61 @@
+\chapter{Problem Statement}
+After looking at the studies that are mentioned in \cref{rel-work}, several observations can be made. Firstly, the results from Tammemägi et al. (2019) demonstrate that incorporating CT screening results into the original PLCOm2012 model improves its predictive performance, suggesting that imaging information can provide additional value beyond patient-related risk factors alone. Secondly, Sybil demonstrates the potential of using a single CT scan to predict future lung cancer risk. However, it does not explicitly account for longitudinal changes between examinations, and its predictive performance decreases over longer prediction periods. Similarly, Ardila et al. (2019) incorporated previous CT scans into their model but further investigation is needed to establish whether longitudinal information can improve predictions across different future time horizons, particularly beyond shorter-term prediction. Overall, two important research opportunities can be extracted from these studies: investigating whether changes in a specific lung lesion across multiple screening examinations provide additional predictive information, and determining how models behave over longer prediction periods. This project takes up the first. It does not test longer horizons: the earliest point we look at is one screening before the newest one on which the lesion's position is known.
+
+The overall objective of this project is therefore to investigate whether following a pulmonary lesion across multiple CT scans makes it easier to tell cancer-associated sites from presumed benign nodules. The lesion's location is given. By tracking individual lesions over time, the project aims to determine whether changes in their appearance, size and development provide additional information compared with analysing a single scan. This will be achieved by comparing a single-scan baseline model with a longitudinal model on the same lesions.
+
+
+\section{Problem Statement and Hypotheses}
+With these objectives in mind, we formulate the following Problem Statement:
+\begin{quote}
+    \textit{
+To what extent does incorporating longitudinal screening history ($T_0$, $T_1$, and $T_2$) improve the lesion-level discrimination of cancer-associated sites from presumed benign nodules, compared with using a single static CT scan in isolation?
+}
+\end{quote}
+
+
+%hypothesis
+This led us to two hypotheses:
+\begin{enumerate}[label=\textbf{H\arabic*},leftmargin=2.4em]
+  \item Incorporating longitudinal information from multiple CT screenings improves the lesion-level discrimination of cancer-associated sites from presumed benign nodules. By analysing successive CT examinations of the same lesion, the model may be able to identify temporal patterns and changes that a single scan does not show.
+  \item The gains from multiple CT screenings are greater at earlier screening positions, as the lesions are less distinctive there.
+\end{enumerate}
+
+\subsection{Research Questions}
+In order to help us make a design for the problem, we formulate three research questions (RQs):
+\paragraph{RQ1}
+How can we train a three-dimensional model that separates cancers from benign nodules on one screening, when it is told where the lesion is, and how well does it do that?
+\paragraph{RQ2}
+Can the same lesion be found again automatically in earlier screenings, and how accurately?
+\paragraph{RQ3}
+Does reading the lesion's history separate cancers from benign nodules better than the single-scan model on the same lesions, at the newest screening and one screening earlier?
+
+
+\section{Approach}
+In NLST, the dataset used in this project, each participant was offered three yearly CT screenings, denoted $T_0$, $T_1$ and $T_2$. The location of each lesion is given, by radiologists' boxes for cancers and by the trial's nodule records for benign nodules (\cref{ch:dataset}).
+
+The approach has two stages. \textbf{Stage~1} is a 3D CNN that reads a cube around a lesion in one scan and gives it a cancer score. This single-scan model is our primary baseline. \textbf{Stage~2} finds the same lesion in the earlier screenings, describes it in each scan with the frozen Stage~1 network, and reads the sequence with a gated recurrent unit (GRU). The output of both stages is a score for the lesion, not a risk for the patient.
+
+The two stages are compared on the same lesions, at the newest screening on which the lesion's position is known and one screening earlier. Sybil, a published single-scan model, is used only as an external reference point (\cref{sec:eval-sybil}). \Cref{ch:method_ch} describes the method in full.
+
+\section{Scope and Limitations}
+In this section, we present what we are going to investigate, as well as what is outside the scope of the project.
+
+The project includes the following:
+\begin{itemize}
+    \item Population and Data: The project scope is strictly limited to the National Lung Screening Trial (NLST) dataset.
+    \item Tracking lesion locations between three yearly screenings ($T_0$, $T_1$, $T_2$)
+    \item Predicting an uncalibrated lesion-level cancer score
+    \item Analysing the annotated cancer sites and the recorded benign nodules
+    \item Comparing the longitudinal score with the score of the latest scan alone, at the newest screening and one screening earlier
+\end{itemize}
+The project will not include:
+\begin{itemize}
+    \item Investigating the potential contribution of clinical metadata.
+    \item Detecting lesions in a scan: the location of each lesion is given.
+    \item Predicting a patient's overall risk, or risk over longer horizons.
+    \item Looking into treatment responses or other clinical outcome, such as patients' survival.
+    \item Predicting how a cancer will develop after detection, such as whether it will spread.
+    \item Distinguishing between different types of lung cancer.
+\end{itemize}
+
+%make a flow for the methodology 

@@ -1,0 +1,46 @@
+\begin{tikzpicture}[>=Stealth, font=\small,
+  scan/.style={fill=ink!88, rounded corners=2pt, minimum width=1.25cm, minimum height=1.0cm},
+  model/.style={draw=accent, fill=boxbg, line width=0.8pt, rounded corners=4pt, minimum width=3.0cm, minimum height=1.25cm, align=center},
+  arr/.style={->, line width=0.9pt, color=ink2}]
+  % ---------- row a: one scan
+  \node[font=\sffamily\bfseries, anchor=west] at (-1.0,1.25) {a\enspace One screening};
+  \node[scan] (a1) at (0,0) {};
+  \fill[ink2!50] ($(a1.center)+(-0.3,0)$) ellipse (0.22 and 0.38);
+  \fill[ink2!50] ($(a1.center)+(0.3,0)$) ellipse (0.22 and 0.38);
+  \fill[white!85!gray] ($(a1.center)+(0.36,0.12)$) circle (0.09);
+  \draw[cancer, line width=0.7pt] ($(a1.center)+(0.36-0.17,0.12-0.17)$) rectangle ++(0.34,0.34);
+  \node[font=\scriptsize, text=ink2, align=center] at (0,-0.85) {CT scan +\\ lesion location};
+  \node[model] (am) at (4.0,0) {\textbf{model}\\ \scriptsize learned from examples};
+  \draw[arr] (a1.east) -- (am.west);
+  % gauge
+  \begin{scope}[shift={(7.6,-0.15)}]
+    \draw[line width=4pt, color=rule] (-0.75,0) arc (180:0:0.75);
+    \draw[line width=4pt, color=cancer] (-0.75,0) arc (180:52:0.75);
+    \draw[->, line width=1pt, ink] (0,0) -- (52:0.62);
+    \fill[ink] (0,0) circle (0.05);
+    \node[font=\scriptsize, text=ink2] at (0,-0.35) {cancer score};
+  \end{scope}
+  \draw[arr] (am.east) -- (6.75,0);
+  % ---------- row b: several scans
+  \node[font=\sffamily\bfseries, anchor=west] at (-1.0,-1.75) {b\enspace Several yearly screenings};
+  \foreach \i/\r/\dx in {0/0.045/-0.05, 1/0.07/0.0, 2/0.11/0.04}{
+    \node[scan, minimum width=0.95cm, minimum height=0.8cm] (b\i) at (-1.15+\i*1.1,-3.0) {};
+    \fill[ink2!50] ($(b\i.center)+(-0.22+\dx,0)$) ellipse (0.16 and 0.3);
+    \fill[ink2!50] ($(b\i.center)+(0.22+\dx,0)$) ellipse (0.16 and 0.3);
+    \fill[white!85!gray] ($(b\i.center)+(0.27+\dx,0.1)$) circle (\r);
+  }
+  \draw[->, ink2, line width=0.5pt] (b0.east) -- (b1.west); \draw[->, ink2, line width=0.5pt] (b1.east) -- (b2.west);
+  \draw[cancer, line width=0.7pt] ($(b2.center)+(0.31-0.15,0.1-0.15)$) rectangle ++(0.3,0.3);
+  \node[font=\scriptsize, text=ink2, align=center] at (0,-3.85) {the same lesion,\\ one year apart};
+  \node[model] (bm) at (4.0,-3.0) {\textbf{model}\\ \scriptsize reads the history};
+  \draw[arr] ($(b2.east)+(0.05,0)$) -- (bm.west);
+  \begin{scope}[shift={(7.6,-3.15)}]
+    \draw[line width=4pt, color=rule] (-0.75,0) arc (180:0:0.75);
+    \draw[line width=4pt, color=cancer] (-0.75,0) arc (180:30:0.75);
+    \draw[->, line width=1pt, ink] (0,0) -- (30:0.62);
+    \fill[ink] (0,0) circle (0.05);
+    \node[font=\scriptsize, text=ink2] at (0,-0.35) {cancer score};
+  \end{scope}
+  \draw[arr] (bm.east) -- (6.75,-3.0);
+  \node[font=\scriptsize, text=accent, align=left, anchor=west] at (8.55,-2.6) {better, or\\ earlier?};
+\end{tikzpicture}

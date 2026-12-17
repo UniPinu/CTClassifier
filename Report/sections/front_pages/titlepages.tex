@@ -1,0 +1,53 @@
+\pdfbookmark[0]{English title page}{label:titlepage_en}
+\aautitlepage{%
+  \englishprojectinfo{
+    Longitudinal Lung Cancer Risk Prediction from CT Screening History: A Lesion-Tracked CNN--GRU Approach Compared with Single-Scan Analysis %title
+  }{%
+    Machine Learning %theme
+  }{%
+    Fall Semester 2026 %project period
+  }{%
+     cs-26-dat-5-03 % project group
+  }{%
+    %list of group members
+Eman Ghanoum\\
+Gustav Buch Kristiansen\\
+Mobina Jafarizad\\
+Peter Tinning Moestrup\\
+Shahed Ghanoum
+ 
+  }{%
+    %list of supervisors
+    Suhaib Al-Rousan 
+  }{%
+    1 % number of printed copies
+  }{%
+    \today % date of completion
+  }%
+}{%department and address
+  \textbf{Department of Computer Science}\\
+  Aalborg University\\
+  \href{http://www.aau.dk}{http://www.aau.dk}
+}{% the abstract
+This project investigates whether incorporating longitudinal CT screening history improves the distinction between cancer-associated sites and presumed benign pulmonary nodules, compared with analysing a single CT scan. Previous research on lung cancer prediction and longitudinal medical image analysis is examined to identify relevant approaches and motivate the project's method.
+
+Using data from the National Lung Screening Trial (NLST), the project develops a two-stage approach. Stage 1 uses a three-dimensional Convolutional Neural Network (3D CNN) to classify lesions based on a single CT scan. Stage 2 tracks the same lesions across multiple screenings and uses a Gated Recurrent Unit (GRU) to analyse their history and changes over time.
+
+The two stages are evaluated using  Grad-CAM and  the Area Under the Receiver Operating Characteristic Curve (AUC), allowing their lesion-level classification performance to be compared. %The results show that incorporating screening history provides only limited additional value, and the experiments do not establish a consistent improvement over single-scan analysis.
+}
+
+
+
+
+
+
+
+\cleardoublepage
+
+
+
+
+\begin{comment}
+This project investigates whether longitudinal
+CT screening history can improve lung cancer lesion classification for a specific lesion compared with analysing a single CT scan in isolation. Using the National Lung Screening Trial (NLST), pulmonary lesions are tracked across the baseline screening $T_0$ and the two follow-up screenings $T_1$ and $T_2$. A single-scan 3D convolutional neural network (Stage~1) scores a $64^3\text{mm}$ cube around a lesion. Stage~2 reuses the frozen Stage~1 encoder and feeds the resulting embeddings into a Gated Recurrent Unit (GRU) to model change over time. The inclusion of the longitudinal information only slightly improved the anchor screenings score, to a negligible degree. The report discusses these results.
+\end{comment}

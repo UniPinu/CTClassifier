@@ -1,0 +1,28 @@
+\begin{tikzpicture}[
+  font=\small, >=Stealth,
+  stp/.style={draw=cancer, fill=boxbg, rounded corners=2pt, minimum width=3.15cm, minimum height=1.25cm, align=center, line width=0.7pt},
+  stp2/.style={stp, draw=random!80!black, fill=random!8},
+  outl/.style={font=\scriptsize\ttfamily, text=ink2, align=center},
+  arr/.style={->, line width=0.8pt, color=ink2}]
+  % timeline
+  \foreach \t/\r [count=\i from 0] in {T0/0.07,T1/0.11,T2/0.17}{
+    \node[draw=ink2, fill=ink!85, minimum width=1.0cm, minimum height=0.75cm, rounded corners=1.5pt] (s\i) at (\i*1.55-0.35, 2.25) {};
+    \fill[white!85!gray] ($(s\i.center)+(0.12,0.05)$) circle (\r);
+    \node[font=\scriptsize, text=ink2] at ($(s\i.south)+(0,-0.2)$) {\t};
+  }
+  \draw[->, ink2, line width=0.6pt] (s0.east) -- (s1.west);
+  \draw[->, ink2, line width=0.6pt] (s1.east) -- (s2.west);
+  \node[font=\scriptsize, text=ink2, anchor=west] at ($(s2.east)+(0.25,0)$) {one patient, three annual screenings};
+  % steps
+  \node[stp] (a) at (-1.55,0) {\textbf{Step 1}\\ Cohort};
+  \node[stp, right=0.55cm of a] (b) {\textbf{Step 2}\\ Patches, one scan\\ at a time};
+  \node[stp, right=0.55cm of b] (c) {\textbf{Step 3}\\ PatchCNN\\ (Stage 1)};
+  \node[stp2, right=1.15cm of c] (d) {\textbf{Steps 4a--c}\\ Track, embed,\\ GRU tracker (Stage 2)};
+  \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- node[above, font=\scriptsize]{frozen} (d);
+  \node[outl, below=0.15cm of a] {patients.csv\\ scans.csv\\ control\_nodules.csv};
+  \node[outl, below=0.15cm of b] {patches/*.npy\\ index.csv};
+  \node[outl, below=0.15cm of c] {cnn\_final.pt\\ validation AUC};
+  \node[outl, below=0.15cm of d] {tracks.csv\\ embeddings.npz\\ ablation\_*.csv};
+  \draw[arr, ink2!60] (s0.west) to[out=180,in=90] (a.north);
+  \draw[arr, ink2!60] ($(s2.south)+(0,-0.38)$) to[out=-90,in=90] ($(b.north)+(0.4,0)$);
+\end{tikzpicture}

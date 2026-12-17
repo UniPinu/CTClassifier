@@ -1,0 +1,183 @@
+\section{Approaches}
+For this project, CT provides several advantages over MRI when it comes to machine learning. While medical imaging takes place, there are also significant challenges according to the patients ability to remain still. Small differences in breathing or the patients position can create changes between scans. Within CT, the scans are made in rapid succession when compared to MRI, this in turn, reduces sensitivity to movement. The main advantages to MRI over CT, is that some identifiable soft-tissue abnormalities can be shown with better contrast when using MRI\cite{radiologyinfoChest}. 
+
+Another big advantage of CT, is the pixel / voxel contrast. The scale is measured in Hounsfield units, which is a scale describing the X-ray penetration relative to water. This provides a mechanical and physical for selecting and standardizing the model inputs within machine learning, as classification of certain spots become apparent by using the brightness of the pixels alone and you don’t have to look at the surrounding context in order to classify accurately. The standard typical values of the Hounsfield units\cite{Houndsfieldunit} are:
+
+\parbox[t]{.5\textwidth}{%
+    \begin{itemize}
+    \item air: -1000 HU 
+    \item bone (cortical): >1000 HU 
+    \item bone (trabecular): 300 to 800 HU
+    \item brain (grey matter): 40 HU 11
+    \item brain (white matter): 30 HU 11
+    \item subcutaneous fat: -100 to -115 HU 10
+    \item liver: 45-50 HU 10
+    \end{itemize}   
+    }%
+\parbox[t]{.5\textwidth}{%
+    \begin{itemize}
+    \item lungs: -950 to -650 HU 12 
+    \item metal: >3000 HU
+    \item muscle: 45 to 50 HU 10
+    \item renal cortex: 25 to 30 HU 10
+    \item spleen: 40 to 45 HU 10
+    \item water: 0 HU (by definition)
+    \end{itemize}   
+    }%    
+
+The pure volume in accessible training data within CT scans also makes it a generally better candidate for machine learning over MRI.\\
+
+-----------------------------------------------------
+
+\subsubsection{ Support Vector Machine (SVM)}
+
+A Support Vector Machine (SVM) is a machine-learning method that is primarily used for classification.
+The classification will take place by the use of feature, which are something that might include texture, brightness, shape or the size and location of areas. 
+
+The main goal of an SVM is to find a decision boundary. This boundary is a line or surface that separates different classes. When there are two features the boundary is a line. When there are many features the boundary becomes what is called a hyperplane. 
+
+The SVM tries to find the boundary that has the possible margin. The margin is the distance between the decision boundary and the closest data points from each class. These closest points are known as support vectors because they play a role in defining where the boundary should be. A larger margin usually leads to generalization meaning the model is more likely to make correct predictions on new lung images that it has not seen before.
+
+Medical images data often contain noise or overlapping patterns. The two classes, such as healthy and diseased lungs cannot always be separated perfectly. A soft-margin SVM allows some misclassifications in order to avoid overfitting.
+
+This ties into the bias-variance trade-off. This concept refers to the balance between a model that's too simple and misses important details (high bias) and a model that is too sensitive to the training data and captures noise (high variance). Cross-validation is often used to choose the value of C. It works by splitting the data into training and validation sets multiple times to estimate how well the model will perform on new data 
+
+SVMs can also handle situations where the classesre not linearly separable, by using kernel functions. A kernel function maps the data into a new feature space where the classes may be easier to separate. The kernel trick lets this transformation happen mathematically without creating the higher-dimensional data. Common kernel types include linear, polynomial
+
+In the case of lung images the SVM takes features extracted from the images and learns a decision boundary. This boundary can then be used to classify lung images as either healthy or diseased.
+
+
+
+\subsubsection{ Graph Neural Network (GNN)}
+A Graph Neural Network (GNN) is a neural-network architecture designed for graph-structured data. A graph consists of nodes and edges. Nodes represent entities, while edges represent relationships between them. For lung medical images, different anatomical or pathological regions can be represented as nodes, while their spatial or anatomical relationships can be represented as edges 
+A graph is commonly represented as:
+
+G=(V,E)
+where V is the set of nodes and E is the set of edges. Nodes can contain node features, which are numerical characteristics describing them. In a lung image, these could include the texture, intensity, shape, or size of a particular region.\\
+
+The main idea behind a GNN is message passing. Message passing means that a node receives information from its neighboring nodes, combines this information with its own features, and produces an updated representation. 
+
+Aggregation refers to the process of combining information from several neighboring nodes.
+
+%For example:
+      %  Region A
+        /      \
+  % Region B — Region C
+       |          |
+  % Nodule D — Region E
+
+If Nodule D is a node, the GNN considers not only the characteristics of Nodule D but also information from the surrounding regions. This allows the model to learn from both the appearance of a region and its relationships with neighboring regions 
+The updated numerical representation of a node is often called an embedding. An embedding is a learned vector of numbers that represents an entity in a way that is useful for making predictions.
+Multiple GNN layers allow information to travel further through the graph. After one layer, a node can use information from its immediate neighbors. After two layers, it can also receive information from its neighbors' neighbors. This area of the graph that can influence a node is called its receptive field.
+
+One important type of GNN is the Graph Convolutional Network (GCN). A GCN learns representations using both node features and the graph structure. GNNs can be used for different prediction tasks. Node classification predicts a class for an individual node, such as whether a particular lung region is abnormal. Graph classification predicts a class for the entire graph, such as whether an entire lung image represents a particular disease.
+
+In the lung-image example, the key difference from an SVM is that a GNN does not only consider the features of individual regions. It also considers how those regions are connected to one another. This allows the model to incorporate spatial and relational information when making its predictions.
+
+
+\subsubsection{Combination of SVM and GNN}
+A GNN–SVM approach can combine the strengths of both models for lung cancer detection. First, the lung medical image can be converted into a graph representation, where relevant anatomical or pathological regions are represented as nodes and their spatial relationships are represented as edges. The GNN then applies message passing to learn node embeddings, which are numerical representations containing information about both the characteristics of each region and its relationships with neighboring regions. These learned embeddings can then be used as input features for an SVM. The SVM uses these features to learn a decision boundary for the final classification, such as distinguishing between non-cancerous and cancerous lung images or regions. Therefore, the GNN is responsible for learning complex spatial and relational features, while the SVM performs the final classification based on the learned representations. This creates a two-stage pipeline: lung image → graph representation → GNN feature extraction → SVM classification → cancer prediction.
+The effectiveness of this combination would ultimately need to be demonstrated experimentally by comparing the hybrid model with SVM-only and GNN-only approaches using the same dataset and evaluation metrics.
+
+
+-----
+\section{Use cases - ideas}
+
+\section{Cases}
+Eman: 
+Case: Predicting Lung Cancer Over Time
+
+We consider a patient with CT scans taken at different time points, for example \(T_0\), \(T_1\), and \(T_2\). The case has two possible scenarios. In the first scenario, the patient does not develop lung cancer during the follow-up period. In the second scenario, the patient has no cancer at \(T_0\) and \(T_1\), but cancer is detected at \(T_2\).
+
+The goal is to use the earlier CT scans to predict whether the patient will develop cancer at a later time point. For example, the model could use \(T_0\) and \(T_1\) to predict the outcome at \(T_2\). This allows us to investigate whether changes or patterns in earlier scans can provide an indication of cancer \textbf{before it is detected} in the later scan. The predictions can then be compared with the actual outcome at \(T_2\).
+
+\\
+
+
+
+\textbf{Mobina:}\\
+Case: Detecting Lung Tumor Changes Between T0 and T1
+
+We consider a patient with two lung CT scans acquired at different time points, denoted as $T_0$ and $T_1$. The patient is being monitored for a lung tumor, and the objective is to determine whether the tumor has undergone a meaningful change between the two scans.
+
+At $T_0$, the patient undergoes an initial lung CT scan that shows the tumor. At $T_1$, a follow-up CT scan is acquired after a certain period of time. During this interval, the tumor may remain relatively stable or may undergo changes in size, shape, density, or surrounding tissue.
+
+The goal is to use the two CT scans to detect and localize meaningful tumor-related changes. The proposed model compares the information from $T_0$ and $T_1$ and produces a change map highlighting regions where significant changes have occurred.
+
+A possible approach is to combine a \textbf{U-Net} with a \textbf{Graph Neural Network (GNN)}. The U-Net extracts detailed spatial features from the CT scans, including information about the tumor's location, shape, and surrounding anatomical structures. These extracted features can then be represented as a graph, where different lung regions are represented as nodes and their spatial relationships are represented as edges.
+
+The GNN can subsequently analyze how these regions and their relationships have changed between $T_0$ and $T_1$. By combining the spatial representation provided by the U-Net with the relational information captured by the GNN, the model can identify and localize regions that exhibit meaningful changes between the two time points.
+
+
+\textbf{Shahed:}\\
+In this project, we would like to investigate whether longitudinal lung CT information can be used to identify and characterize meaningful changes in a patient’s lungs over time. Since our dataset includes either 2 or 3 scans, we will filter out only scans of 3 images, where the first CT scan at time $T_0$ will establish the baseline, the patient's initial state, by combining the image with available patient information/features such as age, gender, and smoking history to determine whether there is evidence of lung cancer at that point in time. The model can express this assessment as both a cancer/no-cancer classification and an associated probability: 
+\begin{align*}
+    P(cancer|features, scan_{t0})
+\end{align*}
+\\
+The second scan will be compared with the baseline scan to detect changes such as the appearance of a new lesion or changes in an existing lesion. 
+\\
+Finally, the third scan will provide another time point to determine longitudinal development, whether these findings persist, progress, regress, or disappear:
+\begin{align*}
+    {change \ class} &\in \{{new}, {stable}, {progressing}, {regressing}\}
+\end{align*}
+
+
+
+
+
+
+
+
+
+
+
+\section*{Use Case: Longitudinal Nodule Change Detection ($1$--$2$ Year Follow-up)}
+
+\subsection*{1. System Overview}
+This use case defines a concise pipeline to detect, align, and quantify temporal growth in pulmonary nodules across 2--3 longitudinal chest CT scans ($T_0, T_1, T_2$). The goal is to track volume expansion, density changes (e.g., solidifying ground-glass nodules), and compute a malignancy progression score.
+
+\subsection*{2. Pipeline Architecture}
+The processing framework follows four core stages:
+
+\begin{verbatim}
+[2-3 Longitudinal CTs] -> (1) Spatial Co-Registration -> (2) 3D Segmentation & Tracking
+                                                                    
+[Progression & Lung-RADS] <- (4) Temporal Classifier <- (3) Feature & Delta Extraction
+\end{verbatim}
+
+\begin{enumerate}
+    \item \textbf{Spatial Co-Registration:} Deformable 3D alignment maps follow-up scans ($T_1, T_2$) onto the baseline ($T_0$) frame to handle breathing/positioning variances.
+    \item \textbf{Segmentation \& Matching:} A 3D UNETR isolates nodules at each timepoint. Centroid distance and feature matching pair corresponding nodules across scans.
+    \item \textbf{Feature \& Delta Extraction:}
+    \begin{itemize}
+        \item \textbf{Explicit Radiomics:} Volume Doubling Time ($\text{VDT} = \frac{\Delta t \cdot \ln 2}{\ln(V_{T1}/V_{T0})}$), $\Delta \text{Mass}$, and shift in mean Hounsfield Units ($\Delta \text{HU}$).
+        \item \textbf{GNN Structural Embeddings:} Nodes represent 3D supervoxels and edges represent spatial connections, allowing a Graph Neural Network to encode topological shifts (e.g., spiculation, surface irregular growth).
+    \end{itemize}
+    \item \textbf{Temporal Classification:} An XGBoost/SVM model receives the concatenated GNN embeddings and delta metrics to output a malignancy progression probability $P(\text{Progression}) \in [0, 1]$.
+\end{enumerate}
+
+\subsection*{3. Performance Targets}
+
+\begin{table}[H]
+\centering
+\caption{Key Longitudinal Performance Targets}
+\vspace{0.1cm}
+\begin{tabular}{llp{7.5cm}}
+\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Clinical Purpose} \\
+\midrule
+\textbf{Nodule Matching Accuracy} & $\ge 98\%$ & Prevents misidentifying separate nodules across scans. \\
+\textbf{Volumetric Precision Error} & $\le 5\%$ & Ensures observed growth is biological, not noise. \\
+\textbf{Progression Sensitivity} & $\ge 96\%$ & Accurately captures rapid growth ($\text{VDT} < 400$ days). \\
+\textbf{False Progression Rate} & $\le 3\%$ & Avoids unnecessary follow-up invasive biopsies. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{4. Clinical Workflow Integration}
+\begin{enumerate}
+    \item \textbf{PACS Trigger:} Intake of a follow-up CT study automatically retrieves prior studies ($T_0$) via DICOM \texttt{C-MOVE}.
+    \item \textbf{Inference:} GPU pipeline computes co-registration, nodule tracking, VDT, and risk shift in $< 90$ seconds.
+    \item \textbf{Output:} Pushes a DICOM Structured Report (SR) with synchronized 3D viewports, volume doubling graphs, and a progression risk category shift to the radiologist station.
+\end{enumerate}

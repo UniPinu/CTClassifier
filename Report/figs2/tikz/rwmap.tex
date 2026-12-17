@@ -1,0 +1,36 @@
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  pat/.style={circle, draw=ink2, fill=ink2!18, minimum size=7pt, inner sep=0pt, line width=0.6pt},
+  nod/.style={rectangle, draw=ink2, fill=ink2!18, minimum size=7pt, inner sep=0pt, line width=0.6pt},
+  uns/.style={dashed, fill=white},
+  lab/.style={anchor=west, text=ink, align=left, inner sep=1.5pt}]
+  % grid: columns = technique, rows = input
+  \def\cw{3.25} \def\rh{1.55}
+  \foreach \c/\name in {0/Statistical model, 1/Classical ML on\\ hand-crafted features, 2/Deep network,3/Deep network +\\ sequence model}{
+    \fill[codebg] (\c*\cw+0.05,0.05) rectangle ++(\cw-0.1,3*\rh-0.1);
+    \node[font=\scriptsize\bfseries, align=center, text=ink, anchor=south] at (\c*\cw+\cw/2,3*\rh+0.05) {\name};
+  }
+  \foreach \r/\name in {0/Several\\ CT scans,1/One\\ CT scan,2/Patient\\ information}{
+    \draw[rule, line width=0.6pt] (0,\r*\rh) -- (4*\cw,\r*\rh);
+    \node[font=\scriptsize\bfseries, align=right, text=ink, anchor=east] at (-0.1,\r*\rh+\rh/2) {\name};
+  }
+  \draw[rule, line width=0.6pt] (0,3*\rh) -- (4*\cw,3*\rh);
+  \node[font=\scriptsize\itshape, text=ink2, anchor=south, rotate=90] at (-1.45,1.5*\rh) {what the model reads};
+  \node[font=\scriptsize\itshape, text=ink2, anchor=south] at (2*\cw,3*\rh+0.95) {how it solves the task};
+  % works
+  \node[pat] (p13) at (0.35,2*\rh+1.05) {}; \node[lab] at (p13.east) {Tammem\"agi 2013 \cite{plco2013}};
+  \node[pat] (p19) at (0.35,2*\rh+0.45) {}; \node[lab] at (p19.east) {Tammem\"agi 2019 \cite{plco2019}\\[-1pt]{\color{ink2}+ CT screening results}};
+  \node[nod, uns] (te) at (\cw+0.35,\rh+0.8) {}; \node[lab] at (te.east) {Teixeira 2022 \cite{teixeira2022}};
+  \node[nod, uns] (ni) at (2*\cw+0.35,\rh+1.15) {}; \node[lab] at (ni.east) {Niu \& Wang 2022 \cite{niu2022}};
+  \node[pat] (sy) at (2*\cw+0.35,\rh+0.5) {}; \node[lab] at (sy.east) {Mikhael 2023 \cite{sybil}};
+  \node[pat] (ar) at (2*\cw+0.35,1.15) {}; \node[lab] at (ar.east) {Ardila 2019 \cite{ardila2019}};
+  \node[nod] (ve) at (2*\cw+0.35,0.45) {}; \node[lab] at (ve.east) {Veasey 2020 \cite{veasey2020}};
+  \node[pat] (ga) at (3*\cw+0.35,1.25) {}; \node[lab] at (ga.east) {Gao 2020 \cite{gao2020}};
+  \node[nod] (fa) at (3*\cw+0.35,0.8) {}; \node[lab] at (fa.east) {Farina 2025 \cite{farina2025}};
+  \node[nod, draw=cancer, fill=cancer, minimum size=8pt] (us) at (3*\cw+0.35,0.3) {}; \node[lab] at (us.east) {\textbf{\color{cancer!80!black}this project}};
+  % legend
+  \begin{scope}[shift={(0.2,-0.55)}]
+    \node[pat] (l1) at (0,0) {}; \node[lab] at (l1.east) {patient-level prediction};
+    \node[nod] (l2) at (3.5,0) {}; \node[lab] at (l2.east) {lesion-level prediction};
+    \node[nod, uns] (l3) at (7.0,0) {}; \node[lab] at (l3.east) {dashed: unsupervised or self-supervised};
+  \end{scope}
+\end{tikzpicture}
