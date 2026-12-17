@@ -1,6 +1,10 @@
 """
 The tracker: does seeing a lesion's history beat seeing only its newest scan?
 
+Run on its own, this file gives the FIRST VERSION of the experiment: one run, best validation epoch.
+The final results come from ablation.py, which reuses Tracker and make_windows from here, trains for
+a fixed number of epochs with five seeds, and separates the history from the other changes.
+
 Input per track: a WINDOW of exactly k screenings, oldest first (always exactly k, so the number
 of screenings can never give the label away). Each screening is the frozen CNN embedding e_t
 plus its change since the previous screening (0 at the first one). A GRU reads them in time order:
@@ -18,7 +22,7 @@ Baselines on exactly the same windows:
   CNN          the CNN's score of the newest cube in the window
   score trend  logistic regression on [newest logit, newest - oldest logit]
 
-Run, in this order (the evaluation plan):
+Run, in this order:
   python gru.py --scans 2 --overfit   does the code work? train loss must go below 0.1
   python gru.py --scans 2             does history help at the newest known screening?
   python gru.py --scans 3
@@ -48,7 +52,7 @@ from evaluate_cnn import bootstrap, spec_at_sens
 
 
 class Tracker(nn.Module):
-    def __init__(self, plain=False, hidden=64):          # hidden: sensitivity test only (TESTING.md 10)
+    def __init__(self, plain=False, hidden=64):
         super().__init__()
         self.plain = plain
         self.drop = nn.Dropout(0.2)

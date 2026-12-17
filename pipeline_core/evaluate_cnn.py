@@ -9,7 +9,7 @@ Evaluate the FROZEN CNN properly.
   * the blob finder's find rate: the share of NLST nodule records it turned into a patch
   * best-epoch vs mean-of-the-last-10-epochs validation AUC, if the training curve was saved
 
-The bootstrap and specificity functions are also used by embed.py and gru.py.
+The bootstrap and specificity functions are also used by embed.py, gru.py and ablation.py.
 
 Reads : models/cnn_final.pt (+ models/cnn_final_log.csv), patches/, cohort/control_nodules.csv
 Writes: models/cnn_<split>_predictions.csv, checks/cnn_eval.json
@@ -32,42 +32,12 @@ from cnn import PatchCNN, PatchDataset, pick_device
 MID = STORE // 2
 
 
-# ---------- Metrics (also used by embed.py and gru.py) ------------------------------------------
+# ---------- Metrics (also used by embed.py, gru.py and ablation.py) -----------------------------
 
 def spec_at_sens(labels, scores, sens=0.9):
     """Specificity at the first threshold that catches at least `sens` of the positives."""
     fpr, tpr, _ = roc_curve(labels, scores)
     return float(1 - fpr[np.searchsorted(tpr, sens)])
-
-
-def sens_at_spec(labels, scores, spec=0.9):
-    """Sensitivity at the last threshold that keeps at least `spec` of the negatives unflagged."""
-    fpr, tpr, _ = roc_curve(labels, scores)
-    return float(tpr[np.searchsorted(fpr, 1 - spec, side="right") - 1])
-
-
-def delong(y, a, b):
-    """Paired DeLong test of AUC(a) - AUC(b) on the same rows. Returns (difference, z, two-sided p).
-    Assumes independent rows: with several windows per participant, check it on one row per
-    participant, and trust the participant bootstrap when the two disagree (TESTING.md 8.2)."""
-    from scipy import stats
-    y = np.asarray(y)
-    pos, neg = y == 1, y == 0
-
-    def parts(s):
-        s = np.asarray(s, dtype=float)
-        X, Y = s[pos], s[neg]
-        psi = (X[:, None] > Y[None, :]) + 0.5 * (X[:, None] == Y[None, :])
-        return psi.mean(), psi.mean(1), psi.mean(0)
-
-    A, Va, Wa = parts(a)
-    B, Vb, Wb = parts(b)
-    S = np.cov(np.vstack([Va, Vb])) / pos.sum() + np.cov(np.vstack([Wa, Wb])) / neg.sum()
-    var = S[0, 0] + S[1, 1] - 2 * S[0, 1]
-    if var <= 0:                                           # identical rankings
-        return A - B, 0.0, 1.0
-    z = (A - B) / np.sqrt(var)
-    return A - B, z, float(2 * stats.norm.sf(abs(z)))
 
 
 def bootstrap(df, stat, n=N_BOOTSTRAP, seed=SEED):
@@ -80,8 +50,7 @@ def bootstrap(df, stat, n=N_BOOTSTRAP, seed=SEED):
 
 
 def bootstrap_samples(df, stat, n=N_BOOTSTRAP, seed=SEED):
-    """The resampled values of stat(df) behind `bootstrap` (same resamples for the same seed);
-    used for bootstrap p-values (TESTING.md 8.2)."""
+    """The resampled values of stat(df) behind `bootstrap` (same resamples for the same seed)."""
     rng = np.random.default_rng(seed)
     groups = list(df.groupby("pid").indices.values())     # row positions of each patient
     values = []

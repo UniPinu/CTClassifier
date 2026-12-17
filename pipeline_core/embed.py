@@ -2,8 +2,8 @@
 Turn every track cube into 128 numbers with the FROZEN CNN encoder.
 
 The encoder comes from models/cnn_final.pt, runs in eval() mode under no_grad(), and is never
-trained again. The CNN and the tracker therefore look through the same "eyes", so anything the
-tracker gains comes from the history, not from better eyes.
+trained again. The CNN and the tracker therefore see every scan in the same way. The tracker still
+differs from the CNN in more than the history; ablation.py separates the two.
 
 For every cube in tracks.csv (same order) it stores
   centre  (n, 128)     embedding of the plain centre crop               -> validation and test

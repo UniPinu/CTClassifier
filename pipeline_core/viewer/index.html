@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>backtrack.py, step by step</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark;
+  --bg:#f6f7f8; --panel:#fff; --ink:#16191d; --soft:#5b646f; --line:#dde1e6; --hit:#dbe9fb; --ran:#eff4fa; --accent:#2a78d6; --bad:#b3261e; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#121417; --panel:#1b1e22; --ink:#e9ecef; --soft:#a0a9b4; --line:#30353b; --hit:#1d3f68; --ran:#20282f; --accent:#6aa7ee; --bad:#ff8a80; } }
+* { box-sizing:border-box }
+body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,"Segoe UI",sans-serif }
+header, footer { background:var(--panel); padding:10px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+header { border-bottom:1px solid var(--line) }
+footer { border-top:1px solid var(--line) }
+h1 { font-size:15px; margin:0 12px 0 0 }
+h2 { font-size:20px; line-height:1.3; margin:0 0 4px; text-wrap:balance }
+h3 { font-size:13px; margin:0 0 6px; font-weight:600 }
+button, select, input { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:5px 11px }
+button { cursor:pointer }
+button:hover:not(:disabled) { border-color:var(--accent) }
+button:disabled { opacity:.45; cursor:default }
+button.main { background:#2a78d6; border-color:#2a78d6; color:#fff }
+:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+input { width:100px }
+form { display:flex; gap:6px }
+.soft { color:var(--soft) }
+.grow { flex:1 }
+main { flex:1; min-height:0; display:grid; grid-template-columns:230px minmax(0,1fr) minmax(330px,440px) }
+main > * { overflow:auto; min-height:0 }
+#steps { border-right:1px solid var(--line); background:var(--panel); padding:8px }
+#steps b { display:block; padding:10px 8px 3px; font-size:12px; color:var(--soft) }
+#steps button { display:block; width:100%; text-align:left; border-color:transparent; padding:4px 8px; font-size:13px; line-height:1.35 }
+#steps button[aria-current] { background:var(--hit) }
+#view { padding:18px 22px }
+#view > p { margin:0 0 16px; max-width:72ch }
+#side { border-left:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; overflow:hidden }
+#values { padding:12px 14px; border-bottom:1px solid var(--line); max-height:38%; overflow:auto }
+#values table { border-collapse:collapse; width:100%; font:12px/1.5 ui-monospace,Consolas,monospace }
+#values td { padding:1px 0; vertical-align:top; overflow-wrap:anywhere }
+#values td:first-child { color:var(--soft); padding-right:12px; white-space:nowrap }
+#code { flex:1; overflow:auto; padding:8px 0; font:12px/1.55 ui-monospace,Consolas,monospace }
+#code div { white-space:pre; padding-right:14px; width:max-content; min-width:100% }
+#code i { display:inline-block; width:40px; padding-right:10px; text-align:right; color:var(--soft); font-style:normal; user-select:none }
+#code span { color:var(--soft) }
+#code .ran { background:var(--ran) }
+#code .hit { background:var(--hit); box-shadow:inset 3px 0 var(--accent) }
+.panel { margin-bottom:20px; max-width:1100px }
+.row { display:flex; gap:10px; align-items:flex-start }
+figure { margin:0; flex:1 1 0; min-width:0 }
+figcaption { font-size:12px; color:var(--soft); margin-top:3px; font-variant-numeric:tabular-nums }
+canvas { width:100%; display:block; background:#000; border-radius:4px; cursor:crosshair; touch-action:none }
+canvas.still { cursor:default }
+.hint { font-size:12px; color:var(--soft); margin-top:6px }
+.ncc { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; max-width:860px }
+.ncc h3 { grid-column:1/-1; margin:6px 0 -4px }
+.bar { display:flex; gap:8px; align-items:center; margin:0 0 10px; flex-wrap:wrap; font-variant-numeric:tabular-nums }
+.key { display:inline-flex; gap:8px; align-items:center }
+.ramp { width:130px; height:10px; border-radius:3px; background:linear-gradient(90deg,#f2f7fd,#86b6ef,#2a78d6,#0d366b); border:1px solid var(--line) }
+.cards { display:flex; gap:12px; flex-wrap:wrap }
+.card { border:1px solid var(--line); background:var(--panel); border-radius:8px; padding:10px 12px; width:230px; overflow-wrap:anywhere; font-size:13px }
+.card canvas { margin-bottom:6px }
+.error { color:var(--bad) }
+@media (max-width:1050px) {
+  body { height:auto; min-height:100vh }
+  main { grid-template-columns:minmax(0,1fr) }
+  #steps { max-height:180px; border:0 }
+  #side { height:520px; border:0 }
+  footer { position:sticky; bottom:0 }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>backtrack.py, step by step</h1>
+  <select id="kind" aria-label="Patient type"><option value="any">Any patient</option><option value="cancer">Cancer</option><option value="control">Control</option></select>
+  <select id="screens" aria-label="Number of screenings"><option value="0">2 or 3 screenings</option><option value="2">2 screenings</option><option value="3">3 screenings</option></select>
+  <button class="main" id="random">Random patient</button>
+  <form id="pidform"><input id="pid" inputmode="numeric" placeholder="Patient ID" aria-label="Patient ID"><button>Open</button></form>
+  <span id="problem" class="error" role="alert"></span><span class="grow"></span><span id="who"></span>
+</header>
+<main>
+  <nav id="steps" aria-label="Steps"></nav>
+  <section id="view"><h2>Pick a patient</h2><p>The real backtrack.py runs on the patient you pick, and you go through it one step at a time. Scans are downloaded live, so the first steps take a little while.</p></section>
+  <aside id="side"><div id="values"></div><div id="code" tabindex="0" aria-label="Source of backtrack.py"></div></aside>
+</main>
+<footer>
+  <button id="prev">Back</button><button class="main" id="next">Next step</button><button id="play">Play</button>
+  <select id="speed" aria-label="Play speed"><option value="6000">Slow</option><option value="3000" selected>Normal</option><option value="1200">Fast</option></select>
+  <span id="count" class="soft"></span><span class="grow"></span><span id="live" class="soft"></span>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const ROLE = { point:"#ff7fb6", guess:"#f5b82e", match:"#5aa9ff", known:"#37d399", centre:"#ffffff", circle:"#5aa9ff" };
+const OVER = ["done", "failed", "cancelled", "replaced"];
+let run = null, steps = [], meta = {}, data = new Map(), at = -1, waiting = false, playing = null, state = "", drawn = 0;
+
+// ---------- data ----------
+function load(name) {
+  if (!data.has(name)) {
+    const cache = data, m = meta[name];
+    const p = fetch(`/api/array/${run}/${name}`).then(async r => {
+      if (!r.ok) throw Error("The server no longer has this image.");
+      const buf = await r.arrayBuffer();
+      return { ...m, data: m.dtype === "float32" ? new Float32Array(buf) : new Uint8Array(buf) };
+    });
+    p.catch(() => cache.delete(name));
+    cache.set(name, p);
+  }
+  return data.get(name);
+}
+
+async function begin(query) {
+  stopPlay(); $("problem").textContent = "";
+  const r = await fetch("/api/run?" + new URLSearchParams(query), { method:"POST" }).catch(() => null);
+  if (!r || !r.ok) {
+    $("problem").textContent = r ? (await r.json()).detail : "The server is not running.";
+    return;
+  }
+  run = (await r.json()).id; steps = []; meta = {}; data = new Map(); at = -1; waiting = true; state = "waiting"; drawn++;
+  $("steps").replaceChildren(); $("values").replaceChildren(); $("who").textContent = "";
+  $("view").replaceChildren(el("h2", { textContent:"Starting" }));
+  poll(run); buttons();
+}
+
+async function poll(id) {
+  try {
+    const r = await fetch(`/api/run/${id}?since=${steps.length}`);
+    if (id !== run) return;
+    if (!r.ok) {
+      state = "replaced"; waiting = false; stopPlay();
+      $("live").textContent = "This run is gone: a newer one was started, or the server was restarted.";
+      return;
+    }
+    const d = await r.json();
+    if (id !== run) return;
+    state = d.state; Object.assign(meta, d.arrays);
+    $("who").textContent = `Patient ${d.job.pid} · ${d.job.label ? "cancer" : "control"} · ${d.job.split} · T${d.job.years.join(", T")}`;
+    for (const s of d.steps) { steps.push(s); listStep(s); }
+    $("live").className = d.error ? "error" : "soft";
+    $("live").textContent = d.error ? `Run failed: ${d.error}`
+      : state === "done" ? "The code has finished. All steps are ready."
+      : d.now.line ? `Running now: ${d.now.what}(), line ${d.now.line}, ${Math.round(d.now.seconds)} s` : d.now.what;
+    if (waiting && at + 1 < steps.length) show(at + 1);
+    else if (OVER.includes(state)) waiting = false;
+    buttons();
+  } catch {
+    if (id !== run) return;
+    $("live").textContent = "No answer from the server. Retrying.";
+  }
+  if (!OVER.includes(state)) setTimeout(() => id === run && poll(id), 400);
+}
+
+// ---------- steps ----------
+function listStep(s) {
+  const prev = steps[s.i - 1];
+  const head = s.kind === "result" ? "Result" : s.yr == null ? "Start" : `Screening T${s.yr}`;
+  if (!prev || prev.yr !== s.yr) $("steps").append(el("b", { textContent:head }));
+  $("steps").append(el("button", { textContent:s.title, onclick: () => { stopPlay(); show(s.i); } }));
+}
+function buttons() {
+  const over = OVER.includes(state);
+  $("prev").disabled = at <= 0;
+  $("next").disabled = !run || waiting || (over && at >= steps.length - 1);
+  $("next").textContent = waiting ? "Waiting for the code" : "Next step";
+  $("play").disabled = !run;
+  $("play").textContent = playing ? "Pause" : "Play";
+  $("count").textContent = steps.length ? `Step ${at + 1} of ${steps.length}${over ? "" : " so far"}` : "";
+}
+function go(d) {
+  if (!run || at + d < 0) return;
+  if (at + d < steps.length) show(at + d);
+  else if (!OVER.includes(state)) waiting = true;
+  else stopPlay();
+  buttons();
+}
+function stopPlay() { clearInterval(playing); playing = null; buttons(); }
+function startPlay() { clearInterval(playing); playing = setInterval(() => { if (!waiting) go(1); }, +$("speed").value); buttons(); }
+
+async function show(i) {
+  at = i; waiting = false;
+  const s = steps[i], token = ++drawn;
+  [...$("steps").querySelectorAll("button")].forEach((b, n) => {
+    if (n === i) { b.setAttribute("aria-current", "step"); b.scrollIntoView({ block:"nearest" }); }
+    else b.removeAttribute("aria-current");
+  });
+  $("values").replaceChildren(el("h3", { textContent: s.func ? `Variables in ${s.func}()` : "Values" }),
+    el("table", {}, el("tbody", {}, ...s.values.map(([k, v]) => el("tr", {}, el("td", { textContent:k }), el("td", { textContent:v }))))));
+  const lines = $("code").children;
+  for (const l of lines) l.className = "";
+  const paint = ([a, b], cls) => { for (let n = a; n <= b; n++) if (lines[n - 1]) lines[n - 1].className = cls; };
+  s.ran.forEach(r => paint(r, "ran"));
+  if (s.span) {
+    paint(s.span, "hit");
+    const first = lines[s.span[0] - 1];
+    if (first) { $("code").scrollTop = first.offsetTop - $("code").offsetTop - $("code").clientHeight / 3; $("code").scrollLeft = 0; }
+  }
+  buttons();
+  const view = [el("h2", { textContent:s.title }), el("p", { textContent:s.text })];
+  try { for (const p of s.panels) view.push(await PANELS[p.type](p)); }
+  catch (e) { view.push(el("p", { className:"error", textContent:e.message })); }
+  if (token !== drawn) return;
+  $("view").replaceChildren(...view); $("view").scrollTop = 0;
+}
+
+// ---------- drawing ----------
+// Planes of a (z, y, x) array: which axis is fixed, which goes down, which goes right. Head is up.
+const PLANES = [{ name:"Axial", fix:0, v:1, h:2 }, { name:"Coronal", fix:1, v:0, h:2 }, { name:"Sagittal", fix:2, v:0, h:1 }];
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const strides = s => [s[1] * s[2], s[2], 1];
+
+// One slice of `vol` as a small canvas. `start` and `size` pick a part of the array.
+function raster(vol, pl, index, colour, start = [0, 0, 0], size = vol.shape) {
+  const st = strides(vol.shape), H = size[pl.v], W = size[pl.h], img = new ImageData(W, H), flip = pl.v === 0;
+  const base = (start[pl.fix] + index) * st[pl.fix];
+  for (let r = 0, o = 0; r < H; r++) {
+    const row = base + (start[pl.v] + (flip ? H - 1 - r : r)) * st[pl.v];
+    for (let c = 0; c < W; c++, o += 4) {
+      const [R, G, B] = colour(row + (start[pl.h] + c) * st[pl.h]);
+      img.data[o] = R; img.data[o + 1] = G; img.data[o + 2] = B; img.data[o + 3] = 255;
+    }
+  }
+  const c = new OffscreenCanvas(W, H);
+  c.getContext("2d").putImageData(img, 0, 0);
+  return c;
+}
+const grey = d => i => [d[i], d[i], d[i]];
+const BLUES = [[242,247,253],[134,182,239],[42,120,214],[13,54,107]];
+const ramp = t => { const x = clamp(t, 0, 1) * 3, i = Math.min(2, Math.floor(x)), f = x - i; return BLUES[i].map((a, k) => a + (BLUES[i + 1][k] - a) * f); };
+function drag(cv, f) {
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); f(e); });
+  cv.addEventListener("pointermove", e => { if (e.buttons) f(e); });
+}
+function label(g, text, x, y, colour) {
+  x = clamp(x, 4, g.canvas.width - g.measureText(text).width - 4); y = clamp(y, 26, g.canvas.height - 8);
+  g.save(); g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.8)"; g.strokeText(text, x, y); g.fillStyle = colour; g.fillText(text, x, y); g.restore();
+}
+
+// Three linked slices of one volume, with marks and boxes given in scan positions.
+async function tri(p) {
+  const vol = await load(p.vol), mask = p.mask && await load(p.mask);
+  const toVox = (pos, a) => (pos - vol.origin[a]) / vol.scale[a];
+  const pos = [0, 1, 2].map(a => clamp(Math.round(toVox(p.focus[a], a)), 0, vol.shape[a] - 1));
+  const figs = PLANES.map(pl => {
+    const cv = el("canvas"), cap = el("figcaption"), W = vol.shape[pl.h], H = vol.shape[pl.v];
+    const k = Math.max(2, Math.round(560 / Math.max(W, H)));
+    cv.width = W * k; cv.height = H * k;
+    const X = q => (toVox(q, pl.h) + .5) * k, Y = q => { const t = toVox(q, pl.v); return ((pl.v === 0 ? H - 1 - t : t) + .5) * k; };
+    const draw = () => {
+      const g = cv.getContext("2d"), d = vol.data, m = mask && mask.data;
+      g.drawImage(raster(vol, pl, pos[pl.fix], m ? i => m[i] ? [d[i] * .55 + 20, d[i] * .55 + 70, d[i] * .55 + 110] : [d[i], d[i], d[i]] : grey(d)), 0, 0, cv.width, cv.height);
+      const here = vol.origin[pl.fix] + pos[pl.fix] * vol.scale[pl.fix];
+      g.lineWidth = 3; g.font = "600 25px system-ui, sans-serif"; g.lineJoin = "round";
+      for (const b of p.boxes) {
+        const half = b.size / 2, off = Math.abs(here - b.c[pl.fix]);
+        if (off > half) continue;
+        const r = b.role === "circle" ? Math.sqrt(half * half - off * off) : half;   // a ball, or a cube
+        const rx = r / vol.scale[pl.h] * k, ry = r / vol.scale[pl.v] * k, x = X(b.c[pl.h]), y = Y(b.c[pl.v]);
+        g.strokeStyle = ROLE[b.role]; g.setLineDash(b.role === "circle" ? [] : [9, 6]); g.beginPath();
+        if (b.role === "circle") g.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI); else g.rect(x - rx, y - ry, 2 * rx, 2 * ry);
+        g.stroke(); g.setLineDash([]);
+        if (b.label) label(g, b.label, x - rx + 8, y - ry + 30, ROLE[b.role]);
+      }
+      p.marks.forEach((q, n) => {
+        const x = X(q.p[pl.h]), y = Y(q.p[pl.v]);
+        g.globalAlpha = Math.abs(here - q.p[pl.fix]) > 4 ? .45 : 1; g.strokeStyle = ROLE[q.role]; g.beginPath();
+        if (q.role === "known") g.arc(x, y, 13, 0, 2 * Math.PI);
+        else for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.moveTo(x + a * 5, y + b * 5); g.lineTo(x + a * 17, y + b * 17); }
+        g.stroke(); label(g, q.label, x + 20, y - 14 + (n % 4) * 32, ROLE[q.role]); g.globalAlpha = 1;
+      });
+      cap.textContent = `${pl.name}, ${"zyx"[pl.fix]} = ${here}`;
+    };
+    drag(cv, e => {
+      const r = cv.getBoundingClientRect(), v = Math.floor((e.clientY - r.top) / r.height * H);
+      pos[pl.h] = clamp(Math.floor((e.clientX - r.left) / r.width * W), 0, W - 1);
+      pos[pl.v] = clamp(pl.v === 0 ? H - 1 - v : v, 0, H - 1);
+      figs.forEach(f => f.draw());
+    });
+    cv.addEventListener("wheel", e => { e.preventDefault(); pos[pl.fix] = clamp(pos[pl.fix] - Math.sign(e.deltaY), 0, vol.shape[pl.fix] - 1); figs.forEach(f => f.draw()); }, { passive:false });
+    return { node: el("figure", {}, cv, cap), draw };
+  });
+  figs.forEach(f => f.draw());
+  return el("div", { className:"panel" }, el("h3", { textContent:p.title }), el("div", { className:"row" }, ...figs.map(f => f.node)),
+    el("div", { className:"hint", textContent:"Scroll on a view to change its slice. Click or drag to move the other two there." + (p.marks.length ? " A faded mark is more than 4 mm from the slice you see." : "") }));
+}
+
+// The template search: score maps, and what the template covers at the chosen offset.
+async function ncc(p) {
+  const [score, tpl, reg] = await Promise.all([p.ncc, p.template, p.region].map(load));
+  let lo = Infinity, hi = -Infinity;
+  for (const v of score.data) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const n = score.shape[0], st = strides(score.shape), o = [...p.start], size = p.size, half = size / 2;
+  const scoreAt = q => score.data[q[0] * st[0] + q[1] * st[1] + q[2]], mm = q => `(${q.map(v => v - p.search).join(", ")}) mm`;
+  const read = el("strong"), draws = [];
+  const all = () => { draws.forEach(f => f()); read.textContent = `Offset ${mm(o)}: score ${scoreAt(o).toFixed(4)}`; };
+  const move = q => { q.forEach((v, i) => o[i] = v); all(); };
+  const jump = (text, q) => el("button", { textContent:text, onclick: () => move(q) });
+  const grid = el("div", { className:"ncc" });
+  const section = (title, make) => {
+    grid.append(el("h3", { textContent:title }));
+    for (const pl of PLANES) { const cv = el("canvas"), cap = el("figcaption"); make(pl, cv, cap); grid.append(el("figure", {}, cv, cap)); }
+  };
+  section("Scores: one square per offset", (pl, cv, cap) => {
+    const k = 12; cv.width = cv.height = n * k;
+    draws.push(() => {
+      const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+      g.drawImage(raster(score, pl, o[pl.fix], i => ramp((score.data[i] - lo) / (hi - lo || 1))), 0, 0, cv.width, cv.height);
+      const mark = (q, colour, grow) => {
+        const x = q[pl.h] * k - grow, y = (pl.v === 0 ? n - 1 - q[pl.v] : q[pl.v]) * k - grow, w = k + 2 * grow;
+        for (const [c, lw] of [["#000", 6], [colour, 3]]) { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(x, y, w, w); }
+      };
+      g.globalAlpha = o[pl.fix] === p.best[pl.fix] ? 1 : .4; mark(p.best, "#fff", 8);
+      g.globalAlpha = 1; mark(o, ROLE.guess, 1);
+      cap.textContent = `${pl.name}, ${"zyx"[pl.fix]} offset ${o[pl.fix] - p.search} mm`;
+    });
+    const cell = e => {
+      const r = cv.getBoundingClientRect(), v = clamp(Math.floor((e.clientY - r.top) / r.height * n), 0, n - 1), q = [...o];
+      q[pl.h] = clamp(Math.floor((e.clientX - r.left) / r.width * n), 0, n - 1); q[pl.v] = pl.v === 0 ? n - 1 - v : v; return q;
+    };
+    drag(cv, e => move(cell(e)));
+    cv.addEventListener("pointermove", e => { const q = cell(e); cv.title = `${mm(q)}: ${scoreAt(q).toFixed(4)}`; });
+    cv.addEventListener("wheel", e => { e.preventDefault(); const q = [...o]; q[pl.fix] = clamp(q[pl.fix] - Math.sign(e.deltaY), 0, n - 1); move(q); }, { passive:false });
+  });
+  section(`T${p.yr} search region, with the template's outline at this offset`, (pl, cv) => {
+    const N = reg.shape[0], k = 6; cv.className = "still"; cv.width = cv.height = N * k;
+    draws.push(() => {
+      const g = cv.getContext("2d");
+      g.drawImage(raster(reg, pl, o[pl.fix] + half, grey(reg.data)), 0, 0, cv.width, cv.height);
+      g.strokeStyle = ROLE.guess; g.lineWidth = 3;
+      g.strokeRect(o[pl.h] * k, (pl.v === 0 ? N - size - o[pl.v] : o[pl.v]) * k, size * k, size * k);
+    });
+  });
+  const still = (cv, paint) => { cv.className = "still"; cv.width = cv.height = 384; draws.push(() => cv.getContext("2d").drawImage(paint(), 0, 0, 384, 384)); };
+  section(`Template from T${p.nYr}`, (pl, cv) => still(cv, () => raster(tpl, pl, half, grey(tpl.data))));
+  section(`T${p.yr} inside the outline`, (pl, cv) => still(cv, () => raster(reg, pl, half, grey(reg.data), o, tpl.shape)));
+  section("Difference between the two: black is the same", (pl, cv) => still(cv, () => {
+    const a = strides(tpl.shape), b = strides(reg.shape);
+    return raster(tpl, pl, half, i => {
+      const z = Math.floor(i / a[0]), y = Math.floor(i % a[0] / a[1]), x = i % a[1];
+      const d = Math.abs(tpl.data[i] - reg.data[(z + o[0]) * b[0] + (y + o[1]) * b[1] + x + o[2]]);
+      return [d, d, d];
+    });
+  }));
+  all();
+  return el("div", { className:"panel" }, el("div", { className:"bar" }, read,
+    jump("Go to first guess", [p.search, p.search, p.search]), jump("Go to best", p.best),
+    el("span", { className:"key soft" }, lo.toFixed(2), el("span", { className:"ramp" }), hi.toFixed(2)),
+    el("span", { className:"soft", textContent:"Yellow square: this offset. White square: best." })), grid);
+}
+
+async function job(p) {
+  return el("div", { className:"cards" }, ...[...p.screens].reverse().map((s, i) => el("div", { className:"card" },
+    el("h3", { textContent:`T${s.yr}${i ? "" : " (newest, handled first)"}` }),
+    ...(s.known.length ? s.known.map(([q, l], k) => el("div", { textContent:`known ${k}: ${l ? "cancer" : "benign"} at (${q.map(Math.round).join(", ")})` }))
+      : [el("div", { textContent:"No known lesions" })]),
+    el("div", { className:"hint", textContent:s.uid }))));
+}
+
+async function tracks(p) {
+  const box = el("div");
+  for (const t of p.tracks) {
+    const cards = [];
+    for (const c of t.cubes) {
+      const vol = await load(c.vol), cv = el("canvas", { className:"still", width:360, height:360 });
+      cv.getContext("2d").drawImage(raster(vol, PLANES[0], vol.shape[0] / 2, grey(vol.data)), 0, 0, 360, 360);
+      const how = c.match == null ? "Where the track starts" : `${c.source === "known" ? "Snapped to a known lesion" : "Matched position kept"}, score ${c.match.toFixed(3)}${c.edge ? ", at the search border" : ""}`;
+      cards.push(el("div", { className:"card" }, el("h3", { textContent:`T${c.study_yr}` }), cv, el("div", { textContent:how }),
+        el("div", { className:"hint", textContent:`(${c.z}, ${c.y}, ${c.x}), ${c.same ? "same as tracks.csv" : "differs from tracks.csv or is not in it"}` })));
+    }
+    box.append(el("div", { className:"panel" }, el("h3", { textContent:`Track ${t.id}, ${t.label ? "cancer" : "benign"}, oldest first` }), el("div", { className:"cards" }, ...cards)));
+  }
+  return box;
+}
+const PANELS = { tri, ncc, job, tracks };
+
+// ---------- controls ----------
+$("random").onclick = () => begin({ kind:$("kind").value, screens:$("screens").value });
+$("pidform").onsubmit = e => {
+  e.preventDefault();
+  const v = $("pid").value.trim();
+  if (/^\d+$/.test(v)) begin({ pid:v }); else $("problem").textContent = "Enter a numeric patient ID.";
+};
+$("prev").onclick = () => { stopPlay(); go(-1); };
+$("next").onclick = () => go(1);
+$("play").onclick = () => playing ? stopPlay() : startPlay();
+$("speed").onchange = () => { if (playing) startPlay(); };
+addEventListener("keydown", e => {
+  if (/INPUT|SELECT/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); if (!$("next").disabled) go(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); stopPlay(); go(-1); }
+});
+fetch("/api/source").then(r => r.json()).then(d => {
+  $("code").replaceChildren(...d.lines.map((l, n) => {
+    const cut = l.search(/(^|\s)#/), row = el("div", {}, el("i", { textContent:n + 1 }), cut < 0 ? l : l.slice(0, cut));
+    if (cut >= 0) row.append(el("span", { textContent:l.slice(cut) }));
+    return row;
+  }));
+});
+buttons();
+</script>
+</body>
+</html>

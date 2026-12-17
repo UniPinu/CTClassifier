@@ -32,13 +32,15 @@ BATCH_SIZE = 32
 EPOCHS = 120      # as the final CNN
 LEARNING_RATE = 1e-3
 
-# Backtracking (backtrack.py) and the GRU tracker (embed.py, gru.py)
+# Backtracking (backtrack.py) and the GRU tracker (embed.py, gru.py, ablation.py)
 TEMPLATE = 48         # mm cube of anatomy around the lesion that is searched for in the earlier scan
 SEARCH = 20           # mm the match may move from the first guess, in every direction
 SNAP_MM = 15          # a known lesion this close to the match is taken as the same lesion
 N_AUG = 8             # augmented embeddings per cube, for training the tracker
-TRACKER_EPOCHS = 300
+TRACKER_EPOCHS = 300  # gru.py: the epoch with the best validation AUC is kept
 TRACKER_LR = 1e-3
 TRACKER_BATCH = 64
+ABLATION_EPOCHS = 50  # ablation.py: fixed, the weights after the last epoch are used
+ABLATION_SEEDS = 5    # ablation.py: seeds 42-46, scores averaged
 N_BOOTSTRAP = 2000    # resamples of whole patients for every 95% confidence interval
 
